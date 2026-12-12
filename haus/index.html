@@ -139,13 +139,26 @@ input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
 .hpbig{font-size:36px;font-weight:800;letter-spacing:-1.2px}
 #heatStats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}#heatStats .card{padding:14px 12px}#heatStats .v{font-size:24px}#heatStats .l{font-size:10px}
 .tbar{display:flex;gap:2px;height:46px;align-items:flex-end;margin-top:18px;position:relative}.tbar i{flex:1;border-radius:4px 4px 2px 2px;opacity:.9}.tnow{position:absolute;top:-8px;bottom:-4px;width:2px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}.tlab{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-top:5px}.neg{color:#f87171}.posc{color:#34d399}.kv b{font-weight:700}.kv2{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:13.5px;margin-top:10px}.kv2 span:nth-child(odd){color:var(--mut)}.kv2 span:nth-child(even){text-align:right;font-weight:650}.kv2 .sum{border-top:1px solid var(--line);padding-top:8px;font-size:15px;font-weight:800!important;color:var(--tx)!important}
+.bell{position:relative}.bell b{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;border:2px solid #0b1020}.bell b.w{background:#f59e0b}
+dialog.sheet{margin:auto auto 0;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(26px + env(safe-area-inset-bottom));animation:up .28s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sh-h h3{margin:0;font-size:21px}.sh-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font-size:18px;cursor:pointer}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.room{cursor:pointer;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:108px;position:relative}.room .rn{font-weight:700;font-size:15px;padding-right:38px}.room .rm{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:auto}.room.lit{box-shadow:0 0 0 1px rgba(251,191,36,.35),0 12px 30px -14px rgba(251,191,36,.5)}
+.room .rl{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0}.room .rl.on{background:#fbbf24;color:#1a1204}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:8px}.alert.crit{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}.alert.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}.alert .ai{font-size:20px;line-height:1.2}.alert b{display:block;font-size:14px}.alert span{font-size:12.5px;color:var(--mut)}
+.plrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:14px}.plrow>span{color:var(--mut)}.stp{display:flex;align-items:center;gap:10px}.stp .rb{width:38px;height:38px;font-size:18px}.stp b{min-width:64px;text-align:center}
+.plan input[type=range]{width:100%;margin-top:8px}.plcar{margin-top:14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px}.plcar .kv2{font-size:13px}
+.rng{display:flex;gap:8px;margin:2px 0 12px}.rng button{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600}.rng button.on{background:#fff;color:#0b1020}
+.dl{font-size:12px;font-weight:700}.dl.up{color:#34d399}.dl.dn{color:#f87171}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.qa button{flex:1;min-width:130px}
+.fl{margin:18px 4px 8px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div><h1 id="greet">Mein Zuhause</h1><div class="sub"><span class="dot" id="dot"></span><span id="conn">Nicht verbunden</span> · <span id="date"></span></div></div>
-  <div class="hdr-r"><div class="wx" id="wx" hidden></div><button class="gear" id="gear" aria-label="Einstellungen"></button></div>
+  <div class="hdr-r"><div class="wx" id="wx" hidden></div><button class="gear bell" id="bell" aria-label="Hinweise"></button><button class="gear" id="gear" aria-label="Einstellungen"></button></div>
 </header>
 <main>
   <section class="view on" id="v-energy">
@@ -156,15 +169,18 @@ input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
     <h2>Strompreis &amp; Kosten</h2><div id="tariff"></div><div class="two" id="costs" style="margin-top:12px"></div><div id="costExtra"></div>
     <h2>Woher kommt der Strom?</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div>
     <h2>Verlauf 24 h</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--home)"></b>Verbrauch</span><span><b style="background:var(--grid)"></b>Netz (− Einspeisung)</span></div><svg id="chart" viewBox="0 0 360 180"></svg><div id="tip"></div></div>
+    <h2>Auswertung</h2><div id="aus"></div>
     <h2>Details</h2><div class="stats" id="stats"></div>
   </section>
-  <section class="view" id="v-car"><div id="wb"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
-  <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
+  <section class="view" id="v-rooms"><div id="scenes"></div><div id="qa"></div><div id="rooms"></div></section>
+  <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
+  <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><div class="sub" style="margin:10px 4px 0">ℹ️ Deine Raumregelungen in Home Assistant setzen die Soll-Temperaturen regelmäßig neu. Dauerhaft änderst du sie über die Wunschtemperaturen unten.</div><div id="wish"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
   <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
-  <section class="view" id="v-dev"><div id="scenes"></div><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
+  <section class="view" id="v-dev"><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
 </main>
 <nav><div class="in" id="nav">
   <button class="on" data-v="energy"><span>⚡</span>Energie</button>
+  <button data-v="rooms"><span>🏠</span>Räume</button>
   <button data-v="car"><span>🚗</span>Auto</button>
   <button data-v="heat"><span>♨️</span>Heizung</button>
   <button data-v="light"><span>💡</span>Licht</button>
@@ -174,7 +190,8 @@ input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
 <dialog id="dlg">
   <h2 style="margin:0 0 4px;color:var(--tx);font-size:20px;text-transform:none;letter-spacing:0">Verbindung</h2>
   <div class="sub">Home-Assistant-Adresse und Langzeit-Zugriffstoken (Profil → Sicherheit → Langzeit-Zugriffstoken).</div>
-  <label>Adresse</label><input type="text" id="url" placeholder="http://homeassistant.local:8123">
+  <label>Lokale Adresse (zuhause)</label><input type="text" id="url" placeholder="http://homeassistant.local:8123">
+  <label>Externe Adresse (Nabu Casa, unterwegs)</label><input type="text" id="url2" placeholder="https://xxxx.ui.nabu.casa">
   <label>Token</label><input type="password" id="tok" placeholder="eyJhbGciOi…">
   <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
     <button class="btn" id="save">Verbinden</button>
@@ -182,6 +199,7 @@ input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
     <button class="btn g" id="close">Schließen</button>
   </div>
 </dialog>
+<dialog id="sheet" class="sheet"><div class="sh-h"><h3 id="shT"></h3><button class="sh-x" data-sx="1" aria-label="Schließen">✕</button></div><div id="shB"></div></dialog>
 
 <script>
 /* ====== KONFIGURATION (an dein Haus angepasst) ====== */
@@ -196,7 +214,8 @@ const CFG={
   heatpump:{id:'sensor.klimaanlage_gesamtstrom',name:'Wärmepumpe',
     units:[{id:'sensor.strom_klima_flur_power',name:'Flur'},{id:'sensor.oma_strom_klima_power',name:'Oben'},{id:'sensor.midea_ac_152832116858605_power',name:'Midea'}]},
   wallbox:{power:'sensor.evcc_garage_charge_power',connected:'binary_sensor.evcc_garage_connected',charging:'binary_sensor.evcc_garage_charging',
-    energy:'sensor.evcc_garage_charged_energy',mode:'select.evcc_garage_mode',maxcur:'select.evcc_garage_max_current'},
+    energy:'sensor.evcc_garage_charged_energy',mode:'select.evcc_garage_mode',maxcur:'select.evcc_garage_max_current',
+    limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
   cars:[
     {name:'CUPRA Born',soc:'sensor.garage_cupra_born_batterie',range:'sensor.garage_cupra_born_elektrische_reichweite',cap:'sensor.evcc_cupra_born_vehicle_capacity',km:'sensor.garage_cupra_born_kilometerstand',limit:'sensor.garage_cupra_born_ladeziel',power:'sensor.garage_cupra_born_ladeleistung',temp:'sensor.garage_cupra_born_aussentemperatur',color:'#38bdf8',costTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_chargedenergy'},
     {name:'Leapmotor B10',soc:'sensor.leapmotor_b10_037044_main_batterie',range:'sensor.leapmotor_b10_037044_main_reichweite',cap:'sensor.evcc_leapmotor_b10_vehicle_capacity',km:'sensor.leapmotor_b10_037044_main_kilometerstand',limit:'sensor.leapmotor_b10_037044_main_ladelimit',power:'sensor.leapmotor_b10_037044_main_ladeleistung',temp:'sensor.leapmotor_b10_037044_main_innentemperatur',color:'#34d399',costTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_chargedenergy'}],
@@ -207,7 +226,7 @@ const CFG={
   lightSwitch:/licht|spot|lampe|leuchte/i
 };
 /* ====== Zustand ====== */
-const S={hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
+const S={floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
 const $=s=>document.querySelector(s);
 const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
 const pw=id=>{const v=num(id);return (S.st[id]&&S.st[id].attributes.unit_of_measurement==='kW')?v*1000:v};
@@ -217,34 +236,65 @@ const fmtW=w=>Math.abs(w)>=1000?(w/1000).toFixed(2)+' kW':Math.round(w)+' W';
 const lsGet=k=>localStorage.getItem(k)||'';
 
 /* ====== Home-Assistant-Verbindung ====== */
-function send(msg){return new Promise((res,rej)=>{const id=S.id++;S.pend[id]={res,rej};S.ws.send(JSON.stringify({...msg,id}))})}
+function send(msg){return new Promise((res,rej)=>{if(!S.ws||S.ws.readyState!==1){rej({message:'offline'});return}const id=S.id++;S.pend[id]={res,rej};S.ws.send(JSON.stringify({...msg,id}))})}
 function call(domain,service,data,target){
   if(S.demo){demoCall(domain,service,data,target);return}
   return send({type:'call_service',domain,service,service_data:data||{},target:target||{}}).catch(e=>console.error(e));
 }
-function connect(){
-  const base=(lsGet('ha_url')||location.origin).replace(/\/$/,'');const token=lsGet('ha_tok');
-  if(!token||!/^https?:/.test(base)){setConn(false,'Bitte Adresse und Token eintragen');$('#dlg').showModal();return}
-  setConn(false,'Verbinde …');
-  const ws=new WebSocket(base.replace(/^http/,'ws')+'/api/websocket');S.ws=ws;
-  ws.onmessage=async e=>{const m=JSON.parse(e.data);
+const isExt=u=>!/^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[\w-]+\.local\b|[\w-]+(:\d+)?(\/|$))/i.test(u);
+function candidates(){
+  const o=/^https?:/.test(location.origin)&&/^\/(local|api|hacsfiles)\//.test(location.pathname)?location.origin:'';
+  let u=[...new Set([o,lsGet('ha_url'),lsGet('ha_url2')].map(x=>x.trim().replace(/\/+$/,'')).filter(x=>/^https?:\/\//.test(x)))];
+  if(location.protocol==='https:')u=u.filter(x=>x.startsWith('https:')); // Mixed Content: http-Adressen sind auf https-Seiten gesperrt
+  const last=lsGet('ha_last');if(last&&u.includes(last))u=[last,...u.filter(x=>x!==last)];
+  return u}
+function openWS(base,token){return new Promise((res,rej)=>{
+  let done=false,ws;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)};
+  const to=setTimeout(()=>{try{ws.close()}catch(_){}fin(rej,{timeout:1})},7000);
+  try{ws=new WebSocket(base.replace(/^http/,'ws')+'/api/websocket')}catch(_){fin(rej,{err:1});return}
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:token}));
-    else if(m.type==='auth_invalid'){setConn(false,'Token ungültig');$('#dlg').showModal()}
-    else if(m.type==='auth_ok'){setConn(true,'Verbunden');await init()}
-    else if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
-    else if(m.type==='event'&&m.event.event_type==='state_changed'){const d=m.event.data;
-      if(d.new_state)S.st[d.entity_id]=d.new_state;else delete S.st[d.entity_id];schedule()}};
-  ws.onclose=()=>{setConn(false,'Getrennt – neuer Versuch …');if(!S.demo)setTimeout(connect,4000)};
-  ws.onerror=()=>setConn(false,'Verbindungsfehler');
+    else if(m.type==='auth_invalid')fin(rej,{invalid:1});
+    else if(m.type==='auth_ok')fin(res,ws)};
+  ws.onerror=()=>fin(rej,{err:1});ws.onclose=()=>fin(rej,{err:1});
+})}
+const openDlg=()=>{$('#url').value=lsGet('ha_url');$('#url2').value=lsGet('ha_url2');$('#tok').value=lsGet('ha_tok');if(!$('#dlg').open)$('#dlg').showModal()};
+async function connect(){
+  if(S.connecting)return;S.connecting=true;
+  try{
+    const token=lsGet('ha_tok'),list=candidates();
+    if(!token||!list.length){setConn(false,location.protocol==='https:'&&!list.length&&lsGet('ha_url')?'Bitte externe https-Adresse eintragen':'Bitte Adresse und Token eintragen');openDlg();return}
+    setConn(false,'Verbinde …');
+    let ws=null,base=null;
+    for(const u of list){try{ws=await openWS(u,token);base=u;break}catch(e){if(e.invalid){setConn(false,'Token ungültig');openDlg();return}}}
+    if(!ws){setConn(false,'Keine Verbindung – neuer Versuch …');setTimeout(connect,5000);return}
+    S.ws=ws;S.base=base;localStorage.setItem('ha_last',base);
+    ws.onmessage=e=>{const m=JSON.parse(e.data);
+      if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
+      else if(m.type==='pong'&&S.pend[m.id]){S.pend[m.id].res();delete S.pend[m.id]}
+      else if(m.type==='event'&&m.event.event_type==='state_changed'){const d=m.event.data;
+        if(d.new_state)S.st[d.entity_id]=d.new_state;else delete S.st[d.entity_id];schedule()}};
+    ws.onclose=()=>{if(S.ws!==ws)return;S.ws=null;Object.values(S.pend).forEach(p=>p.rej({message:'closed'}));S.pend={};setConn(false,'Getrennt – neuer Versuch …');setTimeout(connect,3000)};
+    setConn(true,'Verbunden'+(isExt(base)?' · extern':''));
+    try{await init()}catch(e){console.error(e);setConn(false,'Fehler beim Laden – neuer Versuch …');try{ws.close()}catch(_){}}
+  }finally{S.connecting=false}
 }
+document.addEventListener('visibilitychange',()=>{ // iOS hält die Verbindung im Hintergrund an
+  if(document.hidden||S.demo)return;
+  if(!S.ws||S.ws.readyState>1){connect();return}
+  const t=setTimeout(()=>{try{S.ws.close()}catch(_){}},4000);
+  send({type:'ping'}).then(()=>{clearTimeout(t);loadStats();loadHistory()}).catch(()=>clearTimeout(t));
+});
 async function init(){
-  const [states,areas,ents,devs]=await Promise.all([send({type:'get_states'}),send({type:'config/area_registry/list'}),send({type:'config/entity_registry/list'}),send({type:'config/device_registry/list'})]);
+  const [states,areas,ents,devs,floors]=await Promise.all([send({type:'get_states'}),send({type:'config/area_registry/list'}),send({type:'config/entity_registry/list'}),send({type:'config/device_registry/list'}),send({type:'config/floor_registry/list'}).catch(()=>[])]);
   S.st={};states.forEach(s=>S.st[s.entity_id]=s);
-  S.areas={};areas.forEach(a=>S.areas[a.area_id]=a.name);
+  S.areas={};S.areaFl={};areas.forEach(a=>{S.areas[a.area_id]=a.name;S.areaFl[a.area_id]=a.floor_id||null});
+  S.floors={};floors.forEach(f=>S.floors[f.floor_id]={name:f.name,level:f.level==null?99:f.level});
   S.devs={};devs.forEach(d=>S.devs[d.id]=d.area_id);
-  S.ents={};ents.forEach(e=>S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null);
+  S.ents={};ents.forEach(e=>{S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null;if(e.hidden_by||e.disabled_by)S.hiddenEnt[e.entity_id]=1});
   await send({type:'subscribe_events',event_type:'state_changed'});
-  S.ready=true;render();loadStats();loadHistory();setInterval(()=>{loadStats();loadHistory()},300000);
+  S.ready=true;render();loadStats();loadHistory();
+  if(!S.timer)S.timer=setInterval(()=>{if(!document.hidden){loadStats();loadHistory()}},300000);
 }
 function setConn(ok,t){$('#dot').className='dot'+(ok?' ok':'');$('#conn').textContent=t}
 let tm;function schedule(){clearTimeout(tm);tm=setTimeout(render,120)}
@@ -460,28 +510,29 @@ function slotRate(date){const t=TAR();const h=date.getHours()+date.getMinutes()/
   if(sl)for(const sx of sl)for(const r of (sx.activation_rules||[])){const f=hm(r.from_time),to=hm(r.to_time)||24;if(f<to?(h>=f&&h<to):(h>=f||h<to))return{rate:parseFloat(sx.rate)/100,name:sx.name};}
   return{rate:t&&!isNaN(+t.state)?+t.state:0.3,name:''}}
 async function loadStats(){
-  const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1);const H={};
+  const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1),r0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-62);const H={};
   const ids=[...CFG.stats.pv,CFG.stats.imp,CFG.stats.exp];
-  if(S.demo){ids.forEach((id,i)=>{H[id]=[];for(let t=m0.getTime();t<=now.getTime();t+=3600000){const h=new Date(t).getHours();const sun=Math.max(0,Math.sin((h-6.5)/12*Math.PI));
+  if(S.demo){ids.forEach((id,i)=>{H[id]=[];for(let t=r0.getTime();t<=now.getTime();t+=3600000){const h=new Date(t).getHours();const sun=Math.max(0,Math.sin((h-6.5)/12*Math.PI));
     const v=id===CFG.stats.imp?(.12+(h>17&&h<22?.8:0)+(h<5?.4:0))*(.8+((t/3600000)%7)/20):id===CFG.stats.exp?sun*1.1:sun*(i?.8:1.2);H[id].push({start:t,change:v})}})}
-  else{const r=await send({type:'recorder/statistics_during_period',start_time:m0.toISOString(),statistic_ids:ids,period:'hour',types:['change']}).catch(()=>null);
+  else{const r=await send({type:'recorder/statistics_during_period',start_time:r0.toISOString(),statistic_ids:ids,period:'hour',types:['change']}).catch(()=>null);
     if(!r)return;ids.forEach(id=>H[id]=(r[id]||[]).map(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;return{start:t,change:x.change||0}}))}
-  S.stat=calcStats(H,now);if(S.ready)renderEnergy();
+  S.stat=calcStats(H,now);if(S.ready){renderEnergy();renderAus()}
 }
 function calcStats(H,now){
   const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
   const maps=ids=>{const m={};ids.forEach(id=>(H[id]||[]).forEach(x=>m[x.start]=(m[x.start]||0)+x.change));return m};
   const pv=maps(CFG.stats.pv),imp=maps([CFG.stats.imp]),exp=maps([CFG.stats.exp]);
   const keys=[...new Set([...Object.keys(pv),...Object.keys(imp),...Object.keys(exp)])].map(Number).sort((a,b)=>a-b);
-  const z=()=>({pvy:0,imp:0,exp:0,cost:0,rev:0,save:0}),D=z(),M=z(),days={},EX=CFG.tariff.export;
+  const z=()=>({pvy:0,imp:0,exp:0,cost:0,rev:0,save:0}),D=z(),M=z(),days={},EX=CFG.tariff.export,m0=new Date(now.getFullYear(),now.getMonth(),1).getTime(),dly={};
   keys.forEach(t=>{const r=slotRate(new Date(t)).rate,p=pv[t]||0,i=imp[t]||0,e=exp[t]||0;
     const add=o=>{o.pvy+=p;o.imp+=i;o.exp+=e;o.cost+=i*r;o.rev+=e*EX;o.save+=Math.max(0,p-e)*r};
-    add(M);if(t>=d0)add(D);const dk=new Date(t).getDate();days[dk]=(days[dk]||0)+(e*EX-i*r)});
+    if(t>=m0){add(M);const dk=new Date(t).getDate();days[dk]=(days[dk]||0)+(e*EX-i*r)}if(t>=d0)add(D);
+    const ds=new Date(t).setHours(0,0,0,0),q=dly[ds]||(dly[ds]={t:ds,pv:0,imp:0,exp:0,cost:0,rev:0});q.pv+=p;q.imp+=i;q.exp+=e;q.cost+=i*r;q.rev+=e*EX});
   const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
   const tf=TAR(),ag=tf&&tf.attributes.agreements&&(tf.attributes.agreements.find(a=>a.is_active)||tf.attributes.agreements[0]);
   const fixedM=ag&&ag.standing_charge_gross_rates&&ag.standing_charge_gross_rates[0]?parseFloat(ag.standing_charge_gross_rates[0].gross_eur_per_month):0;
   D.fixed=fixedM/dim;M.fixed=fixedM/dim*((now.getDate()-1)+(now.getHours()+now.getMinutes()/60)/24);
-  return{...D,month:M,days,dim,fixedM};
+  return{...D,month:M,days,dim,fixedM,daily:Object.values(dly).sort((x,y)=>x.t-y.t)};
 }
 
 function drawChart(){
@@ -589,7 +640,9 @@ function renderHeat(){
   $('#heatStats').innerHTML=`<div class="card stat"><div class="l">Ø Temperatur</div><div class="v">${avg.toFixed(1)}<small> °C</small></div></div>
    <div class="card stat"><div class="l">Heizen aktiv</div><div class="v">${heating}<small> / ${cl.length}</small></div></div>
    <div class="card stat"><div class="l">Alle</div><div style="margin-top:8px;display:flex;gap:8px"><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="-1">−1°</button><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="1">+1°</button></div></div>`;
-  $('#heatGrid').innerHTML=cl.sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||'')).map(c=>{
+  $('#heatGrid').innerHTML=cl.sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||'')).map(c=>thermCard(c)).join('')||'<div class="empty">Keine Thermostate gefunden</div>';
+}
+function thermCard(c){
     const a=c.attributes,id=c.entity_id,t=a.temperature,cur=a.current_temperature,act=a.hvac_action;
     const modes=(a.hvac_modes||[]);
     const pill=act==='heating'?'<span class="pill heat">heizt</span>':act==='cooling'?'<span class="pill cool">kühlt</span>':`<span class="pill">${esc(c.state)}</span>`;
@@ -599,7 +652,132 @@ function renderHeat(){
       <div class="cur">${cur!=null?cur.toFixed(1):'–'}<small> °C</small></div>
       <div class="ctl"><button class="rb" data-t="-0.5">−</button><div class="sp">${t!=null?'→ '+(+t).toFixed(1)+' °C':'—'}</div><button class="rb" data-t="0.5">+</button></div>
       ${modes.length>1?`<div class="modes">${modes.map(x=>`<button data-m="${x}" class="${x===c.state?'sel':''}">${{heat:'Heizen',auto:'Auto',off:'Aus',cool:'Kühlen',dry:'Trocken',fan_only:'Lüfter',heat_cool:'Auto'}[x]||x}</button>`).join('')}</div>`:''}
-    </div>`}).join('')||'<div class="empty">Keine Thermostate gefunden</div>';
+    </div>`}
+
+
+/* ====== Räume ====== */
+const ROOM_SKIP=/mobil|ungekl|unassign/i;
+function roomData(){
+  const R={};
+  Object.values(S.st).forEach(x=>{const id=x.entity_id,ar=S.ents[id];if(!ar||!S.areas[ar]||S.hiddenEnt[id]||ROOM_SKIP.test(S.areas[ar]))return;
+    const d=id.split('.')[0],r=R[ar]||(R[ar]={id:ar,name:S.areas[ar],lights:[],clim:[],cover:[],sw:[],temp:null,open:[]});
+    if(x.state==='unavailable'&&d!=='light')return;
+    if(d==='light'||(d==='switch'&&CFG.lightSwitch.test(x.attributes.friendly_name||id)&&!CFG.hide.test(id)))r.lights.push(x);
+    else if(d==='climate'&&x.state!=='unavailable')r.clim.push(x);
+    else if(d==='cover')r.cover.push(x);
+    else if(d==='switch'&&!CFG.hide.test(id)&&x.state!=='unknown')r.sw.push(x);
+    else if(d==='sensor'&&x.attributes.device_class==='temperature'&&has(id)&&!isNaN(+x.state)&&r.temp==null)r.temp=+x.state;
+    else if(d==='binary_sensor'&&['window','door','opening','garage_door'].includes(x.attributes.device_class)&&x.state==='on'&&!ALERT_IGN.test(id+(x.attributes.friendly_name||'')))r.open.push(x)});
+  Object.values(R).forEach(r=>{const t=r.clim.map(c=>c.attributes.current_temperature).filter(v=>typeof v==='number');if(t.length)r.temp=t.reduce((a,b)=>a+b,0)/t.length;
+    r.lon=r.lights.filter(l=>l.state==='on').length;r.heat=r.clim.some(c=>c.attributes.hvac_action==='heating');
+    r.n=r.lights.length+r.clim.length+r.cover.length+r.sw.length});
+  return Object.values(R).filter(r=>r.n>0)}
+function renderRooms(){
+  const R=roomData(),el=$('#rooms');if(!el)return;
+  const groups={};R.forEach(r=>{const f=S.areaFl[r.id],k=f&&S.floors[f]?f:'_';(groups[k]||(groups[k]=[])).push(r)});
+  const keys=Object.keys(groups).sort((a,b)=>(a==='_')-(b==='_')||((S.floors[a]||{}).level||0)-((S.floors[b]||{}).level||0));
+  el.innerHTML=keys.map(k=>`<div class="fl">${esc(k==='_'?(keys.length>1?'Weitere Bereiche':'Räume'):S.floors[k].name)}</div><div class="rgrid">${groups[k].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<div class="card room ${r.lon?'lit':''}" data-room="${r.id}">
+    ${r.lights.length?`<button class="rl ${r.lon?'on':''}" data-rl="${r.id}" aria-label="Licht">${ico('bulb','currentColor',18)}</button>`:''}
+    <div class="rn">${esc(r.name)}</div>
+    <div class="rm">${r.temp!=null?`<span>🌡️ ${r.temp.toFixed(1).replace('.',',')}°</span>`:''}${r.heat?'<span style="color:#fdba74">♨️ heizt</span>':''}${r.lights.length?`<span>💡 ${r.lon}/${r.lights.length}</span>`:''}${r.open.length?`<span style="color:#fbbf24">🪟 offen</span>`:''}${r.cover.length?`<span>🚪 ${r.cover.filter(c=>c.state!=='closed').length?'offen':'zu'}</span>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="empty">Keine Räume mit Geräten gefunden</div>';
+  const lo=Object.values(S.st).filter(x=>isLightEnt(x)&&x.state==='on').length,gar=Object.values(S.st).filter(x=>x.entity_id.startsWith('cover.')&&x.attributes.device_class==='garage'&&x.state!=='closed'&&x.state!=='unavailable');
+  $('#qa').innerHTML=(lo||gar.length)?`<div class="qa">${lo?`<button class="btn g" data-alloff="1">💡 Alle Lichter aus (${lo})</button>`:''}${gar.map(g=>`<button class="btn g" data-gclose="${g.entity_id}">🚪 ${esc(g.attributes.friendly_name||'Tor')} schließen</button>`).join('')}</div>`:'';
+}
+function openSheet(kind,id){S.sheet={kind,id};renderSheet();if(!$('#sheet').open)$('#sheet').showModal()}
+function renderSheet(){
+  const sh=S.sheet;if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
+  if(sh.kind==='alerts'){$('#shT').textContent='Hinweise';const A=computeAlerts();
+    $('#shB').innerHTML=A.length?A.map(a=>`<div class="alert ${a.lvl}"><div class="ai">${a.ic}</div><div><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div></div>`).join(''):'<div class="empty">Alles in Ordnung ✓</div>';return}
+  const r=roomData().find(x=>x.id===sh.id);if(!r){$('#sheet').close();return}
+  $('#shT').textContent=r.name;
+  const lt=[...r.lights].sort((a,b)=>(b.state==='on')-(a.state==='on')),tl=l=>l.map(x=>tile(x,!isLightEnt(x))).join('');
+  $('#shB').innerHTML=(r.lights.length?`<button class="btn g" style="width:100%;margin-bottom:12px" data-rl="${r.id}">${r.lon?`Alle Lichter aus (${r.lon})`:'Alle Lichter an'}</button>`:'')
+    +r.clim.map(thermCard).join('<div style="height:10px"></div>')
+    +(r.lights.length?`<h2>Licht</h2><div class="grid">${tl(lt)}</div>`:'')
+    +(r.cover.length||r.sw.length?`<h2>Geräte</h2><div class="grid">${tl([...r.cover,...r.sw])}</div>`:'');
+}
+
+/* ====== Hinweise ====== */
+const ALERT_IGN=/fahrzeug|panorama|leapmotor|cupra|kofferraum|motorhaube|heckklappe|tank|schiebedach|born|b10/i;
+const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return m<60?m+' Min.':m<1440?Math.floor(m/60)+' Std. '+(m%60)+' Min.':Math.floor(m/1440)+' Tg.'};
+const mins=iso=>(Date.now()-Date.parse(iso))/60000;
+function computeAlerts(){
+  const A=[],all=Object.values(S.st),nm=x=>x.attributes.friendly_name||x.entity_id;
+  all.forEach(x=>{const d=x.entity_id.split('.')[0],dc=x.attributes.device_class;if(S.hiddenEnt[x.entity_id])return;
+    if(d==='binary_sensor'&&x.state==='on'){
+      if(['smoke','gas','carbon_monoxide','moisture'].includes(dc)&&!ALERT_IGN.test(x.entity_id))A.push({lvl:'crit',ic:dc==='moisture'?'💧':'🔥',t:nm(x)+' – ALARM',s:'seit '+ago(x.last_changed)});
+      else if(['window','door','opening','garage_door'].includes(dc)&&!ALERT_IGN.test(x.entity_id+nm(x))&&mins(x.last_changed)>20)A.push({lvl:'warn',ic:'🪟',t:nm(x)+' offen',s:'seit '+ago(x.last_changed)});
+      else if(dc==='battery'&&!ALERT_IGN.test(x.entity_id))A.push({lvl:'warn',ic:'🪫',t:'Batterie schwach: '+nm(x).replace(/\s*(batterie|battery)\s*$/i,''),s:'Bitte bald wechseln'})}
+    else if(d==='cover'&&dc==='garage'&&['open','opening'].includes(x.state)&&mins(x.last_changed)>15)A.push({lvl:'warn',ic:'🚪',t:nm(x)+' offen',s:'seit '+ago(x.last_changed)});
+    else if(d==='alarm_control_panel'&&x.state==='triggered')A.push({lvl:'crit',ic:'🚨',t:nm(x)+' ausgelöst',s:'seit '+ago(x.last_changed)});
+    else if(d==='sensor'&&dc==='battery'&&has(x.entity_id)&&+x.state<=10&&!ALERT_IGN.test(x.entity_id+nm(x)))A.push({lvl:'warn',ic:'🪫',t:'Batterie schwach: '+nm(x).replace(/\s*(batterie|battery)\s*$/i,''),s:Math.round(+x.state)+' % übrig'});
+    else if(d==='update'&&x.state==='on'&&!/zigbee|firmware/i.test(x.entity_id))A.push({lvl:'info',ic:'⬆️',t:'Update verfügbar: '+nm(x),s:x.attributes.latest_version?'Version '+x.attributes.latest_version:''})});
+  const m=energyModel(),W=CFG.wallbox,conn=has(W.connected)&&S.st[W.connected].state==='on',p=has(W.power)?pw(W.power):0,cur=slotRate(new Date());
+  if(conn&&p<50){const md=S.st[W.mode]?S.st[W.mode].state:'';A.push({lvl:'info',ic:'🔌',t:'Auto angesteckt – lädt gerade nicht',s:md==='smart'?'Modus Smart: lädt, sobald der Strompreis unter dem Limit liegt':md==='off'?'Lademodus ist „Aus“':'Wartet auf Freigabe durch die Ladesteuerung'})}
+  if(conn&&p<50&&m.ge>1500)A.push({lvl:'info',ic:'☀️',t:'Solarüberschuss '+fmtW(m.ge),s:'Du speist ein – ein Moment zum Laden mit Sonnenstrom (Modus „Schnell“)'});
+  const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate);
+  if(Math.abs(cur.rate-Math.min(...rates))<1e-6&&Math.max(...rates)-Math.min(...rates)>.02)A.push({lvl:'info',ic:'🌙',t:'Günstigstrom aktiv',s:ct(cur.rate)+' pro kWh – gute Zeit für Wäsche, Spülmaschine und Auto'});
+  const o={crit:0,warn:1,info:2};A.sort((a,b)=>o[a.lvl]-o[b.lvl]);return A}
+IC.bell='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+function renderBell(){
+  const A=computeAlerts(),n=A.filter(a=>a.lvl!=='info').length,b=$('#bell');
+  b.innerHTML=ico('bell','currentColor',20)+(n?`<b class="${A.some(a=>a.lvl==='crit')?'':'w'}">${n}</b>`:'');
+  if(S.sheet&&S.sheet.kind==='alerts'&&$('#sheet').open)renderSheet()}
+
+/* ====== Auto-Planer ====== */
+function renderPlanner(){
+  const el=$('#planner');if(!el)return;const W=CFG.wallbox;
+  const lim=S.st[W.limitSoc],sc=S.st[W.smartCost],mc=S.st[W.maxcur],ph=S.st[W.phases];
+  if(!lim&&!sc&&!mc){el.innerHTML='';return}
+  const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate),mn=Math.min(...rates),mx=Math.max(...rates),cheap=rates.filter(r=>r<=mn+1e-6).length;
+  const st=rates.findIndex((r,h)=>r<=mn+1e-6&&rates[(h+23)%24]>mn+1e-6),ENDH=(st+cheap)%24;
+  const cur=slotRate(new Date()),EX=CFG.tariff.export,pad=n=>String(n).padStart(2,'0');
+  const L=lim&&has(W.limitSoc)?+lim.state:80,amp=mc&&has(W.maxcur)?+mc.state:16,phn=ph&&has(W.phases)&&+ph.state>0?+ph.state:3,kw=phn*230*amp/1000;
+  const sv=sc&&has(W.smartCost)?+sc.state:null;
+  const cars=CFG.cars.filter(c=>has(c.soc)&&has(c.cap)).map(c=>{
+    const soc=num(c.soc),cap=num(c.cap),need=Math.max(0,(L-soc)/100*cap*1.1),hrs=need/kw;
+    return `<div class="plcar"><b>${esc(c.name)}</b> · ${Math.round(soc)} % → ${L} %
+      ${need<.3?'<div class="sub" style="margin-top:6px">Ziel bereits erreicht ✓</div>':`<div class="kv2"><span>Energiebedarf (inkl. ~10 % Verlust)</span><span>${need.toFixed(1).replace('.',',')} kWh</span>
+      <span>Ladedauer bei ${kw.toFixed(1).replace('.',',')} kW</span><span>${Math.floor(hrs)} h ${pad(Math.round((hrs%1)*60))} min</span>
+      <span>☀️ Mit Sonne (entgangene Einspeisung)</span><span>${eur(need*EX)}</span>
+      <span>🌙 Günstigstrom ${ct(mn)}</span><span>${eur(need*mn)}</span>
+      <span>⚡ Normalstrom ${ct(mx)}</span><span>${eur(need*mx)}</span></div>
+      <div class="sub" style="margin-top:8px">${hrs<=cheap?`✓ Passt komplett ins Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h)`:`Das Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h) reicht nicht ganz – Rest ${Math.ceil(hrs-cheap)} h zu Normalpreis oder mit Sonne`}</div>`}</div>`}).join('');
+  const rng=a=>`min="${a.min}" max="${a.max}" step="${a.step||1}"`;
+  el.innerHTML=`<div class="card plan" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">🗓️ Auto-Planer</div>
+    ${lim?`<div class="plrow"><span>Ziel-Ladestand</span><b id="plv">${L} %</b></div><input type="range" data-num="${W.limitSoc}" ${rng(lim.attributes)} value="${L}">`:''}
+    ${sv!=null?`<div class="plrow"><span>Smart-Limit (max. Preis)</span><div class="stp"><button class="rb" data-nstep="${W.smartCost}" data-d="-0.01">−</button><b>${ct(sv)}</b><button class="rb" data-nstep="${W.smartCost}" data-d="0.01">+</button></div></div>
+      <div class="sub" style="margin-top:6px">${cur.rate<=sv+1e-6?'✓ Jetzt günstig genug – Smart-Modus darf laden':'Jetzt ('+ct(cur.rate)+') über dem Limit – Smart-Modus wartet'}</div>`:''}
+    ${mc?`<div class="plrow"><span>Max. Ladestrom</span><div class="stp"><button class="rb" data-sstep="${W.maxcur}" data-d="-1">−</button><b>${amp} A</b><button class="rb" data-sstep="${W.maxcur}" data-d="1">+</button></div></div>`:''}
+    ${cars}</div>`;
+}
+
+function renderWish(){
+  const el=$('#wish');if(!el)return;
+  const L=Object.values(S.st).filter(x=>x.entity_id.startsWith('input_number.')&&/wunschtemp|nachttemp/i.test(x.entity_id)&&has(x.entity_id)).sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||''));
+  el.innerHTML=L.length?`<h2>Wunschtemperaturen</h2><div class="card">${L.map(x=>`<div class="plrow" style="margin-top:8px"><span style="color:var(--tx)">${esc((x.attributes.friendly_name||x.entity_id).replace(/wunschtemperatur/i,'').trim()||x.attributes.friendly_name)}</span><div class="stp"><button class="rb" data-nstep="${x.entity_id}" data-d="-0.5">−</button><b>${(+x.state).toFixed(1).replace('.',',')} °C</b><button class="rb" data-nstep="${x.entity_id}" data-d="0.5">+</button></div></div>`).join('')}</div>`:''}
+/* ====== Auswertung ====== */
+function renderAus(){
+  const el=$('#aus');if(!el)return;const T=S.stat;if(!T||!T.daily){el.innerHTML='<div class="sub" style="padding:8px">Lade Auswertung …</div>';return}
+  const N=S.range,today=new Date().setHours(0,0,0,0),DAY=864e5;
+  const sum=(from,to)=>{const o={pv:0,imp:0,exp:0,cost:0,rev:0};T.daily.forEach(d=>{if(d.t>=from&&d.t<to)for(const k in o)o[k]+=d[k]});return o};
+  const cu=sum(today-(N-1)*DAY,today+DAY),pr=sum(today-(2*N-1)*DAY,today-(N-1)*DAY);
+  const eigen=cu.pv>0?Math.max(0,(cu.pv-cu.exp)/cu.pv*100):0,haus=cu.pv-cu.exp+cu.imp,autark=haus>0?Math.max(0,(haus-cu.imp)/haus*100):0;
+  const saldo=cu.rev-cu.cost,psaldo=pr.rev-pr.cost;
+  const dl=(a,b,inv)=>{if(!b)return'';const p=(a-b)/b*100,up=p>=0;return `<span class="dl ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(0)} %</span>`};
+  const days=[...Array(N)].map((_,i)=>{const t=today-(N-1-i)*DAY;return T.daily.find(d=>d.t===t)||{t,pv:0,imp:0,exp:0}});
+  const mx=Math.max(1,...days.map(d=>Math.max(d.pv,d.imp))),W=360,H=130,bw=(W-16)/N,bh=v=>v/mx*92;
+  const bars=days.map((d,i)=>{const x=8+i*bw,w=Math.max(1.5,bw/2-1.5);return `<rect x="${x+.5}" y="${100-bh(d.pv)}" width="${w}" height="${Math.max(1,bh(d.pv))}" rx="2" fill="#fbbf24"/><rect x="${x+.5+w+1}" y="${100-bh(d.imp)}" width="${w}" height="${Math.max(1,bh(d.imp))}" rx="2" fill="#60a5fa"/>`
+    +((N<=7||i%5===4||i===0)?`<text x="${x+bw/2}" y="116" font-size="9" fill="#8b93b8" text-anchor="middle">${N<=7?new Date(d.t).toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''):new Date(d.t).getDate()+'.'}</text>`:'')}).join('');
+  const f1=v=>v.toFixed(v>=100?0:1).replace('.',',');
+  el.innerHTML=`<div class="rng">${[7,30].map(n=>`<button data-rng="${n}" class="${n===N?'on':''}">${n} Tage</button>`).join('')}</div>
+    <div class="stats"><div class="card stat"><div class="l">☀️ Erzeugt</div><div class="v">${f1(cu.pv)}<small> kWh</small></div>${dl(cu.pv,pr.pv)}</div>
+    <div class="card stat"><div class="l">🔌 Netzbezug</div><div class="v">${f1(cu.imp)}<small> kWh</small></div>${dl(cu.imp,pr.imp,1)}</div>
+    <div class="card stat"><div class="l">↗️ Eingespeist</div><div class="v">${f1(cu.exp)}<small> kWh</small></div>${dl(cu.exp,pr.exp)}</div>
+    <div class="card stat"><div class="l">Saldo (ohne Grundgebühr)</div><div class="v ${saldo>=0?'posc':'neg'}" style="font-size:24px">${saldo>=0?'+':'−'}${eur(Math.abs(saldo))}</div>${dl(saldo,psaldo)}</div>
+    <div class="card stat"><div class="l">Eigenverbrauch</div><div class="v">${Math.round(eigen)}<small> %</small></div><div class="sub">vom Solarstrom selbst genutzt</div></div>
+    <div class="card stat"><div class="l">Autarkie</div><div class="v">${Math.round(autark)}<small> %</small></div><div class="sub">Haushalt ohne Netz</div></div></div>
+    <div class="card" style="margin-top:12px"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--grid)"></b>Netzbezug</span><span style="margin-left:auto">kWh pro Tag</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="8" x2="${W-8}" y1="100" y2="100" stroke="rgba(255,255,255,.2)"/>${bars}</svg></div>`;
 }
 
 /* ====== Licht & Geräte ====== */
@@ -635,12 +813,20 @@ function render(){
   if(!S.ready)return;
   const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
   const sl=document.activeElement&&document.activeElement.type==='range'; // nicht während Slider-Bedienung neu zeichnen
-  renderEnergy();renderCar();renderHP();renderHeat();renderWx();if(!sl){renderLists();renderScenes()}
+  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
 }
 
 /* ====== Interaktion ====== */
 document.addEventListener('click',e=>{
+  if(e.target.id==='sheet'||e.target.closest('[data-sx]')){$('#sheet').close();return}
+  const rl=e.target.closest('[data-rl]');
+  if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':true)call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
+  const rm=e.target.closest('[data-room]');if(rm){openSheet('room',rm.dataset.room);return}
   const t=e.target.closest('button,.tile');if(!t)return;
+  if(t.dataset.rng){S.range=+t.dataset.rng;renderAus();return}
+  if(t.dataset.gclose){call('cover','close_cover',{},{entity_id:t.dataset.gclose});return}
+  if(t.dataset.nstep){const s=S.st[t.dataset.nstep],a=s.attributes,v=Math.min(a.max??1,Math.max(a.min??0,+(+s.state+ +t.dataset.d).toFixed(3)));s.state=String(v);renderPlanner();renderWish();clearTimeout(S['_n'+t.dataset.nstep]);const nid=t.dataset.nstep;S['_n'+nid]=setTimeout(()=>call(nid.split('.')[0],'set_value',{value:v},{entity_id:nid}),500);return}
+  if(t.dataset.sstep){const s=S.st[t.dataset.sstep],o=s.attributes.options||[],i=Math.min(o.length-1,Math.max(0,o.indexOf(s.state)+ +t.dataset.d));s.state=o[i];renderPlanner();clearTimeout(S._st);S._st=setTimeout(()=>call('select','select_option',{option:o[i]},{entity_id:t.dataset.sstep}),500);return}
   if(t.dataset.v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));return}
   if(t.dataset.k){S.chip[t.dataset.k]=t.dataset.n;renderLists();return}
   if(t.dataset.alloff){const ids=Object.values(S.st).filter(s=>isLightEnt(s)&&s.state==='on').map(s=>s.entity_id);ids.forEach(i=>call(i.split('.')[0],'turn_off',{},{entity_id:i}));return}
@@ -650,17 +836,19 @@ document.addEventListener('click',e=>{
   const th=t.closest('.therm');
   if(th&&t.dataset.t){const c=S.st[th.dataset.id];const step=c.attributes.target_temp_step>=.5?c.attributes.target_temp_step:.5;
     const nt=Math.min(c.attributes.max_temp||30,Math.max(c.attributes.min_temp||5,(c.attributes.temperature||20)+Math.sign(+t.dataset.t)*step));
-    c.attributes.temperature=nt;renderHeat();clearTimeout(th._t);th._t=setTimeout(()=>call('climate','set_temperature',{temperature:nt},{entity_id:c.entity_id}),500);return}
+    c.attributes.temperature=nt;renderHeat();if(S.sheet&&$('#sheet').open&&S.sheet.kind==='room')renderSheet();clearTimeout(th._t);th._t=setTimeout(()=>call('climate','set_temperature',{temperature:nt},{entity_id:c.entity_id}),500);return}
   if(th&&t.dataset.m){call('climate','set_hvac_mode',{hvac_mode:t.dataset.m},{entity_id:th.dataset.id});return}
   if(t.classList.contains('tile')&&!t.dataset.scene&&!e.target.closest('input')){const id=t.dataset.id,s=S.st[id];
     if(id.startsWith('cover.'))call('cover',s.state==='closed'?'open_cover':'close_cover',{},{entity_id:id});
     else call(id.split('.')[0],'toggle',{},{entity_id:id});
     if(navigator.vibrate)navigator.vibrate(12)}
 });
-document.addEventListener('change',e=>{if(e.target.dataset.br)call('light','turn_on',{brightness_pct:+e.target.value},{entity_id:e.target.dataset.br})});
-$('#gear').onclick=()=>{$('#url').value=lsGet('ha_url');$('#tok').value=lsGet('ha_tok');$('#dlg').showModal()};
+document.addEventListener('input',e=>{if(e.target.dataset.num&&$('#plv'))$('#plv').textContent=e.target.value+' %'});
+document.addEventListener('change',e=>{if(e.target.dataset.num){call('number','set_value',{value:+e.target.value},{entity_id:e.target.dataset.num});return}if(e.target.dataset.br)call('light','turn_on',{brightness_pct:+e.target.value},{entity_id:e.target.dataset.br})});
+$('#gear').onclick=openDlg;
+$('#bell').onclick=()=>openSheet('alerts');
 $('#close').onclick=()=>$('#dlg').close();
-$('#save').onclick=()=>{localStorage.setItem('ha_url',$('#url').value.trim());localStorage.setItem('ha_tok',$('#tok').value.trim());localStorage.removeItem('demo');location.reload()};
+$('#save').onclick=()=>{localStorage.setItem('ha_url',$('#url').value.trim());localStorage.setItem('ha_url2',$('#url2').value.trim());localStorage.setItem('ha_tok',$('#tok').value.trim());localStorage.removeItem('ha_last');localStorage.removeItem('demo');location.reload()};
 $('#demo').onclick=()=>{localStorage.setItem('demo','1');location.reload()};
 
 /* ====== Demo-Modus (ohne Home Assistant) ====== */
@@ -669,6 +857,7 @@ function demoCall(domain,service,data,target){
   if(service==='toggle'||service==='turn_on'||service==='turn_off'){s.state=service==='toggle'?(s.state==='on'?'off':'on'):service==='turn_on'?'on':'off';
     if(data&&data.brightness_pct)s.attributes.brightness=data.brightness_pct*2.55}
   if(service==='select_option'){s.state=data.option}
+  if(service==='set_value'){s.state=String(data.value)}
   if(service==='open_cover')s.state='open';if(service==='close_cover')s.state='closed';
   if(service==='set_temperature'){s.attributes.temperature=data.temperature;s.attributes.hvac_action=s.attributes.current_temperature<data.temperature?'heating':'idle'}
   if(service==='set_hvac_mode'){s.state=data.hvac_mode;}
@@ -679,6 +868,8 @@ function startDemo(){
   const add=(id,state,attributes)=>S.st[id]={entity_id:id,state:String(state),attributes};
   const area=(id,a)=>{S.ents[id]=a};
   Object.assign(S.areas,{wz:'Wohnzimmer',ku:'Küche',sz:'Schlafzimmer',fl:'Flur',ga:'Garage',au:'Außen',bu:'Büro',ha:'Hauswirtschaft'});
+  S.floors={f0:{name:'Erdgeschoss',level:0},f1:{name:'Obergeschoss',level:1}};Object.assign(S.areaFl,{wz:'f0',ku:'f0',fl:'f0',ha:'f0',ga:'f0',sz:'f1',bu:'f1'});
+  const ago0=m=>new Date(Date.now()-m*60000).toISOString();
   CFG.pv.forEach((i,k)=>add(i,[2140,1680][k],{}));add(CFG.grid.id,-420,{});
   CFG.batteries.forEach((b,k)=>{add(b.id,[350,-600,0][k],{});add(b.soc,[67,82,44][k],{})});add('sensor.evcc_pv_power',3820,{});add(CFG.homeSensor,2900,{unit_of_measurement:'W'});
   add(CFG.heatpump.id,820,{});CFG.heatpump.units.forEach((u,i)=>add(u.id,[640,180,0][i],{}));
@@ -688,6 +879,11 @@ function startDemo(){
   add(CFG.tariff.id,'0.2856',{timeslots:[{name:'GO',rate:'18.5759',activation_rules:[{from_time:'00:00:00',to_time:'05:00:00'}]},{name:'STANDARD',rate:'28.56',activation_rules:[{from_time:'05:00:00',to_time:'00:00:00'}]}],agreements:[{is_active:true,standing_charge_gross_rates:[{gross_eur_per_month:'14.13006'}]}]});add(CFG.tariff.balance,-277.62,{});add(CFG.tariff.gas,0.984,{});
   CFG.cars.forEach((c,i)=>{add(c.costTotal,[38.5,130.3][i],{});add(c.kwhTotal,[538,744][i],{})});
   add('weather.demo','partlycloudy',{temperature:4.2});
+  [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunsch'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
+  add(CFG.wallbox.limitSoc,'80',{min:20,max:100,step:5});add(CFG.wallbox.smartCost,'0.186',{min:0,max:1,step:.01});add(CFG.wallbox.phases,'3',{options:['0','1','3']});S.st[CFG.wallbox.maxcur].attributes.options=['8','10','13','16','20','25','32'];
+  add('binary_sensor.demo_fenster','on',{friendly_name:'Fenster Hauswirtschaft',device_class:'window'});S.st['binary_sensor.demo_fenster'].last_changed=ago0(95);area('binary_sensor.demo_fenster','ha');
+  add('binary_sensor.demo_bat','on',{friendly_name:'Heizkörper Büro Batterie',device_class:'battery'});S.st['binary_sensor.demo_bat'].last_changed=ago0(500);
+  add('cover.demo_garage','open',{friendly_name:'Garagentor',device_class:'garage'});S.st['cover.demo_garage'].last_changed=ago0(40);area('cover.demo_garage','ga');
   add('scene.demo1','2026',{friendly_name:'Gute Nacht'});add('scene.demo2','2026',{friendly_name:'Kino'});add('script.demo3','off',{friendly_name:'Alle Rollläden zu'});
   [['Wohnzimmer','wz',22.4,22,'heating'],['Küche','ku',20.8,21,'idle'],['Schlafzimmer','sz',18.2,18,'idle'],['Büro','bu',21.1,22.5,'heating'],['Flur','fl',19.5,19,'idle'],['Bad','ha',23.0,23.5,'heating']].forEach(([n,a,c,t,act],i)=>{
     const id='climate.demo'+i;add(id,'heat',{friendly_name:'Heizung '+n,current_temperature:c,temperature:t,hvac_action:act,hvac_modes:['heat','auto','off'],min_temp:5,max_temp:30,target_temp_step:.5});area(id,a)});
@@ -695,7 +891,7 @@ function startDemo(){
     const id='light.demo'+i;add(id,s,{friendly_name:n,brightness:b*2.55,supported_color_modes:['brightness']});area(id,a)});
   [['Waschmaschine','ha','on'],['Wäschetrockner','ha','off'],['Geschirrspüler','ku','on'],['Poolpumpe','au','on'],['Serverschrank','bu','on'],['3D-Drucker','bu','off'],['Playstation','wz','off'],['Auto Ladegerät','ga','off']].forEach(([n,a,s],i)=>{
     const id='switch.demo'+i;add(id,s,{friendly_name:n});area(id,a)});
-  add('cover.demo_tor','closed',{friendly_name:'Garagentor'});area('cover.demo_tor','ga');
+  
   S.ready=true;render();loadStats();loadHistory();
   setInterval(()=>{CFG.pv.forEach((i,k)=>S.st[i].state=String(Math.max(0,+S.st[i].state+(Math.random()-.5)*120)));
     S.st[CFG.grid.id].state=String(+S.st[CFG.grid.id].state+(Math.random()-.5)*60);render()},2500);
