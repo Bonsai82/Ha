@@ -2,8 +2,9 @@
 
 Installierbare Web-App (PWA) für Home Assistant, Ordner `haus/`.
 
-- **Energie**: animierter Energiefluss (Solar, Netz, Batterien, Verbrauch), Autarkie, Batteriestände
-- **Heizung**: alle Thermostate, Soll-Temperatur ±0,5 °C, Modus, „Alle ±1°"
+- **Energie**: animiertes Haus mit allen Flüssen (Solar, Netz, Batterie, Wärmepumpe, Haushalt, Wallbox), „Woher kommt der Strom?", Tageswerte, 24-h-Verlauf
+- **Auto**: Wallbox (Lademodus umschaltbar), Ladestand/Reichweite beider Fahrzeuge
+- **Heizung**: Wärmepumpen-Karte, alle Thermostate, Soll ±0,5 °C, Modus
 - **Licht**: Schalter + Dimmer, nach Räumen filterbar, „Alle aus"
 - **Geräte**: Steckdosen/Schalter, Garagentor
 
