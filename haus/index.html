@@ -151,7 +151,7 @@ dialog.sheet{margin:auto auto 0;max-width:560px;width:100%;max-height:88vh;overf
 .rng{display:flex;gap:8px;margin:2px 0 12px}.rng button{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600}.rng button.on{background:#fff;color:#0b1020}
 .dl{font-size:12px;font-weight:700}.dl.up{color:#34d399}.dl.dn{color:#f87171}
 .qa{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.qa button{flex:1;min-width:130px}
-.fl{margin:18px 4px 8px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.flr{margin:18px 4px 8px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -215,7 +215,7 @@ const CFG={
     units:[{id:'sensor.strom_klima_flur_power',name:'Flur'},{id:'sensor.oma_strom_klima_power',name:'Oben'},{id:'sensor.midea_ac_152832116858605_power',name:'Midea'}]},
   wallbox:{power:'sensor.evcc_garage_charge_power',connected:'binary_sensor.evcc_garage_connected',charging:'binary_sensor.evcc_garage_charging',
     energy:'sensor.evcc_garage_charged_energy',mode:'select.evcc_garage_mode',maxcur:'select.evcc_garage_max_current',
-    limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
+    maxKw:11,maxAmp:32,limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
   cars:[
     {name:'CUPRA Born',soc:'sensor.garage_cupra_born_batterie',range:'sensor.garage_cupra_born_elektrische_reichweite',cap:'sensor.evcc_cupra_born_vehicle_capacity',km:'sensor.garage_cupra_born_kilometerstand',limit:'sensor.garage_cupra_born_ladeziel',power:'sensor.garage_cupra_born_ladeleistung',temp:'sensor.garage_cupra_born_aussentemperatur',color:'#38bdf8',costTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_chargedenergy'},
     {name:'Leapmotor B10',soc:'sensor.leapmotor_b10_037044_main_batterie',range:'sensor.leapmotor_b10_037044_main_reichweite',cap:'sensor.evcc_leapmotor_b10_vehicle_capacity',km:'sensor.leapmotor_b10_037044_main_kilometerstand',limit:'sensor.leapmotor_b10_037044_main_ladelimit',power:'sensor.leapmotor_b10_037044_main_ladeleistung',temp:'sensor.leapmotor_b10_037044_main_innentemperatur',color:'#34d399',costTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_chargedenergy'}],
@@ -226,8 +226,9 @@ const CFG={
   lightSwitch:/licht|spot|lampe|leuchte/i
 };
 /* ====== Zustand ====== */
-const S={floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
+const S={drag:false,rt:null,rq:0,floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
 const $=s=>document.querySelector(s);
+(()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(h){if(this._h===h)return;this._h=h;d.set.call(this,h)}})})(); // identische Inhalte nicht neu aufbauen (Taps gehen sonst verloren)
 const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
 const pw=id=>{const v=num(id);return (S.st[id]&&S.st[id].attributes.unit_of_measurement==='kW')?v*1000:v};
 const has=id=>S.st[id]&&!['unavailable','unknown'].includes(S.st[id].state);
@@ -260,21 +261,21 @@ function openWS(base,token){return new Promise((res,rej)=>{
 })}
 const openDlg=()=>{$('#url').value=lsGet('ha_url');$('#url2').value=lsGet('ha_url2');$('#tok').value=lsGet('ha_tok');if(!$('#dlg').open)$('#dlg').showModal()};
 async function connect(){
-  if(S.connecting)return;S.connecting=true;
+  if(S.connecting||(S.ws&&S.ws.readyState<=1))return;S.connecting=true;clearTimeout(S.rt);
   try{
     const token=lsGet('ha_tok'),list=candidates();
     if(!token||!list.length){setConn(false,location.protocol==='https:'&&!list.length&&lsGet('ha_url')?'Bitte externe https-Adresse eintragen':'Bitte Adresse und Token eintragen');openDlg();return}
     setConn(false,'Verbinde …');
     let ws=null,base=null;
     for(const u of list){try{ws=await openWS(u,token);base=u;break}catch(e){if(e.invalid){setConn(false,'Token ungültig');openDlg();return}}}
-    if(!ws){setConn(false,'Keine Verbindung – neuer Versuch …');setTimeout(connect,5000);return}
+    if(!ws){setConn(false,'Keine Verbindung – neuer Versuch …');S.rt=setTimeout(connect,5000);return}
     S.ws=ws;S.base=base;localStorage.setItem('ha_last',base);
     ws.onmessage=e=>{const m=JSON.parse(e.data);
       if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
       else if(m.type==='pong'&&S.pend[m.id]){S.pend[m.id].res();delete S.pend[m.id]}
       else if(m.type==='event'&&m.event.event_type==='state_changed'){const d=m.event.data;
         if(d.new_state)S.st[d.entity_id]=d.new_state;else delete S.st[d.entity_id];schedule()}};
-    ws.onclose=()=>{if(S.ws!==ws)return;S.ws=null;Object.values(S.pend).forEach(p=>p.rej({message:'closed'}));S.pend={};setConn(false,'Getrennt – neuer Versuch …');setTimeout(connect,3000)};
+    ws.onclose=()=>{if(S.ws!==ws)return;S.ws=null;Object.values(S.pend).forEach(p=>p.rej({message:'closed'}));S.pend={};setConn(false,'Getrennt – neuer Versuch …');clearTimeout(S.rt);S.rt=setTimeout(connect,3000)};
     setConn(true,'Verbunden'+(isExt(base)?' · extern':''));
     try{await init()}catch(e){console.error(e);setConn(false,'Fehler beim Laden – neuer Versuch …');try{ws.close()}catch(_){}}
   }finally{S.connecting=false}
@@ -292,6 +293,7 @@ async function init(){
   S.floors={};floors.forEach(f=>S.floors[f.floor_id]={name:f.name,level:f.level==null?99:f.level});
   S.devs={};devs.forEach(d=>S.devs[d.id]=d.area_id);
   S.ents={};ents.forEach(e=>{S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null;if(e.hidden_by||e.disabled_by)S.hiddenEnt[e.entity_id]=1});
+  {const e=S.st['input_number.einspeisevergutung'];if(e&&!isNaN(+e.state)&&+e.state>0){const v=+e.state;CFG.tariff.export=v>1?v/100:v}}
   await send({type:'subscribe_events',event_type:'state_changed'});
   S.ready=true;render();loadStats();loadHistory();
   if(!S.timer)S.timer=setInterval(()=>{if(!document.hidden){loadStats();loadHistory()}},300000);
@@ -510,12 +512,13 @@ function slotRate(date){const t=TAR();const h=date.getHours()+date.getMinutes()/
   if(sl)for(const sx of sl)for(const r of (sx.activation_rules||[])){const f=hm(r.from_time),to=hm(r.to_time)||24;if(f<to?(h>=f&&h<to):(h>=f||h<to))return{rate:parseFloat(sx.rate)/100,name:sx.name};}
   return{rate:t&&!isNaN(+t.state)?+t.state:0.3,name:''}}
 async function loadStats(){
+  const rq=S.rq=(S.rq||0)+1;
   const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1),r0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-62);const H={};
   const ids=[...CFG.stats.pv,CFG.stats.imp,CFG.stats.exp];
   if(S.demo){ids.forEach((id,i)=>{H[id]=[];for(let t=r0.getTime();t<=now.getTime();t+=3600000){const h=new Date(t).getHours();const sun=Math.max(0,Math.sin((h-6.5)/12*Math.PI));
     const v=id===CFG.stats.imp?(.12+(h>17&&h<22?.8:0)+(h<5?.4:0))*(.8+((t/3600000)%7)/20):id===CFG.stats.exp?sun*1.1:sun*(i?.8:1.2);H[id].push({start:t,change:v})}})}
   else{const r=await send({type:'recorder/statistics_during_period',start_time:r0.toISOString(),statistic_ids:ids,period:'hour',types:['change']}).catch(()=>null);
-    if(!r)return;ids.forEach(id=>H[id]=(r[id]||[]).map(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;return{start:t,change:x.change||0}}))}
+    if(rq!==S.rq)return;if(!r){if(!S.stat&&$('#aus'))$('#aus').innerHTML='<div class="sub" style="padding:8px">Auswertung konnte nicht geladen werden – neuer Versuch folgt.</div>';return}ids.forEach(id=>H[id]=(r[id]||[]).map(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;return{start:t,change:x.change||0}}))}
   S.stat=calcStats(H,now);if(S.ready){renderEnergy();renderAus()}
 }
 function calcStats(H,now){
@@ -599,7 +602,7 @@ function renderCar(){
   $('#wb').innerHTML=`<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="font-weight:700;font-size:18px">🔌 Wallbox</div><div class="sub">${conn?(p>50?'lädt gerade':'Fahrzeug verbunden'):'kein Fahrzeug verbunden'}</div></div><div class="hpbig" style="color:var(--car)">${fmtW(p)}</div></div>
     ${p>50&&m.T>0?`<div class="bar" style="margin-top:12px"><i style="width:${m.sh.sun*100}%;background:var(--sun)"></i><i style="width:${m.sh.bat*100}%;background:var(--bat)"></i><i style="width:${m.sh.grid*100}%;background:var(--grid)"></i></div><div class="sub" style="margin-top:4px">☀️ ${Math.round(m.sh.sun*100)} % Sonne · 🔋 ${Math.round(m.sh.bat*100)} % Batterie · 🔌 ${Math.round(m.sh.grid*100)} % Netz</div>`:''}
     <div class="kv" style="margin-top:12px"><span>Geladen (Sitzung)</span><span>${has(W.energy)?(+num(W.energy)).toFixed(1)+' kWh':'–'}</span><span>Max. Ladestrom</span><span>${has(W.maxcur)?S.st[W.maxcur].state+' A':'–'}</span></div>
-    ${mode&&mode.attributes.options?`<div class="sub" style="margin-top:12px">Lademodus</div><div class="btnrow" data-sel="${W.mode}">${mode.attributes.options.map(o=>`<button data-opt="${o}" class="${o===mode.state?'sel':''}">${labels[o]||o}</button>`).join('')}</div>`:''}</div>`;
+    ${mode&&mode.attributes.options?`<div class="sub" style="margin-top:12px">Lademodus</div><div class="btnrow" data-sel="${W.mode}">${mode.attributes.options.map(o=>`<button data-opt="${esc(o)}" class="${o===mode.state?'sel':''}">${labels[o]||o}</button>`).join('')}</div>`:''}</div>`;
   $('#cars').innerHTML=CFG.cars.map(c=>{
     if(!has(c.soc))return `<div class="card carcard"><div><div class="nm" style="font-weight:700">${esc(c.name)}</div><div class="sub">keine Daten</div></div></div>`;
     const soc=num(c.soc),cp=has(c.power)?pw(c.power):0,cap=has(c.cap)?num(c.cap):0;
@@ -651,7 +654,7 @@ function thermCard(c){
       <div class="sub">${esc(areaOf(id))}</div>
       <div class="cur">${cur!=null?cur.toFixed(1):'–'}<small> °C</small></div>
       <div class="ctl"><button class="rb" data-t="-0.5">−</button><div class="sp">${t!=null?'→ '+(+t).toFixed(1)+' °C':'—'}</div><button class="rb" data-t="0.5">+</button></div>
-      ${modes.length>1?`<div class="modes">${modes.map(x=>`<button data-m="${x}" class="${x===c.state?'sel':''}">${{heat:'Heizen',auto:'Auto',off:'Aus',cool:'Kühlen',dry:'Trocken',fan_only:'Lüfter',heat_cool:'Auto'}[x]||x}</button>`).join('')}</div>`:''}
+      ${modes.length>1?`<div class="modes">${modes.map(x=>`<button data-m="${esc(x)}" class="${x===c.state?'sel':''}">${{heat:'Heizen',auto:'Auto',off:'Aus',cool:'Kühlen',dry:'Trocken',fan_only:'Lüfter',heat_cool:'Auto'}[x]||x}</button>`).join('')}</div>`:''}
     </div>`}
 
 
@@ -676,7 +679,7 @@ function renderRooms(){
   const R=roomData(),el=$('#rooms');if(!el)return;
   const groups={};R.forEach(r=>{const f=S.areaFl[r.id],k=f&&S.floors[f]?f:'_';(groups[k]||(groups[k]=[])).push(r)});
   const keys=Object.keys(groups).sort((a,b)=>(a==='_')-(b==='_')||((S.floors[a]||{}).level||0)-((S.floors[b]||{}).level||0));
-  el.innerHTML=keys.map(k=>`<div class="fl">${esc(k==='_'?(keys.length>1?'Weitere Bereiche':'Räume'):S.floors[k].name)}</div><div class="rgrid">${groups[k].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<div class="card room ${r.lon?'lit':''}" data-room="${r.id}">
+  el.innerHTML=keys.map(k=>`<div class="flr">${esc(k==='_'?(keys.length>1?'Weitere Bereiche':'Räume'):S.floors[k].name)}</div><div class="rgrid">${groups[k].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<div class="card room ${r.lon?'lit':''}" data-room="${r.id}">
     ${r.lights.length?`<button class="rl ${r.lon?'on':''}" data-rl="${r.id}" aria-label="Licht">${ico('bulb','currentColor',18)}</button>`:''}
     <div class="rn">${esc(r.name)}</div>
     <div class="rm">${r.temp!=null?`<span>🌡️ ${r.temp.toFixed(1).replace('.',',')}°</span>`:''}${r.heat?'<span style="color:#fdba74">♨️ heizt</span>':''}${r.lights.length?`<span>💡 ${r.lon}/${r.lights.length}</span>`:''}${r.open.length?`<span style="color:#fbbf24">🪟 offen</span>`:''}${r.cover.length?`<span>🚪 ${r.cover.filter(c=>c.state!=='closed').length?'offen':'zu'}</span>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="empty">Keine Räume mit Geräten gefunden</div>';
@@ -714,7 +717,7 @@ function computeAlerts(){
     else if(d==='update'&&x.state==='on'&&!/zigbee|firmware/i.test(x.entity_id))A.push({lvl:'info',ic:'⬆️',t:'Update verfügbar: '+nm(x),s:x.attributes.latest_version?'Version '+x.attributes.latest_version:''})});
   const m=energyModel(),W=CFG.wallbox,conn=has(W.connected)&&S.st[W.connected].state==='on',p=has(W.power)?pw(W.power):0,cur=slotRate(new Date());
   if(conn&&p<50){const md=S.st[W.mode]?S.st[W.mode].state:'';A.push({lvl:'info',ic:'🔌',t:'Auto angesteckt – lädt gerade nicht',s:md==='smart'?'Modus Smart: lädt, sobald der Strompreis unter dem Limit liegt':md==='off'?'Lademodus ist „Aus“':'Wartet auf Freigabe durch die Ladesteuerung'})}
-  if(conn&&p<50&&m.ge>1500)A.push({lvl:'info',ic:'☀️',t:'Solarüberschuss '+fmtW(m.ge),s:'Du speist ein – ein Moment zum Laden mit Sonnenstrom (Modus „Schnell“)'});
+  if(conn&&p<50&&m.ge>1500)A.push({lvl:'info',ic:'☀️',t:'Solarüberschuss '+fmtW(m.ge),s:'Du speist gerade ein – Strom, den du sonst günstig verkaufst'});
   const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate);
   if(Math.abs(cur.rate-Math.min(...rates))<1e-6&&Math.max(...rates)-Math.min(...rates)>.02)A.push({lvl:'info',ic:'🌙',t:'Günstigstrom aktiv',s:ct(cur.rate)+' pro kWh – gute Zeit für Wäsche, Spülmaschine und Auto'});
   const o={crit:0,warn:1,info:2};A.sort((a,b)=>o[a.lvl]-o[b.lvl]);return A}
@@ -732,7 +735,7 @@ function renderPlanner(){
   const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate),mn=Math.min(...rates),mx=Math.max(...rates),cheap=rates.filter(r=>r<=mn+1e-6).length;
   const st=rates.findIndex((r,h)=>r<=mn+1e-6&&rates[(h+23)%24]>mn+1e-6),ENDH=(st+cheap)%24;
   const cur=slotRate(new Date()),EX=CFG.tariff.export,pad=n=>String(n).padStart(2,'0');
-  const L=lim&&has(W.limitSoc)?+lim.state:80,amp=mc&&has(W.maxcur)?+mc.state:16,phn=ph&&has(W.phases)&&+ph.state>0?+ph.state:3,kw=phn*230*amp/1000;
+  const L=lim&&has(W.limitSoc)?+lim.state:80,amp=mc&&has(W.maxcur)?+mc.state:16,phn=ph&&has(W.phases)&&+ph.state>0?+ph.state:3,kw=Math.min(phn*230*amp/1000,CFG.wallbox.maxKw);
   const sv=sc&&has(W.smartCost)?+sc.state:null;
   const cars=CFG.cars.filter(c=>has(c.soc)&&has(c.cap)).map(c=>{
     const soc=num(c.soc),cap=num(c.cap),need=Math.max(0,(L-soc)/100*cap*1.1),hrs=need/kw;
@@ -742,7 +745,7 @@ function renderPlanner(){
       <span>☀️ Mit Sonne (entgangene Einspeisung)</span><span>${eur(need*EX)}</span>
       <span>🌙 Günstigstrom ${ct(mn)}</span><span>${eur(need*mn)}</span>
       <span>⚡ Normalstrom ${ct(mx)}</span><span>${eur(need*mx)}</span></div>
-      <div class="sub" style="margin-top:8px">${hrs<=cheap?`✓ Passt komplett ins Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h)`:`Das Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h) reicht nicht ganz – Rest ${Math.ceil(hrs-cheap)} h zu Normalpreis oder mit Sonne`}</div>`}</div>`}).join('');
+      <div class="sub" style="margin-top:8px">${mx-mn<1e-6?'':hrs<=cheap?`✓ Passt komplett ins Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h)`:`Das Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h) reicht nicht ganz – Rest ${Math.ceil(hrs-cheap)} h zu Normalpreis oder mit Sonne`}</div>`}</div>`}).join('');
   const rng=a=>`min="${a.min}" max="${a.max}" step="${a.step||1}"`;
   el.innerHTML=`<div class="card plan" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">🗓️ Auto-Planer</div>
     ${lim?`<div class="plrow"><span>Ziel-Ladestand</span><b id="plv">${L} %</b></div><input type="range" data-num="${W.limitSoc}" ${rng(lim.attributes)} value="${L}">`:''}
@@ -761,16 +764,17 @@ function renderAus(){
   const el=$('#aus');if(!el)return;const T=S.stat;if(!T||!T.daily){el.innerHTML='<div class="sub" style="padding:8px">Lade Auswertung …</div>';return}
   const N=S.range,today=new Date().setHours(0,0,0,0),DAY=864e5;
   const sum=(from,to)=>{const o={pv:0,imp:0,exp:0,cost:0,rev:0};T.daily.forEach(d=>{if(d.t>=from&&d.t<to)for(const k in o)o[k]+=d[k]});return o};
-  const cu=sum(today-(N-1)*DAY,today+DAY),pr=sum(today-(2*N-1)*DAY,today-(N-1)*DAY);
+  const dayT=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k).getTime()};
+  const cu=sum(dayT(N),dayT(0)),pr=sum(dayT(2*N),dayT(N));
   const eigen=cu.pv>0?Math.max(0,(cu.pv-cu.exp)/cu.pv*100):0,haus=cu.pv-cu.exp+cu.imp,autark=haus>0?Math.max(0,(haus-cu.imp)/haus*100):0;
   const saldo=cu.rev-cu.cost,psaldo=pr.rev-pr.cost;
-  const dl=(a,b,inv)=>{if(!b)return'';const p=(a-b)/b*100,up=p>=0;return `<span class="dl ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(0)} %</span>`};
-  const days=[...Array(N)].map((_,i)=>{const t=today-(N-1-i)*DAY;return T.daily.find(d=>d.t===t)||{t,pv:0,imp:0,exp:0}});
+  const dl=(a,b,inv)=>{if(!b)return'';const p=(a-b)/Math.abs(b)*100,up=p>=0;return `<span class="dl ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(0)} %</span>`};
+  const days=[...Array(N)].map((_,i)=>{const t=dayT(N-1-i);return T.daily.find(d=>d.t===t)||{t,pv:0,imp:0,exp:0}});
   const mx=Math.max(1,...days.map(d=>Math.max(d.pv,d.imp))),W=360,H=130,bw=(W-16)/N,bh=v=>v/mx*92;
   const bars=days.map((d,i)=>{const x=8+i*bw,w=Math.max(1.5,bw/2-1.5);return `<rect x="${x+.5}" y="${100-bh(d.pv)}" width="${w}" height="${Math.max(1,bh(d.pv))}" rx="2" fill="#fbbf24"/><rect x="${x+.5+w+1}" y="${100-bh(d.imp)}" width="${w}" height="${Math.max(1,bh(d.imp))}" rx="2" fill="#60a5fa"/>`
     +((N<=7||i%5===4||i===0)?`<text x="${x+bw/2}" y="116" font-size="9" fill="#8b93b8" text-anchor="middle">${N<=7?new Date(d.t).toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''):new Date(d.t).getDate()+'.'}</text>`:'')}).join('');
   const f1=v=>v.toFixed(v>=100?0:1).replace('.',',');
-  el.innerHTML=`<div class="rng">${[7,30].map(n=>`<button data-rng="${n}" class="${n===N?'on':''}">${n} Tage</button>`).join('')}</div>
+  el.innerHTML=`<div class="sub" style="margin:0 4px 8px">Letzte ${N} Tage (ohne heute) im Vergleich zu den ${N} Tagen davor</div><div class="rng">${[7,30].map(n=>`<button data-rng="${n}" class="${n===N?'on':''}">${n} Tage</button>`).join('')}</div>
     <div class="stats"><div class="card stat"><div class="l">☀️ Erzeugt</div><div class="v">${f1(cu.pv)}<small> kWh</small></div>${dl(cu.pv,pr.pv)}</div>
     <div class="card stat"><div class="l">🔌 Netzbezug</div><div class="v">${f1(cu.imp)}<small> kWh</small></div>${dl(cu.imp,pr.imp,1)}</div>
     <div class="card stat"><div class="l">↗️ Eingespeist</div><div class="v">${f1(cu.exp)}<small> kWh</small></div>${dl(cu.exp,pr.exp)}</div>
@@ -789,7 +793,7 @@ function tile(s,dev){
   const id=s.entity_id,a=s.attributes,n=a.friendly_name||id,un=s.state==='unavailable';
   const isCover=id.startsWith('cover.');const on=isCover?s.state!=='closed':s.state==='on';
   const br=id.startsWith('light.')&&a.brightness!=null&&on?Math.round(a.brightness/2.55):null;
-  const st=un?'nicht erreichbar':isCover?({open:'offen',closed:'geschlossen',opening:'öffnet',closing:'schließt'}[s.state]||s.state):on?(br!=null?br+' %':'an'):'aus';
+  const st=un?'nicht erreichbar':isCover?({open:'offen',closed:'geschlossen',opening:'öffnet',closing:'schließt'}[s.state]||esc(s.state)):on?(br!=null?br+' %':'an'):'aus';
   const dim=id.startsWith('light.')&&on&&(a.supported_color_modes||[]).some(x=>x!=='onoff')?`<input type="range" min="1" max="100" value="${br||100}" data-br="${id}">`:'';
   return `<div class="card tile ${dev?'dev':''} ${on?'on':''} ${un?'unav':''}" data-id="${id}"><div><div class="ic">${icon(id,n)}</div><div class="nm">${esc(n)}</div></div><div><div class="st">${st}</div>${dim}</div></div>`;
 }
@@ -812,21 +816,24 @@ function renderLists(){
 function render(){
   if(!S.ready)return;
   const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
-  const sl=document.activeElement&&document.activeElement.type==='range'; // nicht während Slider-Bedienung neu zeichnen
+  const sl=S.drag; // nicht während Slider-Bedienung neu zeichnen
   renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
 }
 
 /* ====== Interaktion ====== */
+const dragOn=e=>{if(e.target.type==='range'){S.drag=true;clearTimeout(S._dt)}},dragOff=e=>{if(e.target.type==='range'){clearTimeout(S._dt);S._dt=setTimeout(()=>{S.drag=false;render()},800)}};
+['pointerdown','touchstart','mousedown'].forEach(k=>document.addEventListener(k,dragOn,{passive:true}));
+['pointerup','touchend','pointercancel','change'].forEach(k=>document.addEventListener(k,dragOff,{passive:true}));
 document.addEventListener('click',e=>{
-  if(e.target.id==='sheet'||e.target.closest('[data-sx]')){$('#sheet').close();return}
+  if(e.target.closest('[data-sx]')||(e.target.id==='sheet'&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(e.target.getBoundingClientRect()))){$('#sheet').close();return}
   const rl=e.target.closest('[data-rl]');
-  if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':true)call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
+  if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':l.state!=='unavailable')call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
   const rm=e.target.closest('[data-room]');if(rm){openSheet('room',rm.dataset.room);return}
   const t=e.target.closest('button,.tile');if(!t)return;
   if(t.dataset.rng){S.range=+t.dataset.rng;renderAus();return}
   if(t.dataset.gclose){call('cover','close_cover',{},{entity_id:t.dataset.gclose});return}
   if(t.dataset.nstep){const s=S.st[t.dataset.nstep],a=s.attributes,v=Math.min(a.max??1,Math.max(a.min??0,+(+s.state+ +t.dataset.d).toFixed(3)));s.state=String(v);renderPlanner();renderWish();clearTimeout(S['_n'+t.dataset.nstep]);const nid=t.dataset.nstep;S['_n'+nid]=setTimeout(()=>call(nid.split('.')[0],'set_value',{value:v},{entity_id:nid}),500);return}
-  if(t.dataset.sstep){const s=S.st[t.dataset.sstep],o=s.attributes.options||[],i=Math.min(o.length-1,Math.max(0,o.indexOf(s.state)+ +t.dataset.d));s.state=o[i];renderPlanner();clearTimeout(S._st);S._st=setTimeout(()=>call('select','select_option',{option:o[i]},{entity_id:t.dataset.sstep}),500);return}
+  if(t.dataset.sstep){const s=S.st[t.dataset.sstep],o=(s.attributes.options||[]).filter(x=>+x<=CFG.wallbox.maxAmp),k=o.indexOf(s.state);if(k<0)return;const i=Math.min(o.length-1,Math.max(0,k+ +t.dataset.d));s.state=o[i];renderPlanner();clearTimeout(S._st);S._st=setTimeout(()=>call('select','select_option',{option:o[i]},{entity_id:t.dataset.sstep}),500);return}
   if(t.dataset.v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));return}
   if(t.dataset.k){S.chip[t.dataset.k]=t.dataset.n;renderLists();return}
   if(t.dataset.alloff){const ids=Object.values(S.st).filter(s=>isLightEnt(s)&&s.state==='on').map(s=>s.entity_id);ids.forEach(i=>call(i.split('.')[0],'turn_off',{},{entity_id:i}));return}
@@ -874,12 +881,12 @@ function startDemo(){
   CFG.batteries.forEach((b,k)=>{add(b.id,[350,-600,0][k],{});add(b.soc,[67,82,44][k],{})});add('sensor.evcc_pv_power',3820,{});add(CFG.homeSensor,2900,{unit_of_measurement:'W'});
   add(CFG.heatpump.id,820,{});CFG.heatpump.units.forEach((u,i)=>add(u.id,[640,180,0][i],{}));
   add(CFG.wallbox.power,1.4,{unit_of_measurement:'kW'});add(CFG.wallbox.connected,'on',{});add(CFG.wallbox.charging,'on',{});add(CFG.wallbox.energy,12.4,{});add(CFG.wallbox.maxcur,'16',{});
-  add(CFG.wallbox.mode,'smart',{options:['off','pv','minpv','now','smart']});
+  add(CFG.wallbox.mode,'smart',{options:['off','smart','now']});
   CFG.cars.forEach((c,i)=>{add(c.soc,[54,26][i],{});add(c.range,[170,79][i],{});add(c.cap,[58,67][i],{});add(c.km,[8961,4671][i],{});add(c.limit,[80,100][i],{});add(c.power,[1.4,0][i]*1000,{});add(c.temp,[3,10][i],{})});
   add(CFG.tariff.id,'0.2856',{timeslots:[{name:'GO',rate:'18.5759',activation_rules:[{from_time:'00:00:00',to_time:'05:00:00'}]},{name:'STANDARD',rate:'28.56',activation_rules:[{from_time:'05:00:00',to_time:'00:00:00'}]}],agreements:[{is_active:true,standing_charge_gross_rates:[{gross_eur_per_month:'14.13006'}]}]});add(CFG.tariff.balance,-277.62,{});add(CFG.tariff.gas,0.984,{});
   CFG.cars.forEach((c,i)=>{add(c.costTotal,[38.5,130.3][i],{});add(c.kwhTotal,[538,744][i],{})});
   add('weather.demo','partlycloudy',{temperature:4.2});
-  [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunsch'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
+  [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunschtemperatur'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
   add(CFG.wallbox.limitSoc,'80',{min:20,max:100,step:5});add(CFG.wallbox.smartCost,'0.186',{min:0,max:1,step:.01});add(CFG.wallbox.phases,'3',{options:['0','1','3']});S.st[CFG.wallbox.maxcur].attributes.options=['8','10','13','16','20','25','32'];
   add('binary_sensor.demo_fenster','on',{friendly_name:'Fenster Hauswirtschaft',device_class:'window'});S.st['binary_sensor.demo_fenster'].last_changed=ago0(95);area('binary_sensor.demo_fenster','ha');
   add('binary_sensor.demo_bat','on',{friendly_name:'Heizkörper Büro Batterie',device_class:'battery'});S.st['binary_sensor.demo_bat'].last_changed=ago0(500);
@@ -896,8 +903,7 @@ function startDemo(){
   setInterval(()=>{CFG.pv.forEach((i,k)=>S.st[i].state=String(Math.max(0,+S.st[i].state+(Math.random()-.5)*120)));
     S.st[CFG.grid.id].state=String(+S.st[CFG.grid.id].state+(Math.random()-.5)*60);render()},2500);
 }
-({energy:'bolt',car:'car',heat:'flame',light:'bulb',dev:'plug'});
-document.querySelectorAll('#nav button').forEach(b=>b.querySelector('span').innerHTML=ico({energy:'bolt',car:'car',heat:'flame',light:'bulb',dev:'plug'}[b.dataset.v],'currentColor',22));
+document.querySelectorAll('#nav button').forEach(b=>b.querySelector('span').innerHTML=ico({energy:'bolt',rooms:'home',car:'car',heat:'flame',light:'bulb',dev:'plug'}[b.dataset.v],'currentColor',22));
 $('#gear').innerHTML=ico('gear','currentColor',20);
 $('#date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
