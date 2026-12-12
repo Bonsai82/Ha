@@ -8,126 +8,142 @@
 <link rel="icon" href="icon.svg">
 <title>Mein Zuhause</title>
 <style>
-:root{--bg:#0b1020;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--tx:#eef1ff;--mut:#8b93b8;
---sun:#fbbf24;--grid:#60a5fa;--bat:#34d399;--home:#a78bfa;--heat:#fb923c;--cool:#38bdf8;--r:22px}
+:root{--bg:#070b1c;--tx:#f1f3ff;--mut:#8a93bd;--line:rgba(255,255,255,.09);--glass:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
+--sun:#fbbf24;--grid:#60a5fa;--bat:#34d399;--home:#a78bfa;--heat:#fb923c;--cool:#38bdf8;--car:#22d3ee;--base:#c4b5fd;--r:26px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 700px at 15% -10%,#1d2a63 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1d63 0,transparent 55%),var(--bg);
-color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding-bottom:90px;min-height:100%}
-header{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px 8px;max-width:1100px;margin:auto}
-h1{font-size:26px;margin:0;font-weight:700;letter-spacing:-.5px}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 "Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;padding-bottom:104px;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+body::before{width:520px;height:520px;left:-160px;top:-120px;background:radial-gradient(circle,#3b3fd8,transparent 70%);animation:fl1 24s ease-in-out infinite alternate}
+body::after{width:560px;height:560px;right:-200px;top:180px;background:radial-gradient(circle,#a21caf,transparent 70%);opacity:.38;animation:fl2 30s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(120px,160px)}}@keyframes fl2{to{transform:translate(-140px,120px)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px 10px;max-width:1100px;margin:auto}
+h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-1px;background:linear-gradient(120deg,#fff 30%,#b9c0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px}
-.dot.ok{background:#34d399;box-shadow:0 0 8px #34d399}
-main{max-width:1100px;margin:auto;padding:8px 16px}
-.view{display:none;animation:fade .35s}.view.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:16px}
+.dot.ok{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 10px #34d399}
+main{max-width:1100px;margin:auto;padding:6px 16px}
+.view{display:none;animation:fade .45s cubic-bezier(.2,.8,.2,1)}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);padding:18px;box-shadow:0 12px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
 .stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
-.stat .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.stat .v{font-size:26px;font-weight:700;margin-top:4px}.stat .v small{font-size:13px;color:var(--mut);font-weight:500}
-h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin:22px 4px 10px;font-weight:600}
-/* Energiefluss */
+.stat .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.stat .v{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:-.8px}.stat .v small{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0}
+h2{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin:26px 4px 12px;font-weight:700}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+/* Hero / Szene */
+.hero{padding:0;overflow:hidden}
 #flow{width:100%;height:auto;display:block}
-.node circle.bg{fill:rgba(20,26,56,.9);stroke-width:2}
-.node text{fill:var(--tx);text-anchor:middle}
-.node .val{font-size:19px;font-weight:700}.node .lab{font-size:12px;fill:var(--mut)}
-.pipe{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4;stroke-linecap:round}
-.part{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 22;opacity:0}
+.fchips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px}
+.fchip{display:flex;gap:7px;align-items:center;padding:9px 8px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 18%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);min-width:0}
+.fi{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.fl{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv{font-size:15px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.fs{font-size:9.5px;overflow:hidden;text-overflow:ellipsis;color:var(--c);white-space:nowrap;font-weight:600}
+.pipe{fill:none;stroke:rgba(255,255,255,.07);stroke-width:4;stroke-linecap:round}
+.part{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 21;opacity:0}
 .part.act{opacity:1;animation:mv linear infinite}
-@keyframes mv{to{stroke-dashoffset:-24}}
+@keyframes mv{to{stroke-dashoffset:-22}}
 .part.rev{animation-direction:reverse}
+.house-win{animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.7}}
+.spin{animation:spin linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{animation:drift 40s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(34px)}}
+.puff{animation:puff 3.2s ease-out infinite;opacity:0}@keyframes puff{0%{opacity:.5;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-26px) scale(1.5)}}
+.twk{animation:twk 3s ease-in-out infinite}@keyframes twk{50%{opacity:.25}}
+.pulse{animation:pls 1.6s ease-in-out infinite}@keyframes pls{50%{opacity:.35}}
+.shim{animation:shim 2s ease-in-out infinite}@keyframes shim{0%,100%{opacity:.1;transform:translateY(0)}50%{opacity:.7;transform:translateY(-5px)}}
 /* Kacheln */
-.tile{position:relative;cursor:pointer;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s;user-select:none}
-.tile:active{transform:scale(.97)}
-.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:20px}
-.tile .nm{font-weight:600;margin-top:10px;font-size:14px}
+.tile{position:relative;cursor:pointer;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,box-shadow .3s,background .3s;user-select:none;padding:16px}
+.tile:active{transform:scale(.96)}
+.tile .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:21px;transition:.3s}
+.tile .nm{font-weight:650;margin-top:12px;font-size:14px;letter-spacing:-.1px}
 .tile .st{color:var(--mut);font-size:12px}
-.tile.on{background:linear-gradient(145deg,rgba(251,191,36,.28),rgba(251,146,60,.12));border-color:rgba(251,191,36,.5);box-shadow:0 0 30px -8px rgba(251,191,36,.5)}
-.tile.on .ic{background:rgba(251,191,36,.9);color:#3a2500}
-.tile.dev.on{background:linear-gradient(145deg,rgba(52,211,153,.25),rgba(6,182,212,.1));border-color:rgba(52,211,153,.5);box-shadow:0 0 30px -8px rgba(52,211,153,.5)}
-.tile.dev.on .ic{background:#34d399;color:#04291c}
+.tile.on{background:linear-gradient(150deg,rgba(251,191,36,.34),rgba(251,113,60,.12) 70%);border-color:rgba(251,191,36,.55);box-shadow:0 14px 40px -14px rgba(251,191,36,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.tile.on .ic{background:linear-gradient(135deg,#fde68a,#fbbf24);color:#3a2500;box-shadow:0 0 22px rgba(251,191,36,.7)}
+.tile.on .st{color:#fde68a}
+.tile.dev.on{background:linear-gradient(150deg,rgba(52,211,153,.30),rgba(6,182,212,.1) 70%);border-color:rgba(52,211,153,.55);box-shadow:0 14px 40px -14px rgba(52,211,153,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.tile.dev.on .ic{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#04291c;box-shadow:0 0 22px rgba(52,211,153,.7)}
+.tile.dev.on .st{color:#a7f3d0}
 .tile.unav{opacity:.35;pointer-events:none}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:rgba(255,255,255,.14);outline:0;margin:10px 0 0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:rgba(255,255,255,.14);outline:0;margin:12px 0 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0009,0 0 0 4px rgba(251,191,36,.35)}
 /* Heizung */
-.therm{display:flex;flex-direction:column;gap:6px;transition:.3s}
-.therm.heating{border-color:rgba(251,146,60,.55);box-shadow:0 0 34px -10px rgba(251,146,60,.6);background:linear-gradient(160deg,rgba(251,146,60,.2),rgba(255,255,255,.04))}
-.therm .top{display:flex;justify-content:space-between;align-items:center}
-.therm .nm{font-weight:600}
-.therm .cur{font-size:34px;font-weight:700;letter-spacing:-1px}.therm .cur small{font-size:15px;color:var(--mut)}
-.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ctl .sp{font-size:20px;font-weight:600}
-.rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx);font-size:22px;cursor:pointer}
-.rb:active{background:rgba(255,255,255,.2)}
-.pill{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut)}
+.therm{display:flex;flex-direction:column;gap:6px;transition:.4s;overflow:hidden}
+.therm.heating{border-color:rgba(251,146,60,.55);box-shadow:0 16px 44px -16px rgba(251,146,60,.65),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(251,146,60,.26),rgba(244,63,94,.07) 80%)}
+.therm .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.therm .nm{font-weight:650}
+.therm .cur{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1}.therm .cur small{font-size:16px;color:var(--mut);font-weight:600;letter-spacing:0}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.ctl .sp{font-size:16px;font-weight:650;color:#e2e5ff}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font-size:22px;cursor:pointer;transition:.15s}
+.rb:active{background:rgba(255,255,255,.22);transform:scale(.92)}
+.pill{font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut);font-weight:600;white-space:nowrap}
 .pill.heat{background:rgba(251,146,60,.25);color:#fdba74}.pill.cool{background:rgba(56,189,248,.25);color:#7dd3fc}
-.modes{display:flex;gap:6px;flex-wrap:wrap}
-.modes button{flex:1;padding:7px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:12px;cursor:pointer}
-.modes button.sel{background:rgba(255,255,255,.14);color:var(--tx)}
-/* Nav */
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,16,32,.95) 40%);z-index:5}
-nav .in{display:flex;gap:4px;background:rgba(30,36,72,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:26px;padding:6px;width:100%;max-width:520px}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 2px;border-radius:20px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button span{font-size:20px}
-nav button.on{background:rgba(255,255,255,.14);color:var(--tx)}
-/* Dialog */
-dialog{background:#141a38;color:var(--tx);border:1px solid var(--line);border-radius:24px;max-width:440px;width:92%;padding:22px}
-dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
-label{display:block;margin:12px 0 4px;color:var(--mut);font-size:12px}
-input[type=text],input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font-size:14px}
-.btn{padding:12px 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
-.btn.g{background:rgba(255,255,255,.1)}
-.gear{background:var(--card);border:1px solid var(--line);color:var(--tx);width:42px;height:42px;border-radius:50%;font-size:18px;cursor:pointer}
-.chips{display:flex;gap:8px;overflow:auto;padding:0 4px 4px;scrollbar-width:none}
-.chips button{white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font-size:13px}
-.chips button.on{background:var(--tx);color:#0b1020;border-color:var(--tx)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.modes button{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:12px;cursor:pointer;font-weight:600}
+.modes button.sel{background:rgba(255,255,255,.16);color:var(--tx)}
+/* Navigation */
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+nav .in{pointer-events:auto;display:flex;gap:2px;background:rgba(20,24,58,.72);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);border:1px solid var(--line);border-radius:30px;padding:7px;width:100%;max-width:520px;box-shadow:0 20px 50px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 7px;border-radius:23px;font-size:10.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s}
+nav button span{display:grid;place-items:center;height:22px}
+nav button.on{background:linear-gradient(135deg,rgba(99,102,241,.55),rgba(6,182,212,.4));color:#fff;box-shadow:0 6px 22px -6px rgba(99,102,241,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+/* Dialog & Formulare */
+dialog{background:#12173a;color:var(--tx);border:1px solid var(--line);border-radius:28px;max-width:440px;width:92%;padding:24px;box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:rgba(3,5,16,.7);backdrop-filter:blur(6px)}
+label{display:block;margin:14px 0 5px;color:var(--mut);font-size:12px}
+input[type=text],input[type=password]{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font-size:14px;outline:0}
+input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
+.btn{padding:13px 20px;border-radius:16px;border:0;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 10px 26px -10px #6366f1}
+.btn.g{background:rgba(255,255,255,.1);box-shadow:none}
+.gear{background:var(--glass);border:1px solid var(--line);color:var(--tx);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 4px 6px;scrollbar-width:none}
+.chips button{white-space:nowrap;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600;transition:.25s}
+.chips button.on{background:#fff;color:#0b1020;border-color:#fff;box-shadow:0 6px 20px -6px rgba(255,255,255,.5)}
 .empty{color:var(--mut);text-align:center;padding:40px}
-
-/* v2 */
 .hdr-r{display:flex;align-items:center;gap:10px}
-.wx{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}
-.banner{background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(239,68,68,.15));border:1px solid rgba(239,68,68,.6);border-radius:18px;padding:12px 16px;margin-bottom:12px;font-weight:600}
+.wx{white-space:nowrap;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:10px 15px;font-weight:700;font-size:14px}
+.banner{background:linear-gradient(135deg,rgba(239,68,68,.4),rgba(239,68,68,.15));border:1px solid rgba(239,68,68,.65);border-radius:20px;padding:13px 16px;margin-bottom:12px;font-weight:700;animation:pls 1.4s infinite}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pills .pill{font-size:13px;padding:7px 13px;background:var(--card);border:1px solid var(--line);color:var(--tx)}
-.house-win{animation:glow 3s ease-in-out infinite}
-@keyframes glow{50%{opacity:.55}}
-.src{display:grid;gap:10px;margin-top:4px}
-.src .row .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
-.src .row .t b{font-weight:600}.src .row .t span{color:var(--mut)}
+.pills .pill{font-size:13px;padding:8px 14px;background:var(--glass);border:1px solid var(--line);color:var(--tx)}
+.src{display:grid;gap:14px;margin-top:4px}
+.src .row .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;gap:8px}
+.src .row .t b{font-weight:650}.src .row .t span{color:var(--mut);font-size:12px}
 .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}
 .bar i{display:block;height:100%;transition:width .6s}
-.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:8px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:10px}
 .lg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #chart{width:100%;height:auto;display:block;touch-action:none}
-#tip{font-size:12px;color:var(--mut);min-height:18px;margin-top:6px}
+#tip{font-size:12px;color:var(--mut);min-height:18px;margin-top:8px}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.carcard{display:flex;gap:16px;align-items:center}
+.carcard{display:flex;gap:18px;align-items:center}
 .ring{position:relative;width:110px;height:110px;flex:none}
 .ring svg{transform:rotate(-90deg)}
-.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:26px;font-weight:700}
-.ring .c small{display:block;font-size:11px;color:var(--mut);font-weight:500}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--mut)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:28px;font-weight:800;letter-spacing:-1px}
+.ring .c small{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.kv span:nth-child(odd){color:var(--mut)}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.btnrow button{flex:1;min-width:70px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;font-size:13px}
-.btnrow button.sel{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border-color:transparent}
-.scene{min-height:auto;flex-direction:row;align-items:center;gap:10px;padding:12px 14px}
+.btnrow button{flex:1;min-width:70px;padding:11px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600}
+.btnrow button.sel{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 22px -8px #6366f1}
+.scene{min-height:auto;flex-direction:row;align-items:center;gap:12px;padding:13px 15px}
 .scene .ic{flex:none}
-.hp{display:grid;gap:12px;grid-template-columns:auto 1fr;align-items:center}
-.hpbig{font-size:34px;font-weight:700}
-nav button{font-size:10.5px}
+.hp{display:grid;gap:14px;grid-template-columns:auto 1fr;align-items:center}
+.hpbig{font-size:36px;font-weight:800;letter-spacing:-1.2px}
+#heatStats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}#heatStats .card{padding:14px 12px}#heatStats .v{font-size:24px}#heatStats .l{font-size:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1 id="greet">Mein Zuhause</h1><div class="sub"><span class="dot" id="dot"></span><span id="conn">Nicht verbunden</span></div></div>
-  <div class="hdr-r"><div class="wx" id="wx" hidden></div><button class="gear" id="gear" aria-label="Einstellungen">⚙</button></div>
+  <div><h1 id="greet">Mein Zuhause</h1><div class="sub"><span class="dot" id="dot"></span><span id="conn">Nicht verbunden</span> · <span id="date"></span></div></div>
+  <div class="hdr-r"><div class="wx" id="wx" hidden></div><button class="gear" id="gear" aria-label="Einstellungen"></button></div>
 </header>
 <main>
   <section class="view on" id="v-energy">
     <div id="banner"></div>
-    <div class="card"><svg id="flow" viewBox="0 0 360 410"></svg></div>
+    <div class="card hero"><svg id="flow" viewBox="0 0 360 370"></svg><div class="fchips" id="chips"></div></div>
     <div class="pills" id="pills"></div>
     <h2>Heute</h2><div class="stats" id="today"></div>
     <h2>Woher kommt der Strom?</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div>
@@ -241,45 +257,144 @@ function energyModel(){
   const sh=T>0?{sun:pv/T,bat:bd/T,grid:gi/T}:{sun:0,bat:0,grid:0};
   return{pv,grid,batt,soc,home,hp,car,base,gi,ge,bd,bc,T,sh};
 }
-function pipe(d,color,w,rev){
-  const act=Math.abs(w)>15;const dur=Math.max(.35,2.4-Math.min(Math.abs(w),6000)/2600);
-  return `<path class="pipe" d="${d}"/><path class="part ${act?'act':''} ${rev?'rev':''}" d="${d}" stroke="${color}" style="animation-duration:${dur}s;filter:drop-shadow(0 0 4px ${color})"/>`;
+const IC={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ car:'<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/><path d="M5 12h14"/>',
+ flame:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+ plug:'<path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/>',
+ battery:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
+ home:'<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',
+ pylon:'<path d="M12 2v20M6 22 12 2l6 20M8 8h8M7 13h10"/>',
+ fan:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 5 14 3 16.5 3M14.5 12c4.5 0 6.500 2 6.500 4.500M12 14.5c0 4.500-2 6.500-4.500 6.500M9.500 12C5 12 3 10 3 7.500"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.7 1.7 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>'
+};
+const ico=(n,c,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const HOUR=()=>{const q=new URLSearchParams(location.search).get('h');if(q!=null)return +q;const d=new Date();return d.getHours()+d.getMinutes()/60};
+function skyTheme(){const h=HOUR();
+  if(h<5.5||h>=21)return{a:'#060a1d',b:'#1a1850',stars:1,moon:1};
+  if(h<8)return{a:'#262070',b:'#f0786a',stars:.35,moon:0};
+  if(h<17.5)return{a:'#1c3d9a',b:'#5fb0f5',stars:0,moon:0};
+  return{a:'#2a2068',b:'#f2706b',stars:h>19.5?.5:.1,moon:h>=20};
 }
-function node(x,y,ic,val,lab,color,sub){
-  return `<g class="node"><circle class="bg" cx="${x}" cy="${y}" r="34" stroke="${color}" style="filter:drop-shadow(0 0 9px ${color}77)"/>
-  <text x="${x}" y="${y-6}" font-size="17">${ic}</text><text class="val" x="${x}" y="${y+14}" style="font-size:15px">${val}</text>
-  <text class="lab" x="${x}" y="${y+52}">${lab}</text>${sub?`<text class="lab" x="${x}" y="${y+66}" style="fill:${color}">${sub}</text>`:''}</g>`;
+function pipe(d,color,w,rev,sw){
+  const act=Math.abs(w)>15;const dur=Math.max(.35,2.6-Math.min(Math.abs(w),6000)/2400);sw=sw||4;
+  return `<path class="pipe" d="${d}" style="stroke-width:${sw}"/><path class="part ${act?'act':''} ${rev?'rev':''}" d="${d}" stroke="${color}" style="stroke-width:${sw};animation-duration:${dur}s;filter:drop-shadow(0 0 4px ${color})"/>`;
 }
-function house(x,y,w){
-  const g=Math.min(1,.35+w/4000);
-  return `<g transform="translate(${x},${y})"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
-  <rect x="26" y="-50" width="12" height="26" rx="2" fill="#312e81"/>
-  <path d="M-62 -4 L0 -58 L62 -4 Z" fill="url(#rg)" stroke="#c4b5fd55" stroke-width="1.5" stroke-linejoin="round"/>
-  <rect x="-48" y="-6" width="96" height="58" rx="6" fill="url(#hg)" stroke="#a78bfa66" stroke-width="1.5"/>
-  <rect class="house-win" x="-38" y="2" width="22" height="18" rx="3" fill="#fde68a" opacity="${g}"/>
-  <rect class="house-win" x="16" y="2" width="22" height="18" rx="3" fill="#fde68a" opacity="${g}" style="animation-delay:-1.4s"/>
-  <rect x="-9" y="26" width="18" height="26" rx="3" fill="#0b1020" opacity=".7"/>
-  <text x="0" y="-22" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${fmtW(w)}</text></g>`;
+function scene(m){
+  const k=skyTheme(),imp=m.grid>0,ch=m.batt<0;
+  const pvn=Math.min(1,m.pv/4000),hn=Math.min(1,.3+m.home/4500),soc=m.soc==null?0:m.soc;
+  const wbOn=has(CFG.wallbox.connected)&&S.st[CFG.wallbox.connected].state==='on';
+  const charging=m.car>50;
+  const pellet=S.st['climate.pelletheizung'];const smoke=pellet&&pellet.attributes.hvac_action==='heating';
+  const door=Object.values(S.st).find(x=>x.entity_id.startsWith('cover.'));const gOpen=door&&door.state!=='closed'&&door.state!=='unavailable';
+  let o=`<defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.a}"/><stop offset="1" stop-color="${k.b}"/></linearGradient>
+   <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4bb4"/><stop offset="1" stop-color="#2a2a78"/></linearGradient>
+   <linearGradient id="wall2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f3fa0"/><stop offset="1" stop-color="#21215f"/></linearGradient>
+   <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5ce0"/><stop offset="1" stop-color="#3b2d9c"/></linearGradient>
+   <linearGradient id="roof2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b45c0"/><stop offset="1" stop-color="#2c2278"/></linearGradient>
+   <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2150"/><stop offset="1" stop-color="#0d0a24"/></linearGradient>
+   <linearGradient id="grass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+   <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f1f55"/></linearGradient>
+   <linearGradient id="bfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient>
+   <radialGradient id="orb"><stop offset="0" stop-color="${k.moon?'#e0e7ff':'#fff7c2'}"/><stop offset="1" stop-color="${k.moon?'#a5b4fc':'#fbbf24'}"/></radialGradient>
+   <radialGradient id="halo"><stop offset="0" stop-color="${k.moon?'#c7d2fe':'#fde68a'}" stop-opacity=".9"/><stop offset="1" stop-color="${k.moon?'#c7d2fe':'#fbbf24'}" stop-opacity="0"/></radialGradient>
+   <radialGradient id="wglow"><stop offset="0" stop-color="#fde68a" stop-opacity=".9"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+   <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+   <clipPath id="rf"><path d="M92 214 170 140 248 214Z"/></clipPath>
+  </defs>
+  <rect width="360" height="370" fill="url(#sky)"/>`;
+  // Sterne
+  for(let i=0;i<26;i++){const x=(i*97+23)%350+5,y=(i*53+11)%150+6;o+=`<circle class="twk" cx="${x}" cy="${y}" r="${i%4?0.9:1.4}" fill="#fff" opacity="${k.stars}" style="animation-delay:${-i*.37}s"/>`}
+  // Sonne / Mond
+  const halo=k.moon?34:28+pvn*26;
+  o+=`<circle cx="298" cy="62" r="${halo}" fill="url(#halo)" opacity="${k.moon?.5:.35+pvn*.65}"/>
+      <circle cx="298" cy="62" r="17" fill="url(#orb)"/>${k.moon?'<circle cx="305" cy="57" r="15" fill="'+k.a+'" opacity=".92"/>':''}`;
+  if(!k.moon&&m.pv>150)for(let i=0;i<10;i++){const a=i/10*Math.PI*2;o+=`<line x1="${298+Math.cos(a)*23}" y1="${62+Math.sin(a)*23}" x2="${298+Math.cos(a)*(28+pvn*8)}" y2="${62+Math.sin(a)*(28+pvn*8)}" stroke="#fde68a" stroke-width="2" stroke-linecap="round" opacity="${.4+pvn*.5}"/>`}
+  // Wolken
+  o+=`<g class="cloud" opacity="${k.stars>.5?.07:.2}"><ellipse cx="70" cy="70" rx="30" ry="9" fill="#fff"/><ellipse cx="92" cy="63" rx="20" ry="9" fill="#fff"/></g><g class="cloud" style="animation-duration:55s" opacity="${k.stars>.5?.06:.16}"><ellipse cx="190" cy="40" rx="26" ry="7" fill="#fff"/><ellipse cx="208" cy="35" rx="16" ry="7" fill="#fff"/></g>`;
+  // Hügel
+  o+=`<path d="M0 292Q50 252 120 280T250 270T360 286V330H0Z" fill="#1b1b52" opacity=".85"/><path d="M0 305Q80 280 170 300T360 296V330H0Z" fill="#17164a"/>`;
+  // Strahlen Sonne -> Dach
+  if(!k.moon&&m.pv>200)o+=`<path d="M290 80 226 170" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round" opacity="${.3+pvn*.6}"/>`;
+  // Boden + Erdschnitt
+  o+=`<rect x="0" y="322" width="360" height="48" fill="url(#soil)"/><rect x="0" y="320" width="360" height="4" fill="url(#grass)"/>`;
+  // Erdkabel (Flüsse)
+  o+=pipe('M28 322V330H148V322',COL.grid,m.grid,!imp,3);
+  o+=pipe('M74 322V338H156V322',COL.bat,m.batt,ch,3);
+  o+=pipe('M164 322V347H124V322',COL.hp,m.hp,false,3);
+  o+=pipe('M178 322V338H292V322',COL.car,m.car,false,3);
+  // Strommast
+  o+=`<g stroke="#a9b4d6" stroke-width="2" fill="none" stroke-linecap="round"><path d="M17 322 28 118 39 322"/><path d="M8 140H48M12 170H44M20 215H36M23 262H33"/><path d="M17 322 36 215M39 322 20 215M23 170 34 215M33 170 22 215" stroke-width="1" opacity=".6"/></g>
+   <circle cx="28" cy="118" r="3" fill="${COL.grid}" class="${Math.abs(m.grid)>15?'pulse':''}"/>`;
+  o+=`<path d="M8 140Q58 196 106 212" stroke="#64748b" stroke-width="1.5" fill="none"/>`+pipe('M48 140Q80 196 106 208',COL.grid,m.grid,!imp,3);
+  // Schornstein + Rauch
+  o+=`<rect x="114" y="150" width="15" height="40" rx="2" fill="#3a2f98"/><rect x="111" y="146" width="21" height="6" rx="2" fill="#4c3fb8"/>`;
+  if(smoke)for(let i=0;i<3;i++)o+=`<circle class="puff" cx="${122+i*2}" cy="142" r="6" fill="#cbd5e1" style="animation-delay:${-i*1.05}s"/>`;
+  // Haus: Wand
+  o+=`<rect x="104" y="212" width="132" height="110" rx="3" fill="url(#wall)" stroke="rgba(196,181,253,.45)" stroke-width="1.3"/>
+      <rect x="104" y="212" width="132" height="8" fill="rgba(0,0,0,.18)"/>`;
+  // Dach
+  o+=`<path d="M90 216 170 138 250 216Z" fill="url(#roof)" stroke="rgba(221,214,254,.55)" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M170 138 250 216 170 216Z" fill="rgba(0,0,0,.16)"/>`;
+  // Solarpaneele auf dem Dach
+  o+=`<g clip-path="url(#rf)">`;
+  for(let r=0;r<3;r++){const y1=158+r*15,y2=y1+13;const xr=y=>170+(y-138)*1.026;
+    for(let c=0;c<3;c++){const xa=y=>172+(xr(y)-4-172)*c/3+(c?1.2:0),xb=y=>172+(xr(y)-4-172)*(c+1)/3-1.2;
+      o+=`<path d="M${xa(y1)} ${y1} L${xb(y1)} ${y1} L${xb(y2)} ${y2} L${xa(y2)} ${y2}Z" fill="url(#panel)" stroke="#93c5fd" stroke-opacity=".45" stroke-width=".7"/><path d="M${xa(y1)} ${y1} L${xb(y1)} ${y1} L${xb(y2)} ${y2} L${xa(y2)} ${y2}Z" fill="#fde68a" opacity="${pvn*.22}" class="${m.pv>150?'house-win':''}" style="animation-delay:${-(r*3+c)*.4}s"/>`}}
+  o+=`</g>`;
+  // Fenster
+  const win=(x,y)=>`<circle cx="${x+14}" cy="${y+12}" r="30" fill="url(#wglow)" opacity="${hn*.55}" filter="url(#soft)"/><rect class="house-win" x="${x}" y="${y}" width="28" height="24" rx="4" fill="#fde68a" opacity="${.35+hn*.6}"/><path d="M${x+14} ${y}V${y+24}M${x} ${y+12}H${x+28}" stroke="#2a2a78" stroke-width="1.6"/><rect x="${x}" y="${y}" width="28" height="24" rx="4" fill="none" stroke="#c7d2fe" stroke-opacity=".6" stroke-width="1.3"/>`;
+  o+=win(116,236)+win(196,236);
+  // Tür
+  o+=`<rect x="159" y="266" width="22" height="56" rx="3" fill="#15133f" stroke="#a5b4fc" stroke-opacity=".5"/><circle cx="176" cy="296" r="1.5" fill="#fde68a"/>`;
+  // Garage
+  o+=`<rect x="236" y="252" width="100" height="70" rx="3" fill="url(#wall2)" stroke="rgba(196,181,253,.4)" stroke-width="1.3"/>
+      <path d="M230 256 286 226 342 256Z" fill="url(#roof2)" stroke="rgba(221,214,254,.45)" stroke-width="1.4" stroke-linejoin="round"/>
+      <rect x="246" y="266" width="80" height="56" rx="2" fill="#0d0b2e" stroke="#a5b4fc" stroke-opacity=".35"/>`;
+  // Auto in der Garage
+  o+=`<g ${charging?`style="filter:drop-shadow(0 0 7px ${COL.car})"`:''}><path d="M254 318V306Q254 299 262 297L271 295Q277 285 285 283H302Q311 285 315 295L321 297Q327 299 327 306V318Z" fill="${charging?'#0e7490':'#3b3a7a'}" stroke="${charging?'#67e8f9':'#8b8ee0'}" stroke-opacity=".8" stroke-width="1.2"/>
+      <path d="M274 296 279 288H290V296ZM294 296V288H302L308 296Z" fill="#0b1030" opacity=".8"/><circle cx="270" cy="318" r="6" fill="#0b0a25" stroke="#8b8ee0" stroke-width="1.4"/><circle cx="310" cy="318" r="6" fill="#0b0a25" stroke="#8b8ee0" stroke-width="1.4"/></g>`;
+  if(charging)o+=`<g class="pulse"><path d="M289 262l-7 11h6l-2 8 8-12h-6z" fill="${COL.car}" transform="translate(0,-1)"/></g>`;
+  // Garagentor (Lamellen, offen = hochgefahren)
+  const gh=gOpen?10:56;o+=`<rect x="246" y="266" width="80" height="${gh}" rx="2" fill="#4a4a9c" opacity="${gOpen?.95:.5}" stroke="#a5b4fc" stroke-opacity=".5"/>`;
+  for(let y=266+8;y<266+gh;y+=8)o+=`<line x1="246" x2="326" y1="${y}" y2="${y}" stroke="#a5b4fc" stroke-opacity=".28"/>`;
+  // Batterieschrank
+  const bh=48*soc/100;
+  o+=`<g><rect x="55" y="262" width="38" height="60" rx="6" fill="#0f1a2c" stroke="${COL.bat}" stroke-opacity=".7" stroke-width="1.5" style="filter:drop-shadow(0 0 6px ${COL.bat}66)"/>
+     <rect x="60" y="${268+48-bh}" width="28" height="${bh}" rx="3" fill="url(#bfill)"/>`;
+  for(let i=1;i<5;i++)o+=`<line x1="60" x2="88" y1="${268+i*9.6}" y2="${268+i*9.6}" stroke="#0f1a2c" stroke-width="1.5"/>`;
+  o+=`<circle cx="74" cy="318" r="1.8" fill="${COL.bat}" class="${Math.abs(m.batt)>15?'pulse':''}"/></g>`;
+  // Wärmepumpe (Außengerät)
+  const hpOn=m.hp>15,sp=Math.max(.35,1.6-m.hp/1500);
+  o+=`<g><rect x="104" y="291" width="40" height="31" rx="5" fill="#2b2a6e" stroke="${hpOn?COL.hp:'#8b8ee0'}" stroke-opacity=".8" stroke-width="1.4" style="${hpOn?`filter:drop-shadow(0 0 7px ${COL.hp}88)`:''}"/>
+     <circle cx="124" cy="306" r="11" fill="#0d0b2e" stroke="#8b8ee0" stroke-opacity=".5"/>
+     <g class="${hpOn?'spin':''}" style="transform-origin:124px 306px;animation-duration:${sp}s"><path d="M124 306V296M124 306 133 311M124 306 115 311" stroke="${hpOn?COL.hp:'#8b8ee0'}" stroke-width="2.4" stroke-linecap="round"/></g></g>`;
+  if(hpOn)for(let i=0;i<3;i++)o+=`<path class="shim" d="M${112+i*12} 286q3-4 0-8t0-8" stroke="${COL.hp}" stroke-width="1.6" fill="none" stroke-linecap="round" style="animation-delay:${-i*.6}s"/>`;
+  // Gras-Akzente
+  for(let i=0;i<14;i++){const x=(i*41+13)%350+4;o+=`<path d="M${x} 321q1-6 3-8M${x+3} 321q0-5-1-7" stroke="#34d399" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".65"/>`}
+  // Beschriftungs-Chips in der Szene
+  const tag=(x,y,t,c)=>{const w=t.length*6.2+16;return `<g><rect x="${x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="rgba(8,10,34,.72)" stroke="${c}" stroke-opacity=".7"/><text x="${x}" y="${y+3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${t}</text></g>`};
+  o+=tag(170,118,fmtW(m.home),COL.home);
+  o+=tag(44,98,(imp?'↓ ':m.ge>15?'↑ ':'')+fmtW(Math.abs(m.grid)),COL.grid);
+  o+=tag(74,246,Math.round(soc)+' %',COL.bat);
+  o+=tag(124,276,fmtW(m.hp),COL.hp);
+  o+=tag(286,244,fmtW(m.car),COL.car);
+  o+=tag(298,114,fmtW(m.pv),COL.sun);
+  return o;
 }
+
 function renderEnergy(){
   const m=energyModel();const imp=m.grid>0;const ch=m.batt<0;
-  const hub=[180,170];
-  let h='';
-  h+=pipe('M180 78 V118',COL.sun,m.pv,false);
-  h+=pipe('M80 150 H122',COL.grid,m.grid,!imp);
-  h+=pipe('M280 150 H238',COL.bat,m.batt,ch);
-  h+=pipe('M180 222 C180 262 55 250 55 290',COL.hp,m.hp,false);
-  h+=pipe('M180 222 V290',COL.base,m.base,false);
-  h+=pipe('M180 222 C180 262 305 250 305 290',COL.car,m.car,false);
-  h+=house(180,160,m.home);
-  h+=node(180,44,'☀️',fmtW(m.pv),'Solar',COL.sun);
-  h+=node(46,150,'🔌',fmtW(Math.abs(m.grid)),imp?'Netzbezug':'Einspeisung',COL.grid);
-  h+=node(314,150,'🔋',m.soc==null?'–':Math.round(m.soc)+' %',ch?'lädt':m.bd>15?'entlädt':'Batterie',COL.bat,fmtW(Math.abs(m.batt)));
-  h+=node(55,324,'♨️',fmtW(m.hp),'Wärmepumpe',COL.hp);
-  h+=node(180,324,'💡',fmtW(m.base),'Haushalt',COL.base);
+  $('#flow').innerHTML=scene(m);
   const wbc=has(CFG.wallbox.connected)&&S.st[CFG.wallbox.connected].state==='on';
-  h+=node(305,324,'🚗',fmtW(m.car),'Wallbox',COL.car,wbc?(m.car>50?'lädt':'verbunden'):'frei');
-  $('#flow').innerHTML=h;
+  const chip=(ic,c,l,v,sub)=>`<div class="fchip" style="--c:${c}"><div class="fi">${ico(ic,c,18)}</div><div style="min-width:0"><div class="fl">${l}</div><div class="fv">${v}</div><div class="fs">${sub||'&nbsp;'}</div></div></div>`;
+  $('#chips').innerHTML=chip('sun',COL.sun,'Solar',fmtW(m.pv),m.pv>15?'erzeugt':'')+chip('pylon',COL.grid,'Netz',fmtW(Math.abs(m.grid)),imp?'Bezug':m.ge>15?'Einspeisung':'ausgeglichen')+
+    chip('battery',COL.bat,'Batterie',m.soc==null?'–':Math.round(m.soc)+' %',m.bc>15?'lädt '+fmtW(m.bc):m.bd>15?'entlädt '+fmtW(m.bd):'bereit')+
+    chip('fan',COL.hp,'Heizung',fmtW(m.hp),m.hp>15?'läuft':'aus')+chip('home',COL.base,'Haushalt',fmtW(m.base),'Rest')+
+    chip('car',COL.car,'Auto',fmtW(m.car),wbc?(m.car>50?'lädt':'verbunden'):'frei');
 
   // Banner (Rauchmelder)
   const smoke=Object.values(S.st).filter(x=>x.entity_id.startsWith('binary_sensor.')&&x.attributes.device_class==='smoke'&&x.state==='on');
@@ -410,7 +525,7 @@ function renderHeat(){
   const avg=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:0;
   $('#heatStats').innerHTML=`<div class="card stat"><div class="l">Ø Temperatur</div><div class="v">${avg.toFixed(1)}<small> °C</small></div></div>
    <div class="card stat"><div class="l">Heizen aktiv</div><div class="v">${heating}<small> / ${cl.length}</small></div></div>
-   <div class="card stat"><div class="l">Alle Thermostate</div><div style="margin-top:8px;display:flex;gap:8px"><button class="rb" style="width:auto;padding:0 14px;font-size:13px" data-all="-1">−1°</button><button class="rb" style="width:auto;padding:0 14px;font-size:13px" data-all="1">+1°</button></div></div>`;
+   <div class="card stat"><div class="l">Alle</div><div style="margin-top:8px;display:flex;gap:8px"><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="-1">−1°</button><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="1">+1°</button></div></div>`;
   $('#heatGrid').innerHTML=cl.sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||'')).map(c=>{
     const a=c.attributes,id=c.entity_id,t=a.temperature,cur=a.current_temperature,act=a.hvac_action;
     const modes=(a.hvac_modes||[]);
@@ -520,6 +635,10 @@ function startDemo(){
   setInterval(()=>{CFG.pv.forEach((i,k)=>S.st[i].state=String(Math.max(0,+S.st[i].state+(Math.random()-.5)*120)));
     S.st[CFG.grid.id].state=String(+S.st[CFG.grid.id].state+(Math.random()-.5)*60);render()},2500);
 }
+({energy:'bolt',car:'car',heat:'flame',light:'bulb',dev:'plug'});
+document.querySelectorAll('#nav button').forEach(b=>b.querySelector('span').innerHTML=ico({energy:'bolt',car:'car',heat:'flame',light:'bulb',dev:'plug'}[b.dataset.v],'currentColor',22));
+$('#gear').innerHTML=ico('gear','currentColor',20);
+$('#date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(lsGet('demo')||new URLSearchParams(location.search).has('demo'))startDemo();else connect();
 </script>
