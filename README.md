@@ -3,8 +3,11 @@
 Installierbare Web-App (PWA) für Home Assistant, Ordner `haus/`.
 
 - **Energie**: animiertes Haus mit allen Flüssen (Solar, Netz, Batterie, Wärmepumpe, Haushalt, Wallbox), „Woher kommt der Strom?", Tageswerte, 24-h-Verlauf
-- **Auto**: Wallbox (Lademodus umschaltbar), Ladestand/Reichweite beider Fahrzeuge
-- **Heizung**: Wärmepumpen-Karte, alle Thermostate, Soll ±0,5 °C, Modus
+- **Auswertung**: 7/30 Tage Solar, Bezug, Einspeisung, Saldo, Eigenverbrauch, Autarkie
+- **Räume**: nach Stockwerk gruppiert, Raum-Sheet mit Thermostat, Licht, Geräten
+- **Hinweise** (Glocke): Rauch/Wasser/Alarm, lange offene Fenster/Tor, Batterien, Updates, Günstigstrom (nur in der App, keine Push)
+- **Auto**: Wallbox, Ladestand/Reichweite, Auto-Planer (Ziel-SoC, Smart-Limit, Ladestrom, Kosten Sonne/Go/Normal; steuert nur evcc-Entitäten)
+- **Heizung**: Thermostate, Soll ±0,5 °C, Wunschtemperatur-Helfer (dauerhaft, da Automationen Sollwerte neu setzen)
 - **Licht**: Schalter + Dimmer, nach Räumen filterbar, „Alle aus"
 - **Geräte**: Steckdosen/Schalter, Garagentor
 
@@ -15,6 +18,10 @@ Installierbare Web-App (PWA) für Home Assistant, Ordner `haus/`.
 4. Optional zum Homescreen hinzufügen. Vorschau ohne HA: `index.html?demo`.
 
 Sensoren/Vorzeichen stehen oben im Skript in `CFG` (z. B. falls eine Batterie umgekehrt zählt).
+
+## Fernzugriff (Nabu Casa)
+In ⚙ lokale und externe Adresse (`https://<id>.ui.nabu.casa`) eintragen. Die App probiert beide, merkt sich die letzte funktionierende und verbindet nach dem Aufwecken neu.
+Am einfachsten: die Seite `https://<id>.ui.nabu.casa/local/haus/index.html` zum Home-Bildschirm hinzufügen – dann läuft alles über dieselbe Adresse (https, kein Mixed-Content-Problem).
 
 ## iPhone
 
