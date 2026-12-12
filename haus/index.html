@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Mein Zuhause</title>
+<style>
+:root{--bg:#0b1020;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--tx:#eef1ff;--mut:#8b93b8;
+--sun:#fbbf24;--grid:#60a5fa;--bat:#34d399;--home:#a78bfa;--heat:#fb923c;--cool:#38bdf8;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 700px at 15% -10%,#1d2a63 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1d63 0,transparent 55%),var(--bg);
+color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding-bottom:90px;min-height:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px 8px;max-width:1100px;margin:auto}
+h1{font-size:26px;margin:0;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px}
+.dot.ok{background:#34d399;box-shadow:0 0 8px #34d399}
+main{max-width:1100px;margin:auto;padding:8px 16px}
+.view{display:none;animation:fade .35s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.stat .v{font-size:26px;font-weight:700;margin-top:4px}.stat .v small{font-size:13px;color:var(--mut);font-weight:500}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin:22px 4px 10px;font-weight:600}
+/* Energiefluss */
+#flow{width:100%;height:auto;display:block}
+.node circle.bg{fill:rgba(20,26,56,.9);stroke-width:2}
+.node text{fill:var(--tx);text-anchor:middle}
+.node .val{font-size:19px;font-weight:700}.node .lab{font-size:12px;fill:var(--mut)}
+.pipe{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4;stroke-linecap:round}
+.part{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 22;opacity:0}
+.part.act{opacity:1;animation:mv linear infinite}
+@keyframes mv{to{stroke-dashoffset:-24}}
+.part.rev{animation-direction:reverse}
+/* Kacheln */
+.tile{position:relative;cursor:pointer;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s;user-select:none}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:20px}
+.tile .nm{font-weight:600;margin-top:10px;font-size:14px}
+.tile .st{color:var(--mut);font-size:12px}
+.tile.on{background:linear-gradient(145deg,rgba(251,191,36,.28),rgba(251,146,60,.12));border-color:rgba(251,191,36,.5);box-shadow:0 0 30px -8px rgba(251,191,36,.5)}
+.tile.on .ic{background:rgba(251,191,36,.9);color:#3a2500}
+.tile.dev.on{background:linear-gradient(145deg,rgba(52,211,153,.25),rgba(6,182,212,.1));border-color:rgba(52,211,153,.5);box-shadow:0 0 30px -8px rgba(52,211,153,.5)}
+.tile.dev.on .ic{background:#34d399;color:#04291c}
+.tile.unav{opacity:.35;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:rgba(255,255,255,.14);outline:0;margin:10px 0 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0008}
+/* Heizung */
+.therm{display:flex;flex-direction:column;gap:6px;transition:.3s}
+.therm.heating{border-color:rgba(251,146,60,.55);box-shadow:0 0 34px -10px rgba(251,146,60,.6);background:linear-gradient(160deg,rgba(251,146,60,.2),rgba(255,255,255,.04))}
+.therm .top{display:flex;justify-content:space-between;align-items:center}
+.therm .nm{font-weight:600}
+.therm .cur{font-size:34px;font-weight:700;letter-spacing:-1px}.therm .cur small{font-size:15px;color:var(--mut)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ctl .sp{font-size:20px;font-weight:600}
+.rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx);font-size:22px;cursor:pointer}
+.rb:active{background:rgba(255,255,255,.2)}
+.pill{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut)}
+.pill.heat{background:rgba(251,146,60,.25);color:#fdba74}.pill.cool{background:rgba(56,189,248,.25);color:#7dd3fc}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{flex:1;padding:7px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:12px;cursor:pointer}
+.modes button.sel{background:rgba(255,255,255,.14);color:var(--tx)}
+/* Nav */
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,16,32,.95) 40%);z-index:5}
+nav .in{display:flex;gap:4px;background:rgba(30,36,72,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:26px;padding:6px;width:100%;max-width:520px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 2px;border-radius:20px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{background:rgba(255,255,255,.14);color:var(--tx)}
+/* Dialog */
+dialog{background:#141a38;color:var(--tx);border:1px solid var(--line);border-radius:24px;max-width:440px;width:92%;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:12px}
+input[type=text],input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font-size:14px}
+.btn{padding:12px 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+.btn.g{background:rgba(255,255,255,.1)}
+.gear{background:var(--card);border:1px solid var(--line);color:var(--tx);width:42px;height:42px;border-radius:50%;font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow:auto;padding:0 4px 4px;scrollbar-width:none}
+.chips button{white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font-size:13px}
+.chips button.on{background:var(--tx);color:#0b1020;border-color:var(--tx)}
+.empty{color:var(--mut);text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="greet">Mein Zuhause</h1><div class="sub"><span class="dot" id="dot"></span><span id="conn">Nicht verbunden</span></div></div>
+  <button class="gear" id="gear" aria-label="Einstellungen">⚙</button>
+</header>
+<main>
+  <section class="view on" id="v-energy">
+    <div class="card"><svg id="flow" viewBox="0 0 360 340"></svg></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="view" id="v-heat"><div class="stats" id="heatStats" style="margin-top:0"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
+  <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
+  <section class="view" id="v-dev"><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
+</main>
+<nav><div class="in" id="nav">
+  <button class="on" data-v="energy"><span>⚡</span>Energie</button>
+  <button data-v="heat"><span>🔥</span>Heizung</button>
+  <button data-v="light"><span>💡</span>Licht</button>
+  <button data-v="dev"><span>🔌</span>Geräte</button>
+</div></nav>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 4px;color:var(--tx);font-size:20px;text-transform:none;letter-spacing:0">Verbindung</h2>
+  <div class="sub">Home-Assistant-Adresse und Langzeit-Zugriffstoken (Profil → Sicherheit → Langzeit-Zugriffstoken).</div>
+  <label>Adresse</label><input type="text" id="url" placeholder="http://homeassistant.local:8123">
+  <label>Token</label><input type="password" id="tok" placeholder="eyJhbGciOi…">
+  <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+    <button class="btn" id="save">Verbinden</button>
+    <button class="btn g" id="demo">Demo-Modus</button>
+    <button class="btn g" id="close">Schließen</button>
+  </div>
+</dialog>
+
+<script>
+/* ====== KONFIGURATION (an dein Haus angepasst) ====== */
+const CFG={
+  pv:['sensor.pv_power','sensor.pv_power_2'],            // W, Summe
+  grid:{id:'sensor.hausstrom_total_active_power',sign:1}, // + = Bezug, − = Einspeisung
+  batteries:[ // sign: +1 => positive Werte = Entladen
+    {id:'sensor.battery_power_2',soc:'sensor.battery_state_of_charge',sign:1,name:'GoodWe'},
+    {id:'sensor.hame_energy_hmg_50_50cf14640a54_combined_power',soc:'sensor.hame_energy_hmg_50_50cf14640a54_battery_state_of_charge',sign:1,name:'Marstek 1'},
+    {id:'sensor.hame_energy_hmg_50_009b0805f9cf_combined_power',soc:'sensor.hame_energy_hmg_50_009b0805f9cf_battery_state_of_charge',sign:1,name:'Marstek 2'}],
+  extra:[{id:'sensor.evcc_pv_power',label:'evcc PV',unit:'W'}],
+  hide:/internet_?access|child_lock|indicator|time_period|local_api|bluetooth|network_indicator|outlet_control|permit_join|heartbeat|silence|siren|alarm|do_not_disturb|display|autofokus|wischer|ir_lampe|open_window|smart_temperature|adguard|wlan|wi_fi|dhcp|backup|working_mode|lastkontrolle|begrenzung|schnell|dod|breeze|purifier|stummschaltung|_lock$/i,
+  lightSwitch:/licht|spot|lampe|leuchte/i
+};
+/* ====== Zustand ====== */
+const S={st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
+const $=s=>document.querySelector(s);
+const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
+const has=id=>S.st[id]&&!['unavailable','unknown'].includes(S.st[id].state);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtW=w=>Math.abs(w)>=1000?(w/1000).toFixed(2)+' kW':Math.round(w)+' W';
+const lsGet=k=>localStorage.getItem(k)||'';
+
+/* ====== Home-Assistant-Verbindung ====== */
+function send(msg){return new Promise((res,rej)=>{const id=S.id++;S.pend[id]={res,rej};S.ws.send(JSON.stringify({...msg,id}))})}
+function call(domain,service,data,target){
+  if(S.demo){demoCall(domain,service,data,target);return}
+  return send({type:'call_service',domain,service,service_data:data||{},target:target||{}}).catch(e=>console.error(e));
+}
+function connect(){
+  const base=(lsGet('ha_url')||location.origin).replace(/\/$/,'');const token=lsGet('ha_tok');
+  if(!token){setConn(false,'Kein Token – Einstellungen öffnen');$('#dlg').showModal();return}
+  setConn(false,'Verbinde …');
+  const ws=new WebSocket(base.replace(/^http/,'ws')+'/api/websocket');S.ws=ws;
+  ws.onmessage=async e=>{const m=JSON.parse(e.data);
+    if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:token}));
+    else if(m.type==='auth_invalid'){setConn(false,'Token ungültig');$('#dlg').showModal()}
+    else if(m.type==='auth_ok'){setConn(true,'Verbunden');await init()}
+    else if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
+    else if(m.type==='event'&&m.event.event_type==='state_changed'){const d=m.event.data;
+      if(d.new_state)S.st[d.entity_id]=d.new_state;else delete S.st[d.entity_id];schedule()}};
+  ws.onclose=()=>{setConn(false,'Getrennt – neuer Versuch …');if(!S.demo)setTimeout(connect,4000)};
+  ws.onerror=()=>setConn(false,'Verbindungsfehler');
+}
+async function init(){
+  const [states,areas,ents,devs]=await Promise.all([send({type:'get_states'}),send({type:'config/area_registry/list'}),send({type:'config/entity_registry/list'}),send({type:'config/device_registry/list'})]);
+  S.st={};states.forEach(s=>S.st[s.entity_id]=s);
+  S.areas={};areas.forEach(a=>S.areas[a.area_id]=a.name);
+  S.devs={};devs.forEach(d=>S.devs[d.id]=d.area_id);
+  S.ents={};ents.forEach(e=>S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null);
+  await send({type:'subscribe_events',event_type:'state_changed'});
+  S.ready=true;render();
+}
+function setConn(ok,t){$('#dot').className='dot'+(ok?' ok':'');$('#conn').textContent=t}
+let tm;function schedule(){clearTimeout(tm);tm=setTimeout(render,120)}
+const areaOf=id=>S.areas[S.ents[id]]||'Sonstige';
+
+/* ====== Energiefluss ====== */
+function energyModel(){
+  const pv=Math.max(0,CFG.pv.reduce((a,i)=>a+num(i),0));
+  const grid=CFG.grid.sign*num(CFG.grid.id);
+  let batt=0,socs=[];CFG.batteries.forEach(b=>{if(has(b.id))batt+=b.sign*num(b.id);if(has(b.soc))socs.push(num(b.soc))});
+  const soc=socs.length?socs.reduce((a,b)=>a+b,0)/socs.length:null;
+  const home=Math.max(0,pv+grid+batt); // batt>0 entlädt
+  return{pv,grid,batt,soc,home};
+}
+function pipe(id,d,color,w,rev){ // Linie + animierte Partikel
+  const act=Math.abs(w)>15;const dur=Math.max(.35,2.4-Math.min(Math.abs(w),6000)/2600);
+  return `<path class="pipe" d="${d}"/><path class="part ${act?'act':''} ${rev?'rev':''}" d="${d}" stroke="${color}" style="animation-duration:${dur}s;filter:drop-shadow(0 0 4px ${color})"/>`;
+}
+function node(x,y,ic,val,lab,color,sub){
+  return `<g class="node"><circle class="bg" cx="${x}" cy="${y}" r="40" stroke="${color}" style="filter:drop-shadow(0 0 10px ${color}66)"/>
+  <text x="${x}" y="${y-8}" font-size="20">${ic}</text><text class="val" x="${x}" y="${y+14}">${val}</text>
+  <text class="lab" x="${x}" y="${y+62}">${lab}${sub?' · '+sub:''}</text></g>`;
+}
+function renderEnergy(){
+  const m=energyModel();const imp=m.grid>0;const ch=m.batt<0;
+  const C={sun:'#fbbf24',grid:'#60a5fa',bat:'#34d399',home:'#a78bfa'};
+  // Positionen: Sonne oben, Netz links, Haus Mitte, Batterie rechts, Verbrauch unten
+  const P={sun:[180,50],grid:[55,190],home:[180,190],bat:[305,190]};
+  let h='';
+  h+=pipe('a',`M180 90 V150`,C.sun,m.pv,false);
+  h+=pipe('b',`M95 190 H140`,C.grid,m.grid,!imp); // Import: Netz→Haus
+  h+=pipe('c',`M265 190 H220`,C.bat,m.batt,ch); // Entladen: Batt→Haus
+  // PV → Netz/Batterie Überschuss visualisieren über Haus-Knoten
+  h+=node(...P.sun,'☀️',fmtW(m.pv),'Solar',C.sun);
+  h+=node(...P.grid,'🔌',fmtW(Math.abs(m.grid)),imp?'Netzbezug':'Einspeisung',C.grid);
+  h+=node(...P.home,'🏠',fmtW(m.home),'Verbrauch',C.home);
+  h+=node(...P.bat,'🔋',m.soc==null?'–':Math.round(m.soc)+'%',ch?'Laden':'Batterie',C.bat,fmtW(Math.abs(m.batt)));
+  // Autarkie-Balken
+  const auta=m.home>0?Math.min(100,Math.max(0,(1-Math.max(0,m.grid)/m.home)*100)):100;
+  h+=`<rect x="40" y="300" width="280" height="10" rx="5" fill="rgba(255,255,255,.1)"/><rect x="40" y="300" width="${2.8*auta}" height="10" rx="5" fill="url(#ag)"/>
+   <text x="40" y="290" font-size="12" fill="#8b93b8">Autarkie</text><text x="320" y="290" font-size="12" fill="#eef1ff" text-anchor="end" font-weight="700">${Math.round(auta)} %</text>
+   <defs><linearGradient id="ag"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>`;
+  $('#flow').innerHTML=h;
+  const stat=(l,v,u)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v}<small> ${u}</small></div></div>`;
+  let s=stat('Solar',(m.pv/1000).toFixed(2),'kW')+stat('Verbrauch',(m.home/1000).toFixed(2),'kW')+
+    stat(imp?'Netzbezug':'Einspeisung',(Math.abs(m.grid)/1000).toFixed(2),'kW')+stat(ch?'Batterie lädt':'Batterie entlädt',(Math.abs(m.batt)/1000).toFixed(2),'kW');
+  CFG.batteries.forEach(b=>{if(has(b.soc))s+=stat(b.name,Math.round(num(b.soc)),'%')});
+  CFG.extra.forEach(x=>{if(has(x.id))s+=stat(x.label,Math.round(num(x.id)),x.unit)});
+  $('#stats').innerHTML=s;
+}
+
+/* ====== Heizung ====== */
+function renderHeat(){
+  const cl=Object.values(S.st).filter(s=>s.entity_id.startsWith('climate.')&&s.state!=='unavailable');
+  const heating=cl.filter(c=>c.attributes.hvac_action==='heating').length;
+  const temps=cl.map(c=>c.attributes.current_temperature).filter(t=>typeof t==='number');
+  const avg=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:0;
+  $('#heatStats').innerHTML=`<div class="card stat"><div class="l">Ø Temperatur</div><div class="v">${avg.toFixed(1)}<small> °C</small></div></div>
+   <div class="card stat"><div class="l">Heizen aktiv</div><div class="v">${heating}<small> / ${cl.length}</small></div></div>
+   <div class="card stat"><div class="l">Alle Thermostate</div><div style="margin-top:8px;display:flex;gap:8px"><button class="rb" style="width:auto;padding:0 14px;font-size:13px" data-all="-1">−1°</button><button class="rb" style="width:auto;padding:0 14px;font-size:13px" data-all="1">+1°</button></div></div>`;
+  $('#heatGrid').innerHTML=cl.sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||'')).map(c=>{
+    const a=c.attributes,id=c.entity_id,t=a.temperature,cur=a.current_temperature,act=a.hvac_action;
+    const modes=(a.hvac_modes||[]);
+    const pill=act==='heating'?'<span class="pill heat">heizt</span>':act==='cooling'?'<span class="pill cool">kühlt</span>':`<span class="pill">${esc(c.state)}</span>`;
+    return `<div class="card therm ${act==='heating'?'heating':''}" data-id="${id}">
+      <div class="top"><span class="nm">${esc(a.friendly_name||id)}</span>${pill}</div>
+      <div class="sub">${esc(areaOf(id))}</div>
+      <div class="cur">${cur!=null?cur.toFixed(1):'–'}<small> °C</small></div>
+      <div class="ctl"><button class="rb" data-t="-0.5">−</button><div class="sp">${t!=null?'→ '+(+t).toFixed(1)+' °C':'—'}</div><button class="rb" data-t="0.5">+</button></div>
+      ${modes.length>1?`<div class="modes">${modes.map(x=>`<button data-m="${x}" class="${x===c.state?'sel':''}">${{heat:'Heizen',auto:'Auto',off:'Aus',cool:'Kühlen',dry:'Trocken',fan_only:'Lüfter',heat_cool:'Auto'}[x]||x}</button>`).join('')}</div>`:''}
+    </div>`}).join('')||'<div class="empty">Keine Thermostate gefunden</div>';
+}
+
+/* ====== Licht & Geräte ====== */
+const icon=(id,n)=>{n=n.toLowerCase();if(id.startsWith('cover.'))return'🚪';
+  const m=[[/waschmasch/,'🧺'],[/trockner/,'♨️'],[/geschirr/,'🍽️'],[/pool/,'🏊'],[/server/,'🖥️'],[/computer|pc/,'💻'],[/drucker/,'🖨️'],[/playstation|konsole/,'🎮'],[/lüfter|lufter/,'🌀'],[/klima|midea/,'❄️'],[/lade|auto/,'🚗'],[/tor/,'🚪'],[/wasser/,'💧'],[/steckdose/,'🔌'],[/spiegel/,'🪞'],[/kühlschrank|kuhlschrank/,'🧊'],[/treppe/,'🪜'],[/hof|außen|aussen|flood/,'🔦']];
+  for(const [r,i] of m)if(r.test(n))return i;return id.startsWith('light.')||CFG.lightSwitch.test(n)?'💡':'⚙️'};
+function isLightEnt(s){const id=s.entity_id;return id.startsWith('light.')||(id.startsWith('switch.')&&CFG.lightSwitch.test(s.attributes.friendly_name||id))}
+function tile(s,dev){
+  const id=s.entity_id,a=s.attributes,n=a.friendly_name||id,un=s.state==='unavailable';
+  const isCover=id.startsWith('cover.');const on=isCover?s.state!=='closed':s.state==='on';
+  const br=id.startsWith('light.')&&a.brightness!=null&&on?Math.round(a.brightness/2.55):null;
+  const st=un?'nicht erreichbar':isCover?({open:'offen',closed:'geschlossen',opening:'öffnet',closing:'schließt'}[s.state]||s.state):on?(br!=null?br+' %':'an'):'aus';
+  const dim=id.startsWith('light.')&&on&&(a.supported_color_modes||[]).some(x=>x!=='onoff')?`<input type="range" min="1" max="100" value="${br||100}" data-br="${id}">`:'';
+  return `<div class="card tile ${dev?'dev':''} ${on?'on':''} ${un?'unav':''}" data-id="${id}"><div><div class="ic">${icon(id,n)}</div><div class="nm">${esc(n)}</div></div><div><div class="st">${st}</div>${dim}</div></div>`;
+}
+function chips(el,list,key){
+  const names=['Alle',...new Set(list.map(s=>areaOf(s.entity_id)))].sort((a,b)=>a==='Alle'?-1:b==='Alle'?1:a.localeCompare(b));
+  if(!names.includes(S.chip[key]))S.chip[key]='Alle';
+  $(el).innerHTML=names.map(n=>`<button class="${n===S.chip[key]?'on':''}" data-k="${key}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function renderLists(){
+  const all=Object.values(S.st);
+  const lights=all.filter(s=>isLightEnt(s)&&!CFG.hide.test(s.entity_id)).sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
+  const devs=all.filter(s=>(s.entity_id.startsWith('switch.')||s.entity_id.startsWith('cover.'))&&!isLightEnt(s)&&!CFG.hide.test(s.entity_id)&&s.state!=='unavailable'&&s.state!=='unknown')
+    .sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
+  chips('#lightChips',lights,'light');chips('#devChips',devs,'dev');
+  const f=(l,k)=>l.filter(s=>S.chip[k]==='Alle'||areaOf(s.entity_id)===S.chip[k]);
+  const lo=lights.filter(s=>s.state==='on').length;
+  $('#lightGrid').innerHTML=(lo?`<button class="btn g" style="grid-column:1/-1" data-alloff="1">Alle Lichter aus (${lo} an)</button>`:'')+(f(lights,'light').map(s=>tile(s,false)).join('')||'<div class="empty">Keine Lichter</div>');
+  $('#devGrid').innerHTML=f(devs,'dev').map(s=>tile(s,true)).join('')||'<div class="empty">Keine Geräte</div>';
+}
+function render(){
+  if(!S.ready)return;
+  const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
+  const sl=document.activeElement&&document.activeElement.type==='range'; // nicht während Slider-Bedienung neu zeichnen
+  renderEnergy();renderHeat();if(!sl)renderLists();
+}
+
+/* ====== Interaktion ====== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.tile');if(!t)return;
+  if(t.dataset.v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));return}
+  if(t.dataset.k){S.chip[t.dataset.k]=t.dataset.n;renderLists();return}
+  if(t.dataset.alloff){const ids=Object.values(S.st).filter(s=>isLightEnt(s)&&s.state==='on').map(s=>s.entity_id);ids.forEach(i=>call(i.split('.')[0],'turn_off',{},{entity_id:i}));return}
+  if(t.dataset.all){Object.values(S.st).filter(s=>s.entity_id.startsWith('climate.')&&s.attributes.temperature!=null&&s.state!=='off'&&s.state!=='unavailable').forEach(c=>call('climate','set_temperature',{temperature:+(c.attributes.temperature+ +t.dataset.all).toFixed(1)},{entity_id:c.entity_id}));return}
+  const th=t.closest('.therm');
+  if(th&&t.dataset.t){const c=S.st[th.dataset.id];const step=c.attributes.target_temp_step>=.5?c.attributes.target_temp_step:.5;
+    const nt=Math.min(c.attributes.max_temp||30,Math.max(c.attributes.min_temp||5,(c.attributes.temperature||20)+Math.sign(+t.dataset.t)*step));
+    c.attributes.temperature=nt;renderHeat();clearTimeout(th._t);th._t=setTimeout(()=>call('climate','set_temperature',{temperature:nt},{entity_id:c.entity_id}),500);return}
+  if(th&&t.dataset.m){call('climate','set_hvac_mode',{hvac_mode:t.dataset.m},{entity_id:th.dataset.id});return}
+  if(t.classList.contains('tile')&&!e.target.closest('input')){const id=t.dataset.id,s=S.st[id];
+    if(id.startsWith('cover.'))call('cover',s.state==='closed'?'open_cover':'close_cover',{},{entity_id:id});
+    else call(id.split('.')[0],'toggle',{},{entity_id:id});
+    if(navigator.vibrate)navigator.vibrate(12)}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.br)call('light','turn_on',{brightness_pct:+e.target.value},{entity_id:e.target.dataset.br})});
+$('#gear').onclick=()=>{$('#url').value=lsGet('ha_url');$('#tok').value=lsGet('ha_tok');$('#dlg').showModal()};
+$('#close').onclick=()=>$('#dlg').close();
+$('#save').onclick=()=>{localStorage.setItem('ha_url',$('#url').value.trim());localStorage.setItem('ha_tok',$('#tok').value.trim());localStorage.removeItem('demo');location.reload()};
+$('#demo').onclick=()=>{localStorage.setItem('demo','1');location.reload()};
+
+/* ====== Demo-Modus (ohne Home Assistant) ====== */
+function demoCall(domain,service,data,target){
+  const id=target.entity_id,s=S.st[id];if(!s)return;
+  if(service==='toggle'||service==='turn_on'||service==='turn_off'){s.state=service==='toggle'?(s.state==='on'?'off':'on'):service==='turn_on'?'on':'off';
+    if(data&&data.brightness_pct)s.attributes.brightness=data.brightness_pct*2.55}
+  if(service==='open_cover')s.state='open';if(service==='close_cover')s.state='closed';
+  if(service==='set_temperature'){s.attributes.temperature=data.temperature;s.attributes.hvac_action=s.attributes.current_temperature<data.temperature?'heating':'idle'}
+  if(service==='set_hvac_mode'){s.state=data.hvac_mode;}
+  render();
+}
+function startDemo(){
+  S.demo=true;setConn(true,'Demo-Modus');
+  const add=(id,state,attributes)=>S.st[id]={entity_id:id,state:String(state),attributes};
+  const area=(id,a)=>{S.ents[id]=a};
+  Object.assign(S.areas,{wz:'Wohnzimmer',ku:'Küche',sz:'Schlafzimmer',fl:'Flur',ga:'Garage',au:'Außen',bu:'Büro',ha:'Hauswirtschaft'});
+  CFG.pv.forEach((i,k)=>add(i,[2140,1680][k],{}));add(CFG.grid.id,-420,{});
+  CFG.batteries.forEach((b,k)=>{add(b.id,[350,-600,0][k],{});add(b.soc,[67,82,44][k],{})});add('sensor.evcc_pv_power',3820,{});
+  [['Wohnzimmer','wz',22.4,22,'heating'],['Küche','ku',20.8,21,'idle'],['Schlafzimmer','sz',18.2,18,'idle'],['Büro','bu',21.1,22.5,'heating'],['Flur','fl',19.5,19,'idle'],['Bad','ha',23.0,23.5,'heating']].forEach(([n,a,c,t,act],i)=>{
+    const id='climate.demo'+i;add(id,'heat',{friendly_name:'Heizung '+n,current_temperature:c,temperature:t,hvac_action:act,hvac_modes:['heat','auto','off'],min_temp:5,max_temp:30,target_temp_step:.5});area(id,a)});
+  [['Wohnzimmerspot','wz','on',80],['Stehlampe','wz','off',0],['Küche Spot 1','ku','on',100],['Küche Spot 2','ku','off',0],['Treppe','fl','on',40],['Hoflicht','au','off',0],['Pia Bett','sz','off',0],['Garage Licht','ga','on',100]].forEach(([n,a,s,b],i)=>{
+    const id='light.demo'+i;add(id,s,{friendly_name:n,brightness:b*2.55,supported_color_modes:['brightness']});area(id,a)});
+  [['Waschmaschine','ha','on'],['Wäschetrockner','ha','off'],['Geschirrspüler','ku','on'],['Poolpumpe','au','on'],['Serverschrank','bu','on'],['3D-Drucker','bu','off'],['Playstation','wz','off'],['Auto Ladegerät','ga','off']].forEach(([n,a,s],i)=>{
+    const id='switch.demo'+i;add(id,s,{friendly_name:n});area(id,a)});
+  add('cover.demo_tor','closed',{friendly_name:'Garagentor'});area('cover.demo_tor','ga');
+  S.ready=true;render();
+  setInterval(()=>{CFG.pv.forEach((i,k)=>S.st[i].state=String(Math.max(0,+S.st[i].state+(Math.random()-.5)*120)));
+    S.st[CFG.grid.id].state=String(+S.st[CFG.grid.id].state+(Math.random()-.5)*60);render()},2500);
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(lsGet('demo')||new URLSearchParams(location.search).has('demo'))startDemo();else connect();
+</script>
+</body>
+</html>
