@@ -530,6 +530,15 @@ async function loadStats(){
   else{const r=await send({type:'recorder/statistics_during_period',start_time:r0.toISOString(),statistic_ids:ids,period:'hour',types:['change']}).catch(()=>null);
     if(rq!==S.rq)return;if(!r){if(!S.stat&&$('#aus'))$('#aus').innerHTML='<div class="sub" style="padding:8px">Auswertung konnte nicht geladen werden – neuer Versuch folgt.</div>';return}ids.forEach(id=>H[id]=(r[id]||[]).map(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;return{start:t,change:x.change||0}}))}
   S.stat=calcStats(H,now);if(S.ready){renderEnergy();renderAus()}
+  loadLong(rq);
+}
+async function loadLong(rq){ // Tageswerte bis 2 Jahre zurück (für 90 Tage / Jahr)
+  const now=new Date(),y0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-730);const ids=[...CFG.stats.pv,CFG.stats.imp,CFG.stats.exp],L={};
+  const add=(id,t,v)=>{const d=new Date(t).setHours(0,0,0,0);const q=L[d]||(L[d]={t:d,pv:0,imp:0,exp:0});if(CFG.stats.pv.includes(id))q.pv+=v;else if(id===CFG.stats.imp)q.imp+=v;else q.exp+=v};
+  if(S.demo){ids.forEach((id,i)=>{for(let t=y0.getTime();t<now.getTime();t+=864e5){const m=new Date(t).getMonth(),sun=.25+.75*Math.max(0,Math.cos((m-5.5)/12*2*Math.PI)),v=id===CFG.stats.imp?(6+(1-sun)*14)*(.85+((t/864e5)%5)/16):id===CFG.stats.exp?sun*14*.55:sun*(i?9:14)*(.7+((t/864e5)%4)/8);add(id,t,v)}})}
+  else{const r=await send({type:'recorder/statistics_during_period',start_time:y0.toISOString(),statistic_ids:ids,period:'day',types:['change']}).catch(()=>null);
+    if(!r)return;ids.forEach(id=>(r[id]||[]).forEach(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;add(id,t,x.change||0)}))}
+  if(rq!==S.rq)return;S.long=Object.values(L).sort((a,b)=>a.t-b.t);if(S.ready)renderAus();
 }
 function calcStats(H,now){
   const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
@@ -772,27 +781,36 @@ function renderWish(){
 /* ====== Auswertung ====== */
 function renderAus(){
   const el=$('#aus');if(!el)return;const T=S.stat;if(!T||!T.daily){el.innerHTML='<div class="sub" style="padding:8px">Lade Auswertung …</div>';return}
-  const N=S.range,today=new Date().setHours(0,0,0,0),DAY=864e5;
-  const sum=(from,to)=>{const o={pv:0,imp:0,exp:0,cost:0,rev:0};T.daily.forEach(d=>{if(d.t>=from&&d.t<to)for(const k in o)o[k]+=d[k]});return o};
+  const N=S.range,long=N>30,src=long?(S.long||null):T.daily;
+  if(!src){el.innerHTML=`<div class="rng">${RNG.map(([n,l])=>`<button data-rng="${n}" class="${n===N?'on':''}">${l}</button>`).join('')}</div><div class="sub" style="padding:8px">Lade Langzeitdaten …</div>`;return}
   const dayT=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k).getTime()};
+  const sum=(from,to)=>{const o={pv:0,imp:0,exp:0,cost:0,rev:0};src.forEach(d=>{if(d.t>=from&&d.t<to){o.pv+=d.pv;o.imp+=d.imp;o.exp+=d.exp;o.cost+=d.cost||0;o.rev+=d.rev||0}});return o};
   const cu=sum(dayT(N),dayT(0)),pr=sum(dayT(2*N),dayT(N));
+  // Kosten: bei Langzeit aus durchschnittlichem Preis der letzten 62 Tage geschätzt
+  if(long){const R=T.daily.reduce((a,d)=>{a.c+=d.cost;a.i+=d.imp;return a},{c:0,i:0}),rate=R.i>0?R.c/R.i:slotRate(new Date(2000,0,1,12)).rate,EX=CFG.tariff.export;
+    for(const o of [cu,pr]){o.cost=o.imp*rate;o.rev=o.exp*EX}}
   const eigen=cu.pv>0?Math.max(0,(cu.pv-cu.exp)/cu.pv*100):0,haus=cu.pv-cu.exp+cu.imp,autark=haus>0?Math.max(0,(haus-cu.imp)/haus*100):0;
   const saldo=cu.rev-cu.cost,psaldo=pr.rev-pr.cost;
   const dl=(a,b,inv)=>{if(!b)return'';const p=(a-b)/Math.abs(b)*100,up=p>=0;return `<span class="dl ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(0)} %</span>`};
-  const days=[...Array(N)].map((_,i)=>{const t=dayT(N-1-i);return T.daily.find(d=>d.t===t)||{t,pv:0,imp:0,exp:0}});
-  const mx=Math.max(1,...days.map(d=>Math.max(d.pv,d.imp))),W=360,H=130,bw=(W-16)/N,bh=v=>v/mx*92;
-  const bars=days.map((d,i)=>{const x=8+i*bw,w=Math.max(1.5,bw/2-1.5);return `<rect x="${x+.5}" y="${100-bh(d.pv)}" width="${w}" height="${Math.max(1,bh(d.pv))}" rx="2" fill="#fbbf24"/><rect x="${x+.5+w+1}" y="${100-bh(d.imp)}" width="${w}" height="${Math.max(1,bh(d.imp))}" rx="2" fill="#60a5fa"/>`
-    +((N<=7||i%5===4||i===0)?`<text x="${x+bw/2}" y="116" font-size="9" fill="#8b93b8" text-anchor="middle">${N<=7?new Date(d.t).toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''):new Date(d.t).getDate()+'.'}</text>`:'')}).join('');
-  const f1=v=>v.toFixed(v>=100?0:1).replace('.',',');
-  el.innerHTML=`<div class="sub" style="margin:0 4px 8px">Letzte ${N} Tage (ohne heute) im Vergleich zu den ${N} Tagen davor</div><div class="rng">${[7,30].map(n=>`<button data-rng="${n}" class="${n===N?'on':''}">${n} Tage</button>`).join('')}</div>
+  // Balken: ≤90 Tage täglich, Jahr monatlich
+  let bars=[],unit='kWh pro Tag';
+  if(N<=90){bars=[...Array(N)].map((_,i)=>{const t=dayT(N-i),d=src.find(x=>x.t===t)||{pv:0,imp:0};return{t,pv:d.pv,imp:d.imp,lab:N<=7?new Date(t).toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''):((i%(N<=30?5:15)===(N<=30?4:0)||i===0)?new Date(t).getDate()+'.'+(N>30?(new Date(t).getMonth()+1)+'.':''):'')}})}
+  else{unit='kWh pro Monat';const M={};src.forEach(d=>{if(d.t>=dayT(N)&&d.t<dayT(0)){const dt=new Date(d.t),k=dt.getFullYear()*12+dt.getMonth(),q=M[k]||(M[k]={t:d.t,pv:0,imp:0,lab:dt.toLocaleDateString('de-DE',{month:'short'}).replace('.','')});q.pv+=d.pv;q.imp+=d.imp}});bars=Object.keys(M).sort((a,b)=>a-b).map(k=>M[k])}
+  const nb=bars.length||1,mx=Math.max(1,...bars.map(d=>Math.max(d.pv,d.imp))),W=360,H=130,bw=(W-16)/nb,bh=v=>v/mx*92;
+  const bsvg=bars.map((d,i)=>{const x=8+i*bw,w=Math.max(1,bw/2-(nb>40?.4:1.5));return `<rect x="${(x+.5).toFixed(1)}" y="${(100-bh(d.pv)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,bh(d.pv)).toFixed(1)}" rx="${nb>40?.8:2}" fill="#fbbf24"/><rect x="${(x+.5+w+(nb>40?.4:1)).toFixed(1)}" y="${(100-bh(d.imp)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,bh(d.imp)).toFixed(1)}" rx="${nb>40?.8:2}" fill="#60a5fa"/>`
+    +(d.lab?`<text x="${(x+bw/2).toFixed(1)}" y="116" font-size="9" fill="#8b93b8" text-anchor="middle">${d.lab}</text>`:'')}).join('');
+  const f1=v=>v.toFixed(v>=100?0:1).replace('.',','),ap='';
+  const label=N===365?'letzten 12 Monate':'letzten '+N+' Tage';
+  el.innerHTML=`<div class="rng">${RNG.map(([n,l])=>`<button data-rng="${n}" class="${n===N?'on':''}">${l}</button>`).join('')}</div><div class="sub" style="margin:0 4px 8px">Die ${label} (ohne heute) im Vergleich zum Zeitraum davor</div>
     <div class="stats"><div class="card stat"><div class="l">☀️ Erzeugt</div><div class="v">${f1(cu.pv)}<small> kWh</small></div>${dl(cu.pv,pr.pv)}</div>
     <div class="card stat"><div class="l">🔌 Netzbezug</div><div class="v">${f1(cu.imp)}<small> kWh</small></div>${dl(cu.imp,pr.imp,1)}</div>
     <div class="card stat"><div class="l">↗️ Eingespeist</div><div class="v">${f1(cu.exp)}<small> kWh</small></div>${dl(cu.exp,pr.exp)}</div>
-    <div class="card stat"><div class="l">Saldo (ohne Grundgebühr)</div><div class="v ${saldo>=0?'posc':'neg'}" style="font-size:24px">${saldo>=0?'+':'−'}${eur(Math.abs(saldo))}</div>${dl(saldo,psaldo)}</div>
+    <div class="card stat"><div class="l">Saldo (ohne Grundgebühr)</div><div class="v ${saldo>=0?'posc':'neg'}" style="font-size:24px">${ap}${saldo>=0?'+':'−'}${eur(Math.abs(saldo))}</div>${dl(saldo,psaldo)}${long?'<div class="sub">geschätzt mit Ø-Preis</div>':''}</div>
     <div class="card stat"><div class="l">Eigenverbrauch</div><div class="v">${Math.round(eigen)}<small> %</small></div><div class="sub">vom Solarstrom selbst genutzt</div></div>
     <div class="card stat"><div class="l">Autarkie</div><div class="v">${Math.round(autark)}<small> %</small></div><div class="sub">Haushalt ohne Netz</div></div></div>
-    <div class="card" style="margin-top:12px"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--grid)"></b>Netzbezug</span><span style="margin-left:auto">kWh pro Tag</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="8" x2="${W-8}" y1="100" y2="100" stroke="rgba(255,255,255,.2)"/>${bars}</svg></div>`;
+    <div class="card" style="margin-top:12px"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--grid)"></b>Netzbezug</span><span style="margin-left:auto">${unit}</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="8" x2="${W-8}" y1="100" y2="100" stroke="rgba(255,255,255,.2)"/>${bsvg}</svg></div>`;
 }
+const RNG=[[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage'],[365,'Jahr']];
 
 /* ====== Licht & Geräte ====== */
 const icon=(id,n)=>{n=n.toLowerCase();if(id.startsWith('cover.'))return'🚪';
