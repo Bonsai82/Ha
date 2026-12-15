@@ -181,6 +181,9 @@ body.wide nav .in{max-width:640px}
 body.wide header{max-width:1240px}
 @media (max-height:480px) and (orientation:landscape){nav{position:static}nav .in{max-width:none}body{padding-bottom:20px}dialog.sheet{max-height:94vh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.camg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camt{padding:0;border:0;background:var(--card,#1b1f27);border-radius:14px;overflow:hidden;color:inherit;text-align:left;cursor:pointer}
+.camt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}.camt span{display:block;padding:6px 10px;font-size:13px}.rec{color:#ff3b4e;font-style:normal;font-size:10px}.camfull{width:100%;border-radius:12px;background:#111}
+@media(min-width:820px){.camg{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -206,7 +209,7 @@ body.wide header{max-width:1240px}
   <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
   <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><div class="sub" style="margin:10px 4px 0">ℹ️ Deine Raumregelungen in Home Assistant setzen die Soll-Temperaturen regelmäßig neu. Dauerhaft änderst du sie über die Wunschtemperaturen unten.</div><div id="wish"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
   <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
-  <section class="view" id="v-dev"><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
+  <section class="view" id="v-dev"><div id="cams"></div><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
 </main>
 <nav><div class="in" id="nav">
   <button class="on" data-v="energy"><span>⚡</span>Energie</button>
@@ -729,7 +732,7 @@ function renderRooms(){
 }
 function openSheet(kind,id){S.sheet={kind,id};renderSheet();if(!$('#sheet').open)$('#sheet').showModal()}
 function renderSheet(){
-  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
+  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
   if(sh.kind==='alerts'){$('#shT').textContent='Hinweise';const A=computeAlerts();
     $('#shB').innerHTML=A.length?A.map(a=>`<div class="alert ${a.lvl}"><div class="ai">${a.ic}</div><div><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div></div>`).join(''):'<div class="empty">Alles in Ordnung ✓</div>';return}
   const r=roomData().find(x=>x.id===sh.id);if(!r){$('#sheet').close();return}
@@ -769,6 +772,21 @@ function gateAct(k,stop){
   S.gateMsg={k,t:Date.now(),m:'✓ Befehl gesendet'};renderGateSheet(k);
   clearTimeout(S._gt);S._gt=setTimeout(()=>{if(S.sheet&&S.sheet.kind==='gate'&&$('#sheet').open)$('#sheet').close()},1600);
 }
+/* ====== Kameras ====== */
+const camList=()=>Object.values(S.st).filter(x=>x.entity_id.startsWith('camera.')&&x.state!=='unavailable'&&!S.hiddenEnt[x.entity_id]&&!/substream|cloud/i.test(x.entity_id+(x.attributes.friendly_name||''))).sort((a,b)=>(a.attributes.friendly_name||a.entity_id).localeCompare(b.attributes.friendly_name||b.entity_id));
+const camNm=x=>(x.attributes.friendly_name||x.entity_id).replace(/\s*(mainstream|live-ansicht)\s*$/i,'').replace(/\s+/g,' ').trim();
+const camUrl=(x,stream)=>{if(S.demo)return"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#1b1f27"/><text x="80" y="50" fill="#667" font-size="12" text-anchor="middle">Kamerabild</text></svg>');
+  const t=x.attributes.access_token,pic=x.attributes.entity_picture;if(!S.base||!t&&!pic)return'';
+  return stream&&t?`${S.base}/api/camera_proxy_stream/${x.entity_id}?token=${t}`:S.base+(pic||`/api/camera_proxy/${x.entity_id}?token=${t}`)};
+function renderCams(){
+  const el=$('#cams');if(!el)return;const L=camList();
+  if(!L.length){el.innerHTML='';return}
+  el.innerHTML=`<h2 style="margin-top:0">Kameras</h2><div class="camg">${L.map(x=>`<button class="camt" data-cam="${esc(x.entity_id)}"><img class="camimg" alt="" src="${esc(camUrl(x))}" data-s="${esc(camUrl(x))}"><span>${esc(camNm(x))}${x.state==='recording'?' <i class="rec">●</i>':''}</span></button>`).join('')}</div>`}
+function renderCamSheet(id){
+  const x=S.st[id];if(!x){$('#sheet').close();return}$('#shT').textContent=camNm(x);
+  $('#shB').innerHTML=`<img alt="" class="camfull" src="${esc(camUrl(x,true))}"><div class="sub" style="text-align:center;margin-top:8px">Live-Bild${x.state==='recording'?' · Aufnahme läuft':''}</div>`}
+setInterval(()=>{if(document.hidden||!$('#v-dev').classList.contains('on'))return;document.querySelectorAll('img.camimg').forEach(i=>{const u=i.dataset.s;if(u&&!u.startsWith('data:'))i.src=u+(u.includes('?')?'&':'?')+'_='+Date.now()})},10000);
+$('#sheet').addEventListener('close',()=>{if(S.sheet&&S.sheet.kind==='cam')$('#shB').innerHTML=''});
 /* ====== Lastmanagement ====== */
 function renderLoad(){
   const el=$('#lm');if(!el)return;const L=CFG.load,ph=L.phases.filter(p=>has(p.id));
@@ -939,7 +957,7 @@ function render(){
   if(!S.ready)return;
   const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
   const sl=S.drag; // nicht während Slider-Bedienung neu zeichnen
-  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
+  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();renderCams();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
 }
 
 /* ====== Interaktion ====== */
@@ -950,6 +968,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-sx]')||(e.target.id==='sheet'&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(e.target.getBoundingClientRect()))){$('#sheet').close();return}
   const rl=e.target.closest('[data-rl]');
   if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':l.state!=='unavailable')call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
+  const cm=e.target.closest('[data-cam]');if(cm){openSheet('cam',cm.dataset.cam);return}
   const gt=e.target.closest('[data-gate]');if(gt){openSheet('gate',gt.dataset.gate);return}
   const ga=e.target.closest('[data-gact]');if(ga){gateAct(ga.dataset.gact,!!ga.dataset.stop);return}
   const rm=e.target.closest('[data-room]');if(rm){openSheet('room',rm.dataset.room);return}
@@ -1013,6 +1032,7 @@ function startDemo(){
   [['a',2300],['b',4700],['c',6900]].forEach(([k,v])=>add('sensor.hausstrom_phase_'+k+'_apparent_power',v,{unit_of_measurement:'VA'}));add(CFG.load.fuse,35,{});add(CFG.load.reserve,5,{});add(CFG.load.over,'off',{});
   add('input_select.marstek_1_anschlussphase','Phase B',{});add('input_select.marstek_2_anschlussphase','Phase C',{});add('input_number.marstek_1_netzladeleistung',2400,{});add('input_number.marstek_2_netzladeleistung',1200,{});add('input_select.marstek_1_sollmodus','normal',{});add('input_select.marstek_2_sollmodus','netzladen',{});add('sensor.marstek_1_leistung',0,{});add('sensor.marstek_2_leistung',1200,{});
   add(CFG.load.plug.sw,'off',{});add(CFG.load.plug.auto,'on',{});add(CFG.load.plug.cur,0,{});
+  ['Hof','Terrasse','Hoftor','Garage Live-Ansicht'].forEach((n,i)=>add('camera.demo'+i,i==2?'recording':'idle',{friendly_name:n}));
   add('weather.demo','partlycloudy',{temperature:4.2});
   add(CFG.forecast.today,'18.4',{unit_of_measurement:'kWh'});add(CFG.forecast.tomorrow,'9.2',{unit_of_measurement:'kWh'});add(CFG.forecast.now,'3100',{unit_of_measurement:'W'});add('cover.garagentor_neu','closed',{friendly_name:'Garagentor',device_class:'garage'});add('switch.hoftor','off',{friendly_name:'Hoftor'});
   [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunschtemperatur'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
