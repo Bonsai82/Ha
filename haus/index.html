@@ -806,7 +806,21 @@ async function mediaPlay(id,title){
   const M=S.media;M.busy=true;M.err=null;renderSheet();
   try{if(S.demo)throw{message:'Im Demo-Modus gibt es keine Aufnahmen'};const r=await send({type:'media_source/resolve_media',media_content_id:id,expires:3600});M.play={url:S.base+r.url,mime:r.mime_type||'',title}}catch(e){M.err=(e&&e.message)||'Abspielen nicht möglich'}
   M.busy=false;renderSheet()}
-function openMedia(){S.media={stack:[]};S.sheet={kind:'media'};if(!$('#sheet').open)$('#sheet').showModal();mediaBrowse(MROOT,false)}
+async function openMedia(){
+  const M=S.media={stack:[]};S.sheet={kind:'media'};if(!$('#sheet').open)$('#sheet').showModal();M.busy=true;renderSheet();
+  if(S.demo){M.cur={title:'Aufnahmen',media_content_id:MROOT,children:[{title:'Hof › Person · 18:42',media_content_id:'d3',can_play:true},{title:'Terrasse › Auto · 15:20',media_content_id:'d4',can_play:true}]};M.busy=false;renderSheet();return}
+  // alle Ordner automatisch durchsuchen und eine flache Liste bauen
+  const items=[],q=[{id:MROOT,path:[],d:0}];let n=0,first=true;
+  try{while(q.length&&n<30&&items.length<60){const it=q.shift();n++;let r;
+    try{r=await send({type:'media_source/browse_media',media_content_id:it.id})}catch(e){if(first&&it.id===MROOT){r=await send({type:'media_source/browse_media',media_content_id:'media-source://'})}else continue}
+    first=false;
+    (r.children||[]).forEach(x=>{if(/aufzeichnung|recording|snapshot/i.test(x.title)&&it.d<3)return;
+      if(x.can_expand&&it.d<4)q.push({id:x.media_content_id,path:[...it.path,x.title],d:it.d+1});
+      else if(x.can_play&&!x.can_expand)items.push({...x,title:[...it.path.slice(1),x.title].join(' › ')})});
+    M.cur={title:'Aufnahmen',media_content_id:MROOT,children:items};renderSheet()}
+  }catch(e){M.err=(e&&e.message)||'Aufnahmen konnten nicht geladen werden'}
+  if(!items.length&&!M.err){M.stack=[];M.busy=false;mediaBrowse(MROOT,false);return}
+  M.busy=false;renderSheet()}
 function renderMediaSheet(){
   const M=S.media||{stack:[]},c=M.cur;$('#shT').textContent=M.play?M.play.title||'Aufnahme':(c&&c.title)||'Aufnahmen';
   const back=(M.play||M.stack.length)?`<button class="btn g" style="width:100%;margin-bottom:10px" data-mback="1">← Zurück</button>`:'';
