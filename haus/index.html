@@ -182,7 +182,7 @@ body.wide header{max-width:1240px}
 @media (max-height:480px) and (orientation:landscape){nav{position:static}nav .in{max-width:none}body{padding-bottom:20px}dialog.sheet{max-height:94vh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .camg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camt{padding:0;border:0;background:var(--card,#1b1f27);border-radius:14px;overflow:hidden;color:inherit;text-align:left;cursor:pointer}
-.camt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}.camt span{display:block;padding:6px 10px;font-size:13px}.rec{color:#ff3b4e;font-style:normal;font-size:10px}.camfull{width:100%;border-radius:12px;background:#111}
+.camt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}.camt span{display:block;padding:6px 10px;font-size:13px}.rec{color:#ff3b4e;font-style:normal;font-size:10px}.mlist{display:grid;gap:8px}.mrow{display:flex;gap:12px;align-items:center;padding:8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;text-align:left;cursor:pointer;font-size:14px}.mth{flex:0 0 88px;height:50px;border-radius:8px;background:#111;display:grid;place-items:center;overflow:hidden;font-size:20px}.mth img{width:100%;height:100%;object-fit:cover}video.camfull{max-height:70vh}.camfull{width:100%;border-radius:12px;background:#111}
 @media(min-width:820px){.camg{grid-template-columns:repeat(3,1fr)}}
 .dt{margin-top:18px}.dt>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;font-weight:600;color:var(--mut)}.dt>summary::-webkit-details-marker{display:none}.dt>summary::after{content:' ▾';float:right}.dt[open]>summary::after{content:' ▴'}.dt[open]>summary{margin-bottom:10px}
 </style>
@@ -737,7 +737,7 @@ function renderRooms(){
 }
 function openSheet(kind,id){S.sheet={kind,id};renderSheet();if(!$('#sheet').open)$('#sheet').showModal()}
 function renderSheet(){
-  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
+  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(sh&&sh.kind==='media'){renderMediaSheet();return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
   if(sh.kind==='alerts'){$('#shT').textContent='Hinweise';const A=computeAlerts();
     $('#shB').innerHTML=A.length?A.map(a=>`<div class="alert ${a.lvl}"><div class="ai">${a.ic}</div><div><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div></div>`).join(''):'<div class="empty">Alles in Ordnung ✓</div>';return}
   const r=roomData().find(x=>x.id===sh.id);if(!r){$('#sheet').close();return}
@@ -786,12 +786,36 @@ const camUrl=(x,stream)=>{if(S.demo)return"data:image/svg+xml,"+encodeURICompone
 function renderCams(){
   const el=$('#cams');if(!el)return;const L=camList();
   if(!L.length){el.innerHTML='';return}
-  el.innerHTML=`<div class="camg">${L.map(x=>`<button class="camt" data-cam="${esc(x.entity_id)}"><img class="camimg" alt="" src="${esc(camUrl(x))}" data-s="${esc(camUrl(x))}"><span>${esc(camNm(x))}${x.state==='recording'?' <i class="rec">●</i>':''}</span></button>`).join('')}</div>`}
+  el.innerHTML=`<button class="btn g" style="width:100%;margin-bottom:12px" data-media="1">🎞️ Aufnahmen ansehen</button><div class="camg">${L.map(x=>`<button class="camt" data-cam="${esc(x.entity_id)}"><img class="camimg" alt="" src="${esc(camUrl(x))}" data-s="${esc(camUrl(x))}"><span>${esc(camNm(x))}${x.state==='recording'?' <i class="rec">●</i>':''}</span></button>`).join('')}</div>`}
 function renderCamSheet(id){
   const x=S.st[id];if(!x){$('#sheet').close();return}$('#shT').textContent=camNm(x);
   $('#shB').innerHTML=`<img alt="" class="camfull" src="${esc(camUrl(x,true))}"><div class="sub" style="text-align:center;margin-top:8px">Live-Bild${x.state==='recording'?' · Aufnahme läuft':''}</div>`}
 setInterval(()=>{if(document.hidden||!$('#v-cam').classList.contains('on'))return;document.querySelectorAll('img.camimg').forEach(i=>{const u=i.dataset.s;if(u&&!u.startsWith('data:'))i.src=u+(u.includes('?')?'&':'?')+'_='+Date.now()})},10000);
-$('#sheet').addEventListener('close',()=>{if(S.sheet&&S.sheet.kind==='cam')$('#shB').innerHTML=''});
+$('#sheet').addEventListener('close',()=>{if(S.sheet&&(S.sheet.kind==='cam'||S.sheet.kind==='media'))$('#shB').innerHTML=''});
+/* ====== Aufnahmen (Frigate / Medienquellen) ====== */
+const MROOT='media-source://frigate';
+const mSign=async p=>{if(!p)return'';if(/^https?:|^data:/.test(p))return p;S._sg=S._sg||{};if(S._sg[p])return S._sg[p];try{const r=await send({type:'auth/sign_path',path:p,expires:3600});S._sg[p]=S.base+r.path}catch(e){S._sg[p]=S.base+p}return S._sg[p]};
+async function mediaBrowse(id,push){
+  const M=S.media=S.media||{stack:[]};if(push&&M.cur)M.stack.push(M.cur.media_content_id);M.err=null;M.play=null;M.busy=true;renderSheet();
+  try{
+    if(S.demo){M.cur={title:id===MROOT?'Frigate':'Hof',media_content_id:id,children:id===MROOT?[{title:'Hof',media_content_id:'d1',can_expand:true},{title:'Terrasse',media_content_id:'d2',can_expand:true}]:[{title:'Person · 18:42',media_content_id:'d3',can_play:true},{title:'Auto · 15:20',media_content_id:'d4',can_play:true}]}}
+    else{let r;try{r=await send({type:'media_source/browse_media',media_content_id:id})}catch(e){if(id===MROOT)r=await send({type:'media_source/browse_media',media_content_id:'media-source://'});else throw e}M.cur=r}
+  }catch(e){M.err=(e&&e.message)||'Aufnahmen konnten nicht geladen werden'}
+  M.busy=false;renderSheet()}
+async function mediaPlay(id,title){
+  const M=S.media;M.busy=true;M.err=null;renderSheet();
+  try{if(S.demo)throw{message:'Im Demo-Modus gibt es keine Aufnahmen'};const r=await send({type:'media_source/resolve_media',media_content_id:id,expires:3600});M.play={url:S.base+r.url,mime:r.mime_type||'',title}}catch(e){M.err=(e&&e.message)||'Abspielen nicht möglich'}
+  M.busy=false;renderSheet()}
+function openMedia(){S.media={stack:[]};S.sheet={kind:'media'};if(!$('#sheet').open)$('#sheet').showModal();mediaBrowse(MROOT,false)}
+function renderMediaSheet(){
+  const M=S.media||{stack:[]},c=M.cur;$('#shT').textContent=M.play?M.play.title||'Aufnahme':(c&&c.title)||'Aufnahmen';
+  const back=(M.play||M.stack.length)?`<button class="btn g" style="width:100%;margin-bottom:10px" data-mback="1">← Zurück</button>`:'';
+  let body='';
+  if(M.busy&&!c)body='<div class="empty">Lade …</div>';
+  else if(M.play){const im=/^image\//.test(M.play.mime);body=im?`<img class="camfull" alt="" src="${esc(M.play.url)}">`:`<video class="camfull" src="${esc(M.play.url)}" controls autoplay playsinline></video>`}
+  else if(c){const ch=c.children||[];body=ch.length?`<div class="mlist">${ch.map(x=>`<button class="mrow" ${x.can_expand?`data-mb="${esc(x.media_content_id)}"`:`data-mp="${esc(x.media_content_id)}" data-mt="${esc(x.title)}"`}><span class="mth">${x.thumbnail?`<img alt="" data-th="${esc(x.thumbnail)}">`:(x.can_expand?'📁':'▶️')}</span><span class="mtx">${esc(x.title)}</span></button>`).join('')}</div>`:'<div class="empty">Keine Einträge</div>'}
+  $('#shB').innerHTML=back+(M.err?`<div class="sub" style="color:#f87171;margin-bottom:8px">${esc(M.err)}</div>`:'')+body+(M.busy&&c?'<div class="sub" style="text-align:center;margin-top:8px">Lade …</div>':'');
+  document.querySelectorAll('#shB img[data-th]').forEach(i=>{if(i.dataset.done)return;i.dataset.done=1;mSign(i.dataset.th).then(u=>{i.src=u})})}
 /* ====== Lastmanagement ====== */
 function renderLoad(){
   const el=$('#lm');if(!el)return;const L=CFG.load,ph=L.phases.filter(p=>has(p.id));
@@ -974,6 +998,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-sx]')||(e.target.id==='sheet'&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(e.target.getBoundingClientRect()))){$('#sheet').close();return}
   const rl=e.target.closest('[data-rl]');
   if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':l.state!=='unavailable')call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
+  const mb=e.target.closest('[data-mb]');if(mb){mediaBrowse(mb.dataset.mb,true);return}
+  const mp=e.target.closest('[data-mp]');if(mp){mediaPlay(mp.dataset.mp,mp.dataset.mt);return}
+  if(e.target.closest('[data-mback]')){const M=S.media;if(M.play){M.play=null;renderSheet()}else if(M.stack.length)mediaBrowse(M.stack.pop(),false);return}
+  if(e.target.closest('[data-media]')){openMedia();return}
   const cm=e.target.closest('[data-cam]');if(cm){openSheet('cam',cm.dataset.cam);return}
   const gt=e.target.closest('[data-gate]');if(gt){openSheet('gate',gt.dataset.gate);return}
   const ga=e.target.closest('[data-gact]');if(ga){gateAct(ga.dataset.gact,!!ga.dataset.stop);return}
