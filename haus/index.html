@@ -194,6 +194,7 @@ body.wide header{max-width:1240px}
     <div class="card hero"><svg id="flow" viewBox="0 0 360 430"></svg><div class="fchips" id="chips"></div></div>
     <div class="pills" id="pills"></div>
     <h2>Solarprognose</h2><div id="fcast"></div>
+    <h2>Lastmanagement</h2><div id="lm"></div>
     <h2>Heute</h2><div class="stats" id="today"></div>
     <h2>Strompreis &amp; Kosten</h2><div id="tariff"></div><div class="two" id="costs" style="margin-top:12px"></div><div id="costExtra"></div>
     <h2>Woher kommt der Strom?</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div>
@@ -252,6 +253,10 @@ const CFG={
   tariff:{id:'sensor.technik_octopus_energy_germany_a_cc3cbb81_octopus_a_cc3cbb81_electricity_price',export:0.082,balance:'sensor.technik_octopus_energy_germany_a_cc3cbb81_octopus_a_cc3cbb81_electricity_balance',gas:'sensor.gaspreis_pro_m3'},
   stats:{pv:['sensor.total_pv_generation','sensor.total_pv_generation_2'],imp:'sensor.meter_total_energy_import_2',exp:'sensor.meter_total_energy_export_2'},
   forecast:{today:'sensor.solarprognose_heute_gesamt',tomorrow:'sensor.solarprognose_morgen_gesamt',now:'sensor.evcc_tariff_solar'},
+  load:{phases:[{n:'A',id:'sensor.hausstrom_phase_a_apparent_power'},{n:'B',id:'sensor.hausstrom_phase_b_apparent_power'},{n:'C',id:'sensor.hausstrom_phase_c_apparent_power'}],
+    fuse:'input_number.hausanschluss_absicherung_je_phase',reserve:'input_number.hausanschluss_reserve_je_phase',over:'input_boolean.hausanschluss_phasenuberlast',
+    storage:[{name:'Marstek 1',phase:'input_select.marstek_1_anschlussphase',lim:'input_number.marstek_1_netzladeleistung',mode:'input_select.marstek_1_sollmodus',p:'sensor.marstek_1_leistung'},{name:'Marstek 2',phase:'input_select.marstek_2_anschlussphase',lim:'input_number.marstek_2_netzladeleistung',mode:'input_select.marstek_2_sollmodus',p:'sensor.marstek_2_leistung'}],
+    plug:{auto:'input_boolean.ladegerat_einfahrt_automatik',sw:'switch.einfahrt_ladegerat_auto',cur:'sensor.einfahrt_ladegerat_auto_current'}},
   gates:[{key:'garage',id:'cover.garagentor_neu',name:'Garagentor',kind:'cover',ic:'🚗'},{key:'hof',id:'switch.hoftor',name:'Hoftor',kind:'pulse',ic:'🚪'}],
   extra:[{id:'sensor.evcc_pv_power',label:'evcc PV',unit:'W'}],
   hide:/internet_?access|child_lock|indicator|time_period|local_api|bluetooth|network_indicator|outlet_control|permit_join|heartbeat|silence|siren|alarm|do_not_disturb|display|autofokus|wischer|ir_lampe|open_window|smart_temperature|adguard|wlan|wi_fi|dhcp|backup|working_mode|lastkontrolle|begrenzung|schnell|dod|breeze|purifier|stummschaltung|_lock$/i,
@@ -764,6 +769,32 @@ function gateAct(k,stop){
   S.gateMsg={k,t:Date.now(),m:'✓ Befehl gesendet'};renderGateSheet(k);
   clearTimeout(S._gt);S._gt=setTimeout(()=>{if(S.sheet&&S.sheet.kind==='gate'&&$('#sheet').open)$('#sheet').close()},1600);
 }
+/* ====== Lastmanagement ====== */
+function renderLoad(){
+  const el=$('#lm');if(!el)return;const L=CFG.load,ph=L.phases.filter(p=>has(p.id));
+  if(!ph.length){el.innerHTML='';return}
+  const fuse=has(L.fuse)?num(L.fuse):35,res=has(L.reserve)?num(L.reserve):5,lim=fuse-res,ovl=fuse-1,over=has(L.over)&&S.st[L.over].state==='on',MAX=Math.ceil((fuse+3)/5)*5;
+  const f1=v=>v.toFixed(1).replace('.',',');
+  const rows=ph.map(p=>{const a=num(p.id)/230,c=a>=ovl?'var(--bad,#ff3b4e)':a>=lim?'#f5a524':'var(--ok,#34d399)';
+    const mk=(v,l)=>`<i style="position:absolute;left:${v/MAX*100}%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.45)" title="${l}"></i>`;
+    const ms=L.storage.filter(x=>has(x.phase)&&S.st[x.phase].state.trim().slice(-1).toUpperCase()===p.n).map(x=>x.name).join(', ');
+    return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>Phase ${p.n}</b><span><b style="color:${c}">${f1(a)} A</b> · ${fmtW(num(p.id))}${ms?` <small class="sub">· ${ms}</small>`:''}</span></div>
+    <div style="position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:6px"><div style="height:100%;width:${Math.min(100,a/MAX*100)}%;border-radius:5px;background:${c}"></div>${mk(lim,'Grenze '+lim+' A')}${mk(ovl,'Überlast '+ovl+' A')}</div></div>`}).join('');
+  const st=L.storage.filter(x=>has(x.lim)).map(x=>{const md=has(x.mode)?S.st[x.mode].state:'';
+    return `<span>${x.name}${has(x.phase)?' (Phase '+S.st[x.phase].state.replace(/phase\s*/i,'')+')':''}</span><span>${md==='netzladen'?'lädt aus Netz · max. '+fmtW(num(x.lim)):'Netzladung aus ('+(md||'–')+')'}${has(x.p)?' · '+fmtW(pw(x.p)):''}</span>`}).join('');
+  const P=L.plug,pl=has(P.sw)?`<span>Ladegerät Einfahrt</span><span>${S.st[P.sw].state==='on'?'an'+(has(P.cur)?' · '+f1(num(P.cur))+' A':''):'aus'}${has(P.auto)?' · Automatik '+(S.st[P.auto].state==='on'?'ein':'aus'):''}</span>`:'';
+  const hr=new Date().getHours();
+  el.innerHTML=`<div class="card">
+    ${over?`<div class="sub" style="color:#ff3b4e;font-weight:600;margin-bottom:6px">⚠️ Phasenüberlast aktiv – Netzladung der Speicher und das Einfahrt-Ladegerät sind gestoppt</div>`:`<div class="sub" style="margin-bottom:4px">✅ Keine Überlast · Absicherung ${f1(fuse)} A je Phase</div>`}
+    ${rows}<div class="sub">Strich: Grenze ${f1(lim)} A (Absicherung − ${f1(res)} A Reserve) · Überlast ab ${f1(ovl)} A</div>
+    ${st||pl?`<div class="kv2" style="margin-top:10px">${st}${pl}</div>`:''}
+    <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">So wird geregelt</summary><div class="sub" style="margin-top:6px;line-height:1.5">
+    <b>Speicher (Marstek):</b> Nachts (0–5 Uhr) werden sie aus dem Netz geladen, wenn die Solarprognose schwach ist. Alle 30 s wird je Phase geprüft, wie viel Platz bis zur Grenze ${f1(lim)} A bleibt; die Ladeleistung wird in 400-W-Schritten (0–2400 W) angepasst. Senken geschieht sofort, Erhöhen erst bei ausreichend Reserve. Der GoodWe-Speicher wird dabei mit eingerechnet.<br>
+    <b>Überlast:</b> Liegt eine Phase 60 s über ${f1(ovl)} A, wird die Überlast-Sperre gesetzt: Netzladung stoppt, das Einfahrt-Ladegerät schaltet sofort ab. Aufgehoben wird sie, wenn alle Phasen 2 Min. unter 28 A liegen.<br>
+    <b>Einfahrt-Ladegerät:</b> läuft nachts (23:57–5:00) und bei Solarüberschuss (Einspeisung &gt; 1,9 kW für 5 Min.) und schaltet ab, wenn länger Netzbezug entsteht.<br>
+    <b>Wallbox:</b> wird von evcc nach Modus und Strompreis gesteuert (siehe Tab Auto).<br>
+    <i>Die App zeigt das nur an – geregelt wird ausschließlich von deinen Home-Assistant-Automationen.</i></div></details></div>`}
+
 /* ====== Solarprognose ====== */
 function renderForecast(){
   const el=$('#fcast');if(!el)return;const F=CFG.forecast;
@@ -796,6 +827,7 @@ function computeAlerts(){
     else if(d==='alarm_control_panel'&&x.state==='triggered')A.push({lvl:'crit',ic:'🚨',t:nm(x)+' ausgelöst',s:'seit '+ago(x.last_changed)});
     else if(d==='sensor'&&dc==='battery'&&has(x.entity_id)&&+x.state<=10&&!ALERT_IGN.test(x.entity_id+nm(x)))A.push({lvl:'warn',ic:'🪫',t:'Batterie schwach: '+nm(x).replace(/\s*(batterie|battery)\s*$/i,''),s:Math.round(+x.state)+' % übrig'});
     else if(d==='update'&&x.state==='on'&&!/zigbee|firmware/i.test(x.entity_id))A.push({lvl:'info',ic:'⬆️',t:'Update verfügbar: '+nm(x),s:x.attributes.latest_version?'Version '+x.attributes.latest_version:''})});
+  if(has(CFG.load.over)&&S.st[CFG.load.over].state==='on')A.push({lvl:'warn',ic:'⚡',t:'Phasenüberlast aktiv',s:'Lastmanagement hat Netzladung und Einfahrt-Ladegerät gestoppt'});
   const m=energyModel(),W=CFG.wallbox,conn=has(W.connected)&&S.st[W.connected].state==='on',p=has(W.power)?pw(W.power):0,cur=slotRate(new Date());
   if(conn&&p<50){const md=S.st[W.mode]?S.st[W.mode].state:'';A.push({lvl:'info',ic:'🔌',t:'Auto angesteckt – lädt gerade nicht',s:md==='smart'?'Modus Smart: lädt, sobald der Strompreis unter dem Limit liegt':md==='off'?'Lademodus ist „Aus“':'Wartet auf Freigabe durch die Ladesteuerung'})}
   if(conn&&p<50&&m.ge>1500)A.push({lvl:'info',ic:'☀️',t:'Solarüberschuss '+fmtW(m.ge),s:'Du speist gerade ein – Strom, den du sonst günstig verkaufst'});
@@ -907,7 +939,7 @@ function render(){
   if(!S.ready)return;
   const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
   const sl=S.drag; // nicht während Slider-Bedienung neu zeichnen
-  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
+  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
 }
 
 /* ====== Interaktion ====== */
@@ -978,6 +1010,9 @@ function startDemo(){
   CFG.cars.forEach((c,i)=>{add(c.soc,[54,26,63][i],{});add(c.range,[170,79,140][i],{});add(c.cap,[58,67,37][i],{});add(c.km,[8961,4671,5096][i],{});add(c.limit,[80,100,100][i],{});add(c.power,[1.4,0,0][i]*1000,{});add(c.temp,[3,10,4][i],{})});
   add(CFG.tariff.id,'0.2856',{timeslots:[{name:'GO',rate:'18.5759',activation_rules:[{from_time:'00:00:00',to_time:'05:00:00'}]},{name:'STANDARD',rate:'28.56',activation_rules:[{from_time:'05:00:00',to_time:'00:00:00'}]}],agreements:[{is_active:true,standing_charge_gross_rates:[{gross_eur_per_month:'14.13006'}]}]});add(CFG.tariff.balance,-277.62,{});add(CFG.tariff.gas,0.984,{});
   CFG.cars.forEach((c,i)=>{add(c.costTotal,[38.5,130.3,33.7][i],{});add(c.kwhTotal,[538,744,247][i],{})});
+  [['a',2300],['b',4700],['c',6900]].forEach(([k,v])=>add('sensor.hausstrom_phase_'+k+'_apparent_power',v,{unit_of_measurement:'VA'}));add(CFG.load.fuse,35,{});add(CFG.load.reserve,5,{});add(CFG.load.over,'off',{});
+  add('input_select.marstek_1_anschlussphase','Phase B',{});add('input_select.marstek_2_anschlussphase','Phase C',{});add('input_number.marstek_1_netzladeleistung',2400,{});add('input_number.marstek_2_netzladeleistung',1200,{});add('input_select.marstek_1_sollmodus','normal',{});add('input_select.marstek_2_sollmodus','netzladen',{});add('sensor.marstek_1_leistung',0,{});add('sensor.marstek_2_leistung',1200,{});
+  add(CFG.load.plug.sw,'off',{});add(CFG.load.plug.auto,'on',{});add(CFG.load.plug.cur,0,{});
   add('weather.demo','partlycloudy',{temperature:4.2});
   add(CFG.forecast.today,'18.4',{unit_of_measurement:'kWh'});add(CFG.forecast.tomorrow,'9.2',{unit_of_measurement:'kWh'});add(CFG.forecast.now,'3100',{unit_of_measurement:'W'});add('cover.garagentor_neu','closed',{friendly_name:'Garagentor',device_class:'garage'});add('switch.hoftor','off',{friendly_name:'Hoftor'});
   [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunschtemperatur'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
