@@ -776,7 +776,7 @@ function gateAct(k,stop){
   clearTimeout(S._gt);S._gt=setTimeout(()=>{if(S.sheet&&S.sheet.kind==='gate'&&$('#sheet').open)$('#sheet').close()},1600);
 }
 /* ====== Kameras ====== */
-const camList=()=>Object.values(S.st).filter(x=>x.entity_id.startsWith('camera.')&&x.state!=='unavailable'&&!S.hiddenEnt[x.entity_id]&&!/substream|cloud/i.test(x.entity_id+(x.attributes.friendly_name||''))).sort((a,b)=>(a.attributes.friendly_name||a.entity_id).localeCompare(b.attributes.friendly_name||b.entity_id));
+const camList=()=>Object.values(S.st).filter(x=>x.entity_id.startsWith('camera.')&&x.state!=='unavailable'&&!S.hiddenEnt[x.entity_id]&&!/substream|cloud|letzte.?aufnahme/i.test(x.entity_id+(x.attributes.friendly_name||''))).sort((a,b)=>(/mainstream/i.test(a.entity_id)-/mainstream/i.test(b.entity_id))||(a.attributes.friendly_name||a.entity_id).localeCompare(b.attributes.friendly_name||b.entity_id)).filter((x,i,l)=>l.findIndex(y=>camNm(y).toLowerCase()===camNm(x).toLowerCase())===i).sort((a,b)=>camNm(a).localeCompare(camNm(b)));
 const camNm=x=>(x.attributes.friendly_name||x.entity_id).replace(/\s*(mainstream|live-ansicht)\s*$/i,'').replace(/\s+/g,' ').trim();
 const camUrl=(x,stream)=>{if(S.demo)return"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#1b1f27"/><text x="80" y="50" fill="#667" font-size="12" text-anchor="middle">Kamerabild</text></svg>');
   const t=x.attributes.access_token,pic=x.attributes.entity_picture;if(!S.base||!t&&!pic)return'';
