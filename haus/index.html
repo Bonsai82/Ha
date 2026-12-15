@@ -265,10 +265,11 @@ const CFG={
   gates:[{key:'garage',id:'cover.garagentor_neu',name:'Garagentor',kind:'cover',ic:'🚗'},{key:'hof',id:'switch.hoftor',name:'Hoftor',kind:'pulse',ic:'🚪'}],
   extra:[{id:'sensor.evcc_pv_power',label:'evcc PV',unit:'W'}],
   hide:/internet_?access|child_lock|indicator|time_period|local_api|bluetooth|network_indicator|outlet_control|permit_join|heartbeat|silence|siren|alarm|do_not_disturb|display|autofokus|wischer|ir_lampe|open_window|smart_temperature|adguard|wlan|wi_fi|dhcp|backup|working_mode|lastkontrolle|begrenzung|schnell|dod|breeze|purifier|stummschaltung|_lock$/i,
-  lightSwitch:/licht|spot|lampe|leuchte/i
+  lightSwitch:/licht|spot|lampe|leuchte/i,
+  noDev:/evcc_|goe_|goodwe|marstek|hame_energy|leapmotor|garage_climate|ladeplan|channel_|energiespar|heizung_.*power|hof_|hoftor|terrasse|bewegung|datenschutz|umdrehen|wasserzeichen|videoaufnahme|detect|motion|recordings|snapshots|review_|geräuscherk|gerauscherk|shuffle|repeat|ascending|amazon_kids|echo_|anycubic|fritz|wi_fi|netz|zone|zero|ocpp|ladepausen|autorisier|abfrage|jugendschutz|filterung|safe_|sichere|schutz/i
 };
 /* ====== Zustand ====== */
-const S={drag:false,rt:null,rq:0,floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
+const S={cfgEnt:{},drag:false,rt:null,rq:0,floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
 const $=s=>document.querySelector(s);
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(h){if(this._h===h)return;this._h=h;d.set.call(this,h)}})})(); // identische Inhalte nicht neu aufbauen (Taps gehen sonst verloren)
 const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
@@ -335,7 +336,7 @@ async function init(){
   S.areas={};S.areaFl={};areas.forEach(a=>{S.areas[a.area_id]=a.name;S.areaFl[a.area_id]=a.floor_id||null});
   S.floors={};floors.forEach(f=>S.floors[f.floor_id]={name:f.name,level:f.level==null?99:f.level});
   S.devs={};devs.forEach(d=>S.devs[d.id]=d.area_id);
-  S.ents={};ents.forEach(e=>{S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null;if(e.hidden_by||e.disabled_by)S.hiddenEnt[e.entity_id]=1});
+  S.ents={};ents.forEach(e=>{S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null;if(e.hidden_by||e.disabled_by)S.hiddenEnt[e.entity_id]=1;if(e.entity_category)S.cfgEnt[e.entity_id]=1});
   {const e=S.st['input_number.einspeisevergutung'];if(e&&!isNaN(+e.state)&&+e.state>0){const v=+e.state;CFG.tariff.export=v>1?v/100:v}}
   await send({type:'subscribe_events',event_type:'state_changed'});
   S.ready=true;render();loadStats();loadHistory();
@@ -948,7 +949,7 @@ function chips(el,list,key){
 function renderLists(){
   const all=Object.values(S.st);
   const lights=all.filter(s=>isLightEnt(s)&&!CFG.hide.test(s.entity_id)).sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
-  const devs=all.filter(s=>(s.entity_id.startsWith('switch.')||s.entity_id.startsWith('cover.'))&&!isLightEnt(s)&&!CFG.hide.test(s.entity_id)&&s.state!=='unavailable'&&s.state!=='unknown')
+  const devs=all.filter(s=>(s.entity_id.startsWith('switch.')||s.entity_id.startsWith('cover.'))&&!isLightEnt(s)&&!CFG.hide.test(s.entity_id)&&!CFG.noDev.test(s.entity_id)&&!S.cfgEnt[s.entity_id]&&!S.hiddenEnt[s.entity_id]&&!CFG.gates.some(g=>g.id===s.entity_id)&&s.state!=='unavailable'&&s.state!=='unknown')
     .sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
   chips('#lightChips',lights,'light');chips('#devChips',devs,'dev');
   const f=(l,k)=>l.filter(s=>S.chip[k]==='Alle'||areaOf(s.entity_id)===S.chip[k]);
