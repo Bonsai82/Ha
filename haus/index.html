@@ -184,6 +184,7 @@ body.wide header{max-width:1240px}
 .camg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camt{padding:0;border:0;background:var(--card,#1b1f27);border-radius:14px;overflow:hidden;color:inherit;text-align:left;cursor:pointer}
 .camt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}.camt span{display:block;padding:6px 10px;font-size:13px}.rec{color:#ff3b4e;font-style:normal;font-size:10px}.camfull{width:100%;border-radius:12px;background:#111}
 @media(min-width:820px){.camg{grid-template-columns:repeat(3,1fr)}}
+.dt{margin-top:18px}.dt>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;font-weight:600;color:var(--mut)}.dt>summary::-webkit-details-marker{display:none}.dt>summary::after{content:' ▾';float:right}.dt[open]>summary::after{content:' ▴'}.dt[open]>summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -197,13 +198,13 @@ body.wide header{max-width:1240px}
     <div class="card hero"><svg id="flow" viewBox="0 0 360 430"></svg><div class="fchips" id="chips"></div></div>
     <div class="pills" id="pills"></div>
     <h2>Solarprognose</h2><div id="fcast"></div>
-    <h2>Lastmanagement</h2><div id="lm"></div>
     <h2>Heute</h2><div class="stats" id="today"></div>
-    <h2>Strompreis &amp; Kosten</h2><div id="tariff"></div><div class="two" id="costs" style="margin-top:12px"></div><div id="costExtra"></div>
-    <h2>Woher kommt der Strom?</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div>
+    <h2>Strompreis &amp; Kosten</h2><div id="tariff"></div><div id="costs" style="margin-top:12px"></div><div id="costExtra"></div>
     <h2>Verlauf 24 h</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--home)"></b>Verbrauch</span><span><b style="background:var(--grid)"></b>Netz (− Einspeisung)</span></div><svg id="chart" viewBox="0 0 360 180"></svg><div id="tip"></div></div>
+    <h2>Lastmanagement</h2><div id="lm"></div>
     <h2>Auswertung</h2><div id="aus"></div>
-    <h2>Details</h2><div class="stats" id="stats"></div>
+    <details class="dt"><summary>Woher kommt der Strom?</summary><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div></details>
+    <div id="stats" hidden></div>
   </section>
   <section class="view" id="v-rooms"><div id="scenes"></div><div id="qa"></div><div id="rooms"></div></section>
   <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
@@ -274,6 +275,7 @@ const $=s=>document.querySelector(s);
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(h){if(this._h===h)return;this._h=h;d.set.call(this,h)}})})(); // identische Inhalte nicht neu aufbauen (Taps gehen sonst verloren)
 const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
 const pw=id=>{const v=num(id);return (S.st[id]&&S.st[id].attributes.unit_of_measurement==='kW')?v*1000:v};
+const setH=(el,h)=>{const o=[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=h;el.querySelectorAll('details').forEach((d,i)=>{if(o[i])d.open=true})};
 const has=id=>S.st[id]&&!['unavailable','unknown'].includes(S.st[id].state);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtW=w=>Math.abs(w)>=1000?(w/1000).toFixed(2)+' kW':Math.round(w)+' W';
@@ -505,7 +507,7 @@ function renderEnergy(){
   const heating=all.filter(x=>x.entity_id.startsWith('climate.')&&x.attributes.hvac_action==='heating').length;
   const cov=all.filter(x=>x.entity_id.startsWith('cover.')&&x.state!=='closed'&&x.state!=='unavailable').length;
   const auta=m.home>0?Math.min(100,Math.max(0,(1-m.gi/m.home)*100)):100;
-  $('#pills').innerHTML=`<span class="pill">🌿 Autarkie ${Math.round(auta)} %</span><span class="pill">💡 ${lon} Lichter an</span><span class="pill">🔥 ${heating} heizen</span><span class="pill">${cov?'🚪 Tor offen':'🔒 Tor zu'}</span>`;
+  $('#pills').innerHTML=`<span class="pill">💡 ${lon} Lichter an</span><span class="pill">🔥 ${heating} heizen</span>${cov?'<span class="pill">🚪 Tor offen</span>':''}`;
 
   // Woher kommt der Strom
   const rows=[['🏠 Haushalt',m.base],['♨️ Wärmepumpe',m.hp],['🚗 Auto laden',m.car],['🔋 Batterie laden',m.bc],['🔌 Einspeisung',m.ge]].filter(r=>r[1]>10);
@@ -516,7 +518,7 @@ function renderEnergy(){
   const st=(l,v,u)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v}<small> ${u}</small></div></div>`;
   const T=S.stat;
   $('#today').innerHTML=T?(()=>{const sc=T.imp+T.pvy-T.exp;const a=sc>0?Math.max(0,Math.min(100,(1-T.imp/sc)*100)):0;const e=T.pvy>0?Math.max(0,Math.min(100,(1-T.exp/T.pvy)*100)):0;
-    return st('☀️ Erzeugung',T.pvy.toFixed(1),'kWh')+st('🔌 Bezug',T.imp.toFixed(1),'kWh')+st('⬆️ Einspeisung',T.exp.toFixed(1),'kWh')+st('🌿 Autarkie ≈',Math.round(a),'%')+st('♻️ Eigenverbrauch',Math.round(e),'%')})():'<div class="sub" style="grid-column:1/-1">Lade Tageswerte …</div>';
+    return st('🔌 Bezug',T.imp.toFixed(1),'kWh')+st('⬆️ Einspeisung',T.exp.toFixed(1),'kWh')+st('🌿 Autarkie ≈',Math.round(a),'%')+st('♻️ Eigenverbrauch',Math.round(e),'%')})():'<div class="sub" style="grid-column:1/-1">Lade Tageswerte …</div>';
 
   // Details
   let s=st('Solar',(m.pv/1000).toFixed(2),'kW')+st('Verbrauch',(m.home/1000).toFixed(2),'kW')+
@@ -632,14 +634,14 @@ function renderCost(){
     <span>Grundgebühr${note||''}</span><span class="neg">−${eur(o.fixed)}</span>
     <span class="sum">Saldo</span><span class="sum ${net>=0?'posc':'neg'}">${net>=0?'+':'−'}${eur(Math.abs(net))}</span></div>
     <div class="sub" style="margin-top:10px">☀️ Solar spart dir ${eur(o.save)}</div></div>`};
-  $('#costs').innerHTML=blk('Heute',T)+blk('Dieser Monat',T.month,' (anteilig)');
+  $('#costs').innerHTML=blk('Heute',T);
   // Tagesbilanz Monat
   const now=new Date(),dn=now.getDate(),vals=[...Array(dn)].map((_,i)=>(T.days[i+1]||0)-T.fixedM/T.dim);
   const ab=Math.max(1,...vals.map(Math.abs)),W=360,Hh=110,bw=(W-20)/T.dim;
   const bars=vals.map((v,i)=>{const h=Math.abs(v)/ab*42,x=10+i*bw;return `<rect x="${x+1}" y="${v>=0?55-h:55}" width="${bw-2}" height="${Math.max(1.5,h)}" rx="2.5" fill="${v>=0?'#34d399':'#f87171'}" opacity="${i===dn-1?1:.7}"/>`}).join('');
   const bal=has(CFG.tariff.balance)?num(CFG.tariff.balance):null,gas=has(CFG.tariff.gas)?num(CFG.tariff.gas):null;
-  $('#costExtra').innerHTML=`<div class="card" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">Tagesbilanz inkl. Grundgebühr</div><svg viewBox="0 0 ${W} ${Hh}" style="width:100%;margin-top:6px"><line x1="10" x2="${W-10}" y1="55" y2="55" stroke="rgba(255,255,255,.2)"/>${bars}<text x="10" y="106" font-size="9" fill="#8b93b8">1.</text><text x="${W-10}" y="106" font-size="9" fill="#8b93b8" text-anchor="end">${T.dim}.</text></svg></div>
-    <div class="stats">${bal!=null?`<div class="card stat"><div class="l">Octopus-Konto</div><div class="v" style="font-size:22px">${eur(bal)}</div></div>`:''}<div class="card stat"><div class="l">Grundgebühr / Monat</div><div class="v" style="font-size:22px">${eur(T.fixedM)}</div></div>${gas!=null?`<div class="card stat"><div class="l">Gaspreis</div><div class="v" style="font-size:22px">${gas.toFixed(3).replace('.',',')}<small> €/m³</small></div></div>`:''}</div>`;
+  setH($('#costExtra'),`<details class="dt"><summary>Monat, Konto &amp; Tagesbilanz</summary>${blk('Dieser Monat',T.month,' (anteilig)')}<div class="card" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">Tagesbilanz inkl. Grundgebühr</div><svg viewBox="0 0 ${W} ${Hh}" style="width:100%;margin-top:6px"><line x1="10" x2="${W-10}" y1="55" y2="55" stroke="rgba(255,255,255,.2)"/>${bars}<text x="10" y="106" font-size="9" fill="#8b93b8">1.</text><text x="${W-10}" y="106" font-size="9" fill="#8b93b8" text-anchor="end">${T.dim}.</text></svg></div>
+    <div class="stats">${bal!=null?`<div class="card stat"><div class="l">Octopus-Konto</div><div class="v" style="font-size:22px">${eur(bal)}</div></div>`:''}<div class="card stat"><div class="l">Grundgebühr / Monat</div><div class="v" style="font-size:22px">${eur(T.fixedM)}</div></div>${gas!=null?`<div class="card stat"><div class="l">Gaspreis</div><div class="v" style="font-size:22px">${gas.toFixed(3).replace('.',',')}<small> €/m³</small></div></div>`:''}</div></details>`);
 }
 function renderCar(){
   const W=CFG.wallbox,p=has(W.power)?pw(W.power):0;
@@ -805,7 +807,7 @@ function renderLoad(){
     return `<span>${x.name}${has(x.phase)?' (Phase '+S.st[x.phase].state.replace(/phase\s*/i,'')+')':''}</span><span>${md==='netzladen'?'lädt aus Netz · max. '+fmtW(num(x.lim)):'Netzladung aus ('+(md||'–')+')'}${has(x.p)?' · '+fmtW(pw(x.p)):''}</span>`}).join('');
   const P=L.plug,pl=has(P.sw)?`<span>Ladegerät Einfahrt</span><span>${S.st[P.sw].state==='on'?'an'+(has(P.cur)?' · '+f1(num(P.cur))+' A':''):'aus'}${has(P.auto)?' · Automatik '+(S.st[P.auto].state==='on'?'ein':'aus'):''}</span>`:'';
   const hr=new Date().getHours();
-  el.innerHTML=`<div class="card">
+  setH(el,`<div class="card">
     ${over?`<div class="sub" style="color:#ff3b4e;font-weight:600;margin-bottom:6px">⚠️ Phasenüberlast aktiv – Netzladung der Speicher und das Einfahrt-Ladegerät sind gestoppt</div>`:`<div class="sub" style="margin-bottom:4px">✅ Keine Überlast · Absicherung ${f1(fuse)} A je Phase</div>`}
     ${rows}<div class="sub">Strich: Grenze ${f1(lim)} A (Absicherung − ${f1(res)} A Reserve) · Überlast ab ${f1(ovl)} A</div>
     ${st||pl?`<div class="kv2" style="margin-top:10px">${st}${pl}</div>`:''}
@@ -814,7 +816,7 @@ function renderLoad(){
     <b>Überlast:</b> Liegt eine Phase 60 s über ${f1(ovl)} A, wird die Überlast-Sperre gesetzt: Netzladung stoppt, das Einfahrt-Ladegerät schaltet sofort ab. Aufgehoben wird sie, wenn alle Phasen 2 Min. unter 28 A liegen.<br>
     <b>Einfahrt-Ladegerät:</b> läuft nachts (23:57–5:00) und bei Solarüberschuss (Einspeisung &gt; 1,9 kW für 5 Min.) und schaltet ab, wenn länger Netzbezug entsteht.<br>
     <b>Wallbox:</b> wird von evcc nach Modus und Strompreis gesteuert (siehe Tab Auto).<br>
-    <i>Die App zeigt das nur an – geregelt wird ausschließlich von deinen Home-Assistant-Automationen.</i></div></details></div>`}
+    <i>Die App zeigt das nur an – geregelt wird ausschließlich von deinen Home-Assistant-Automationen.</i></div></details></div>`)}
 
 /* ====== Solarprognose ====== */
 function renderForecast(){
