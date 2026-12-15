@@ -3,7 +3,8 @@
 Installierbare Web-App (PWA) für Home Assistant, Ordner `haus/`.
 
 - **Energie**: animiertes Haus mit allen Flüssen (Solar, Netz, Batterie, Wärmepumpe, Haushalt, Wallbox), „Woher kommt der Strom?", Tageswerte, 24-h-Verlauf
-- **Auswertung**: 7/30 Tage Solar, Bezug, Einspeisung, Saldo, Eigenverbrauch, Autarkie
+- **Solarprognose**: heute/morgen (`sensor.solarprognose_*`), Vergleich zum 30-Tage-Schnitt, Fortschritt heute
+- **Auswertung**: 7/30/90 Tage und Jahr Solar, Bezug, Einspeisung, Saldo, Eigenverbrauch, Autarkie
 - **Räume**: nach Stockwerk gruppiert, Raum-Sheet mit Thermostat, Licht, Geräten
 - **Hinweise** (Glocke): Rauch/Wasser/Alarm, lange offene Fenster/Tor, Batterien, Updates, Günstigstrom (nur in der App, keine Push)
 - **Auto**: Wallbox, Ladestand/Reichweite, Auto-Planer (Ziel-SoC, Smart-Limit, Ladestrom, Kosten Sonne/Go/Normal; steuert nur evcc-Entitäten)
@@ -18,6 +19,13 @@ Installierbare Web-App (PWA) für Home Assistant, Ordner `haus/`.
 4. Optional zum Homescreen hinzufügen. Vorschau ohne HA: `index.html?demo`.
 
 Sensoren/Vorzeichen stehen oben im Skript in `CFG` (z. B. falls eine Batterie umgekehrt zählt).
+
+## Tore per Kurzwahl (Home-Bildschirm)
+Garagentor (`cover.garagentor_neu`) und Hoftor (`switch.hoftor`, Impuls) stehen als Karten oben im Tab Energie. Für eine Kurzwahl pro Tor jeweils in Safari öffnen und „Zum Home-Bildschirm“ wählen:
+- `…/local/haus/index.html?tor=garage` → Icon „Garagentor“
+- `…/local/haus/index.html?tor=hof` → Icon „Hoftor“
+
+Der Tipp öffnet die App direkt mit einem Bestätigungs-Fenster (Befehl wird erst nach Tipp auf den großen Knopf gesendet).
 
 ## Fernzugriff (Nabu Casa)
 In ⚙ lokale und externe Adresse (`https://<id>.ui.nabu.casa`) eintragen. Die App probiert beide, merkt sich die letzte funktionierende und verbindet nach dem Aufwecken neu.
