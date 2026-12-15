@@ -277,7 +277,8 @@ function call(domain,service,data,target){
 const isExt=u=>!/^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[\w-]+\.local\b|[\w-]+(:\d+)?(\/|$))/i.test(u);
 function candidates(){
   const o=/^https?:/.test(location.origin)&&/^\/(local|api|hacsfiles)\//.test(location.pathname)?location.origin:'';
-  let u=[...new Set([o,lsGet('ha_url'),lsGet('ha_url2')].map(x=>x.trim().replace(/\/+$/,'')).filter(x=>/^https?:\/\//.test(x)))];
+  const nrm=x=>{x=x.trim().replace(/\/+$/,'');if(!x)return'';if(!/^[a-z]+:\/\//i.test(x))x=(/\.(nabu\.casa)$|^[^/:]+\.[a-z]{2,}$/i.test(x.replace(/:\d+$/,''))&&!/^\d+\.\d+\.\d+\.\d+/.test(x)&&!/\.local$/i.test(x.replace(/:\d+$/,''))?'https://':'http://')+x;return x};
+  let u=[...new Set([o,lsGet('ha_url'),lsGet('ha_url2')].map(nrm).filter(x=>/^https?:\/\//.test(x)))];
   if(location.protocol==='https:')u=u.filter(x=>x.startsWith('https:')); // Mixed Content: http-Adressen sind auf https-Seiten gesperrt
   const last=lsGet('ha_last');if(last&&u.includes(last))u=[last,...u.filter(x=>x!==last)];
   return u}
@@ -300,7 +301,7 @@ async function connect(){
     setConn(false,'Verbinde …');
     let ws=null,base=null;
     for(const u of list){try{ws=await openWS(u,token);base=u;break}catch(e){if(e.invalid){setConn(false,'Token ungültig');openDlg();return}}}
-    if(!ws){setConn(false,'Keine Verbindung – neuer Versuch …');S.rt=setTimeout(connect,5000);return}
+    if(!ws){setConn(false,'Keine Verbindung zu '+list.map(u=>u.replace(/^https?:\/\//,'')).join(' / ')+' – neuer Versuch …');S.rt=setTimeout(connect,5000);return}
     S.ws=ws;S.base=base;localStorage.setItem('ha_last',base);
     ws.onmessage=e=>{const m=JSON.parse(e.data);
       if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
