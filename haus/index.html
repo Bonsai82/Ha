@@ -170,6 +170,16 @@ nav button.on{background:none;box-shadow:none;color:var(--ac)}
 .gates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.gate{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;color:var(--tx);cursor:pointer;font:inherit;width:100%}.gate .gi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:22px;flex:none}.gate b{display:block;font-size:15px}.gate span{font-size:12.5px;color:var(--mut)}.gate.open{border-color:rgba(251,191,36,.5)}.gate.open .gi{background:rgba(251,191,36,.18)}
 .gbig{display:block;width:100%;padding:20px;border-radius:20px;border:0;background:var(--ac);color:#fff;font-size:19px;font-weight:700;cursor:pointer;margin-top:14px}.gbig.g{background:#2a2e36}.gst{font-size:34px;text-align:center;margin:8px 0 2px}.gtx{text-align:center;color:var(--mut);font-size:14px}
 .fc{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.fc .fi2{font-size:30px}.fc b{font-size:28px;font-weight:800}.fc small{font-size:13px;color:var(--mut);margin-left:3px}.fc .sub{margin-top:2px}.fcb{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}.fcb i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:99px}
+/* === Automatische Skalierung (Handy / Tablet / Desktop) === */
+@media (min-width:600px){body:not(.wide) .hero{max-width:640px;margin-left:auto;margin-right:auto}}
+body.wide main{max-width:1240px}
+body.wide #v-energy{column-count:2;column-gap:22px}
+body.wide #v-energy>*{break-inside:avoid}
+body.wide #v-energy>h2{break-after:avoid}
+body.wide .rgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+body.wide nav .in{max-width:640px}
+body.wide header{max-width:1240px}
+@media (max-height:480px) and (orientation:landscape){nav{position:static}nav .in{max-width:none}body{padding-bottom:20px}dialog.sheet{max-height:94vh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -989,6 +999,12 @@ function startDemo(){
 document.querySelectorAll('#nav button').forEach(b=>b.querySelector('span').innerHTML=ico({energy:'bolt',rooms:'home',car:'car',heat:'flame',light:'bulb',dev:'plug'}[b.dataset.v],'currentColor',22));
 $('#gear').innerHTML=ico('gear','currentColor',20);
 $('#date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+function fit(){ // Skalierung nach Bildschirmbreite
+  const w=innerWidth,short=innerHeight<500&&innerWidth>innerHeight;
+  const z=short?1:w<390?Math.max(.8,w/390):w<600?1:w<1024?1.15:1.2;
+  document.documentElement.style.zoom=z;document.body.classList.toggle('wide',w/z>=820);
+}
+fit();addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,120)});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (()=>{const k=new URLSearchParams(location.search).get('tor'),g=k&&GATE(k);if(!g)return;S.pendTor=k;
   document.title=g.name;const m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.content=g.name;

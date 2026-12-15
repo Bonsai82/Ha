@@ -1,2 +1,19 @@
-{"appId":"de.meinzuhause.app","appName":"Mein Zuhause","webDir":"../haus","backgroundColor":"#070b1c",
- "ios":{"contentInset":"never","backgroundColor":"#070b1c","limitsNavigationsToAppBoundDomains":false}}
+{
+ "appId": "de.meinzuhause.app",
+ "appName": "Mein Zuhause",
+ "webDir": "../haus",
+ "backgroundColor": "#121418",
+ "ios": {
+  "contentInset": "never",
+  "backgroundColor": "#070b1c",
+  "limitsNavigationsToAppBoundDomains": false
+ },
+ "server": {
+  "androidScheme": "http",
+  "cleartext": true
+ },
+ "android": {
+  "backgroundColor": "#121418",
+  "allowMixedContent": true
+ }
+}

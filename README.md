@@ -31,6 +31,18 @@ Der Tipp öffnet die App direkt mit einem Bestätigungs-Fenster (Befehl wird ers
 In ⚙ lokale und externe Adresse (`https://<id>.ui.nabu.casa`) eintragen. Die App probiert beide, merkt sich die letzte funktionierende und verbindet nach dem Aufwecken neu.
 Am einfachsten: die Seite `https://<id>.ui.nabu.casa/local/haus/index.html` zum Home-Bildschirm hinzufügen – dann läuft alles über dieselbe Adresse (https, kein Mixed-Content-Problem).
 
+## Android
+**Variante A – ohne Build (empfohlen):** In Chrome `https://<id>.ui.nabu.casa/local/haus/index.html` öffnen → Menü ⋮ → „Zum Startbildschirm hinzufügen / App installieren“. Beim Antippen und langen Drücken des Icons erscheinen die Kurzwahlen „Garagentor“ und „Hoftor“ (Manifest-Shortcuts, `manifest.json` muss dafür ebenfalls in `/config/www/haus/` liegen).
+
+**Variante B – echte APK:** Im Ordner `ios/` liegt ein Capacitor-Android-Projekt (`ios/android/`, hängt am selben `haus/`-Ordner).
+- *Ohne Android Studio:* Auf GitHub unter **Actions → „Android-APK bauen“ → Run workflow** starten, danach die APK als Artefakt „MeinZuhause-debug-apk“ herunterladen und auf dem Handy installieren (unbekannte Quellen erlauben).
+- *Lokal:* `cd ios && npm install && npx cap sync android && npx cap open android` und in Android Studio ▶ (JDK 21).
+
+Die App erlaubt `http://`-Adressen im Heimnetz (`cleartext`), die Nabu-Casa-Adresse läuft über https.
+
+## Skalierung
+Die Oberfläche passt sich automatisch an: kleine Handys werden leicht verkleinert, Tablets/Desktop vergrößert; ab ca. 820 px Breite zeigt der Energie-Tab zwei Spalten, im Querformat auf dem Handy entfällt die schwebende Leiste.
+
 ## iPhone
 
 ### Variante A – ohne Mac (empfohlen zum Start)
