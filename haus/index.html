@@ -206,7 +206,7 @@ body.wide header{max-width:1240px}
     <details class="dt"><summary>Woher kommt der Strom?</summary><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div></details>
     <div id="stats" hidden></div>
   </section>
-  <section class="view" id="v-rooms"><div id="scenes"></div><div id="qa"></div><div id="rooms"></div></section>
+  <section class="view" id="v-rooms"><div id="qa"></div><div id="rooms"></div></section>
   <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
   <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><div class="sub" style="margin:10px 4px 0">ℹ️ Deine Raumregelungen in Home Assistant setzen die Soll-Temperaturen regelmäßig neu. Dauerhaft änderst du sie über die Wunschtemperaturen unten.</div><div id="wish"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
   <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
@@ -1001,7 +1001,7 @@ function render(){
   if(!S.ready)return;
   const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
   const sl=S.drag; // nicht während Slider-Bedienung neu zeichnen
-  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();renderCams();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderScenes();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
+  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();renderCams();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
 }
 
 /* ====== Interaktion ====== */
