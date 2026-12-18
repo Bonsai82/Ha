@@ -483,21 +483,28 @@ function scene(m){
   const hpOn=m.hp>15,sp=Math.max(.35,1.6-m.hp/1500);
   o+=`<rect x="1508" y="724" width="82" height="90" rx="8" fill="#f2f3f5" stroke="${hpOn?COL.hp:'#9aa1af'}" stroke-width="3" style="${hpOn?`filter:drop-shadow(0 0 14px ${COL.hp})`:''}"/><rect x="1514" y="732" width="70" height="7" fill="#d33"/><circle cx="1549" cy="775" r="27" fill="#3a3e47"/>
    <g class="${hpOn?'spin':''}" style="transform-origin:1549px 775px;animation-duration:${sp}s"><path d="M1549 775V752M1549 775 1569 786M1549 775 1529 786" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="5" stroke-linecap="round"/></g><rect x="1514" y="814" width="70" height="14" fill="#9aa1af"/>`;
-  // Autos (blau, je nach angeschlossenem Fahrzeug)
+  // Autos (B10 blau, Born silber, T03 schwarz)
+  const CW={born:250,b10:262,t03:210};
   const carSVG=(kind,x,y,sc,glow)=>{
-    const D={born:{w:250,body:'M4 88Q2 70 18 64L52 56Q72 30 120 26H176Q214 30 232 58L244 66Q250 74 246 90L240 94H10Z',win:'M76 54Q88 34 122 32H170Q196 36 208 54Z',pil:'M122 32V54',wh:[55,195],r:22,ex:'<path d="M12 84H34M236 80H246" stroke="#bcd7ff" stroke-width="3" stroke-linecap="round"/>'},
-      b10:{w:250,body:'M4 92Q2 66 20 60L50 54Q62 22 110 16H190Q226 20 238 54L246 62Q252 72 248 92L242 98H10Z',win:'M72 52Q80 28 112 24H184Q212 28 222 52Z',pil:'M148 24V52',wh:[56,196],r:24,ex:'<path d="M96 14H196" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>'},
-      t03:{w:200,body:'M4 92Q2 62 18 56L36 50Q44 22 80 18H140Q172 20 182 50L194 58Q200 70 198 92L192 96H10Z',win:'M50 48Q56 30 82 26H138Q158 28 166 48Z',pil:'M110 26V48',wh:[45,155],r:20,ex:''}}[kind]||{};
-    return `<g transform="translate(${x},${y}) scale(${sc}) translate(0,-96)" ${glow?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><ellipse cx="${D.w/2}" cy="100" rx="${D.w/2+8}" ry="9" fill="#000" opacity=".4"/><path d="${D.body}" fill="#2f6fe0" stroke="#7fb0ff" stroke-width="2"/><path d="${D.body}" fill="url(#cbl)" opacity=".5"/><path d="${D.win}" fill="#cfe3ff" opacity=".92"/><path d="${D.pil}" stroke="#2f6fe0" stroke-width="5"/>${D.ex}${D.wh.map(c=>`<circle cx="${c}" cy="94" r="${D.r}" fill="#14161b"/><circle cx="${c}" cy="94" r="${D.r*.45}" fill="#aab2c0"/>`).join('')}</g>`};
+    const wh=(cs,r)=>cs.map(c=>`<circle cx="${c}" cy="${100-r}" r="${r+3}" fill="#0b0d11"/><circle cx="${c}" cy="${100-r}" r="${r}" fill="#15171c"/><circle cx="${c}" cy="${100-r}" r="${r*.62}" fill="#c9ced8"/><circle cx="${c}" cy="${100-r}" r="${r*.2}" fill="#4a4f5a"/>`).join('');
+    const D={
+     born:{body:'M3 78Q2 62 10 58L22 52Q34 24 66 20H140Q172 22 196 44L236 54Q248 58 248 76L246 84H6Z',fill:'#c5cad2',st:'#f1f4f8',win:'M40 50Q50 28 70 26H136Q160 28 178 46Z',pil:'M104 26V50',gl:'#3b4a5e',
+       ex:'<path d="M6 76H246" stroke="#b9723f" stroke-width="3"/><path d="M236 62L246 66" stroke="#fff6d6" stroke-width="5" stroke-linecap="round"/><path d="M6 64V74" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/><path d="M140 21Q172 23 196 44" stroke="#b9723f" stroke-width="2" fill="none"/>',wh:wh([58,196],21)},
+     b10:{body:'M3 84Q2 66 10 58L26 46Q40 8 78 5H176Q208 8 224 36L250 50Q262 58 260 80L258 86H6Z',fill:'#2f6fe0',st:'#8db8ff',win:'M50 42Q60 17 82 13H174Q196 15 210 38Z',pil:'M128 13V42',gl:'#1c2f4d',
+       ex:'<path d="M80 4H174" stroke="#0f2f73" stroke-width="3" stroke-linecap="round"/><path d="M246 60L258 64" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><path d="M5 62V74" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>',wh:wh([62,205],23)},
+     t03:{body:'M3 82Q2 56 12 50L20 44Q26 10 46 9H150Q168 11 176 38L198 48Q210 56 208 78L206 86H6Z',fill:'#1b1e25',st:'#6d7686',win:'M32 44Q36 22 50 19H146Q160 21 166 42Z',pil:'M98 19V44',gl:'#7e93ad',
+       ex:'<path d="M198 56L207 60" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><path d="M5 58V70" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>',wh:wh([46,164],18)}}[kind]||{};
+    const w=CW[kind]||250;
+    return `<g transform="translate(${x},${y}) scale(${sc}) translate(0,-100)" ${glow?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><ellipse cx="${w/2}" cy="101" rx="${w/2+8}" ry="8" fill="#000" opacity=".45"/><path d="${D.body}" fill="${D.fill}" stroke="${D.st}" stroke-width="2"/><path d="${D.body}" fill="url(#cbl)" opacity=".5"/><path d="${D.win}" fill="${D.gl}" opacity=".95"/><path d="${D.pil}" stroke="${D.fill}" stroke-width="5"/>${D.ex}${D.wh}</g>`};
   const kindOf=n=>/b10/i.test(n||'')?'b10':/t03/i.test(n||'')?'t03':'born';
   const Wb=CFG.wallbox,PL=CFG.load.plug,wbConn=has(Wb.connected)&&S.st[Wb.connected].state==='on',einOn=has(PL.sw)&&S.st[PL.sw].state==='on';
   let wbName=wbConn?connCar():null;
   if(wbConn&&!wbName){const cc=CFG.cars.find(c=>has(c.power)&&pw(c.power)>50);wbName=cc?cc.name:null}
   const showWb=wbConn&&!(wbName&&/t03/i.test(wbName)&&einOn);
-  if(showWb){o+=carSVG(kindOf(wbName),890,968,.98,charging)+(wbName?`<text x="1015" y="1000" text-anchor="middle" font-size="26" fill="#9aa0aa">${esc(wbName)}</text>`:'')}
+  if(showWb){o+=carSVG(kindOf(wbName),890,968,.98,charging)+(wbName?`<text x="${890+CW[kindOf(wbName)]*.49}" y="1000" text-anchor="middle" font-size="26" fill="#9aa0aa">${esc(wbName)}</text>`:'')}
   const einA=has(PL.cur)?num(PL.cur):0,einW=Math.round(einA*230);
   o+=`<rect x="486" y="748" width="26" height="36" rx="5" fill="#e6e8ee" stroke="#9aa1af" stroke-width="2"/><circle cx="499" cy="766" r="5" fill="${einOn?COL.car:'#6b7280'}" class="${einOn?'pulse':''}"/>`;
-  if(einOn)o+=carSVG('t03',250,950,.95,einA>.5)+`<text x="345" y="982" text-anchor="middle" font-size="26" fill="#9aa0aa">Leapmotor T03</text>`;
+  if(einOn)o+=carSVG('t03',250,950,.95,einA>.5)+`<text x="${250+CW.t03*.475}" y="982" text-anchor="middle" font-size="26" fill="#9aa0aa">Leapmotor T03</text>`;
   o+='</g>';
   // Energieflüsse (Bildschirmkoordinaten)
   const P=pts=>pts.map((p,i)=>(i===0||p[2]==='M'?'M':'L')+X(p[0])+' '+Y(p[1])).join('');
@@ -518,7 +525,7 @@ function scene(m){
   const tag=(x,y,t,c)=>{const w=t.length*6.2+14;return `<g><rect x="${x-w/2}" y="${y-10}" width="${w}" height="19" rx="9.5" fill="rgba(15,17,21,.85)" stroke="${c}" stroke-opacity=".7"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f3f4f6">${t}</text></g>`};
   if(hpOn)o+=tag(330,Y(700),fmtW(m.hp),COL.hp);
   if(showWb&&m.car>15)o+=tag(300,Y(965),fmtW(m.car),COL.car);
-  if(einOn&&einW>15)o+=tag(128,Y(940),fmtW(einW),COL.car);
+  if(einOn&&einW>15)o+=tag(150,Y(945),fmtW(einW),COL.car);
   return o;
 }
 
