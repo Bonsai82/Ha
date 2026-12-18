@@ -392,89 +392,103 @@ function pipe(d,color,w,rev,sw){
 function scene(m){
   const k=skyTheme(),imp=m.grid>0,ch=m.batt<0;
   const pvn=Math.min(1,m.pv/4000),hn=Math.min(1,.3+m.home/4500),soc=m.soc==null?0:m.soc;
-  const night=!!k.moon,dusk=!night&&k.stars>0;
+  const night=!!k.moon,dusk=!night&&k.stars>0,day=!night&&!dusk;
   const charging=m.car>50;
   const pellet=S.st['climate.pelletheizung'];const smoke=pellet&&pellet.attributes.hvac_action==='heating';
   const door=Object.values(S.st).find(x=>x.entity_id.startsWith('cover.'));const gOpen=door&&door.state!=='closed'&&door.state!=='unavailable';
-  const bg=night?['#0f1115','#171a20']:dusk?['#1a1b24','#2a2630']:['#1b222c','#27303c'];
   const kw=w=>(Math.abs(w)/1000).toFixed(3).replace('.',',');
   const lab=(x,y,w,name,extra,anchor)=>`<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}"><tspan font-size="23" font-weight="700" fill="#f3f4f6">${kw(w)}</tspan><tspan font-size="12" fill="#8b9099" dx="3">kW</tspan>${extra||''}</text><text x="${x}" y="${y+22}" text-anchor="${anchor||'middle'}" font-size="14" fill="#9aa0aa">${name}</text>`;
   const dash=(x,y1,y2)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="rgba(255,255,255,.28)" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  const SC=.225,OY=113,X=v=>+(v*SC).toFixed(1),Y=v=>+(v*SC+OY).toFixed(1);
+  const lit=night||dusk||hn>.7,wb=lit?'#ffe3a0':'#a9c8ee',wd=lit?'#ffd58a':'#8fb4e6';
+  const sky=night?['#060a1d','#161a45']:dusk?['#241c62','#c8575f']:['#1d4aa8','#6fb8f2'];
   let o=`<defs>
-   <linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient>
-   <linearGradient id="wl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ccd5"/><stop offset="1" stop-color="#8c92a1"/></linearGradient>
-   <linearGradient id="wl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8adb9"/><stop offset="1" stop-color="#6f7584"/></linearGradient>
-   <linearGradient id="rf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a505c"/><stop offset="1" stop-color="#2f343e"/></linearGradient>
-   <linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2f57"/><stop offset="1" stop-color="#0c1630"/></linearGradient>
-   <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#e0a85a"/></linearGradient>
-   <linearGradient id="plat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e47"/><stop offset="1" stop-color="#23262c"/></linearGradient>
-   <radialGradient id="spot"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-   <radialGradient id="wglow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+   <linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17222f"/><stop offset="1" stop-color="#0e1218"/></linearGradient>
+   <linearGradient id="rf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0503c"/><stop offset="1" stop-color="#8f3426"/></linearGradient>
+   <linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a56a8"/><stop offset="1" stop-color="#17306a"/></linearGradient>
+   <radialGradient id="moon"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
   </defs>
-  <rect width="360" height="430" fill="url(#bgs)"/><ellipse cx="200" cy="230" rx="190" ry="130" fill="url(#spot)"/>`;
-  if(night)for(let i=0;i<22;i++){const x=(i*97+23)%350+5,y=(i*53+11)%70+4;o+=`<circle class="twk" cx="${x}" cy="${y+60}" r="${i%4?.8:1.2}" fill="#fff" opacity=".5" style="animation-delay:${-i*.37}s"/>`}
-  // Plattform
-  o+=`<ellipse cx="180" cy="326" rx="190" ry="14" fill="#000" opacity=".35" filter="url(#soft)"/><path d="M0 300H360V320Q180 338 0 320Z" fill="url(#plat)"/><path d="M0 300H360" stroke="rgba(255,255,255,.18)"/>`;
-  // Strommast
-  o+=`<g transform="translate(24,-20)" stroke="#8d95a6" stroke-width="2" fill="none" stroke-linecap="round"><path d="M17 322 28 118 39 322"/><path d="M8 140H48M12 170H44M20 215H36M23 262H33"/><path d="M17 322 36 215M39 322 20 215M23 170 34 215M33 170 22 215" stroke-width="1" opacity=".7"/></g><circle cx="52" cy="98" r="3" fill="${COL.grid}" class="${Math.abs(m.grid)>15?'pulse':''}"/>`;
+  <rect width="360" height="430" fill="url(#gnd)"/><rect width="360" height="${Y(830)}" fill="url(#sky)"/>`;
+  if(k.stars)for(let i=0;i<34;i++){const x=(i*97+23)%350+5,y=(i*53+11)%150+6;o+=`<circle class="twk" cx="${x}" cy="${y}" r="${i%4?.7:1.1}" fill="#fff" opacity="${.55*k.stars+.15}" style="animation-delay:${-i*.37}s"/>`}
+  if(night)o+=`<circle cx="322" cy="${Y(130)}" r="30" fill="url(#moon)"/><circle cx="322" cy="${Y(130)}" r="9.5" fill="#f4f8ff"/>`;
+  else if(day)o+=`<circle cx="322" cy="${Y(130)}" r="26" fill="#fff3b0" opacity=".35" filter="url(#soft)"/><circle cx="322" cy="${Y(130)}" r="9.5" fill="#ffe27a"/>`;
+  // Boden-Raster
+  o+=`<path d="M0 ${Y(830)}H360" stroke="#2f8fd0" stroke-opacity=".7"/>`;
+  for(let i=1;i<7;i++)o+=`<path d="M0 ${Y(830)+i*i*3.2}H360" stroke="#3b6a99" stroke-opacity=".14"/>`;
+  for(let i=-8;i<=8;i++)o+=`<path d="M${180+i*10} ${Y(830)}L${180+i*34} 430" stroke="#3b6a99" stroke-opacity=".12"/>`;
+  o+=`<path d="M${X(380)} 430 L${X(470)} ${Y(830)} H${X(1150)} L${X(1260)} 430Z" fill="#1c2735" opacity=".8"/>`;
+  // Szene in Bildkoordinaten
+  o+=`<g transform="translate(0,${OY}) scale(${SC})" stroke-linejoin="round">`;
+  // Strommast + Baum
+  o+=`<rect x="68" y="420" width="14" height="410" fill="#7a5a3e"/><rect x="40" y="438" width="72" height="9" fill="#7a5a3e"/><rect x="43" y="428" width="8" height="14" fill="#e4e6ea"/><rect x="72" y="428" width="8" height="14" fill="#e4e6ea"/><rect x="103" y="428" width="8" height="14" fill="#e4e6ea"/>
+   <rect x="120" y="650" width="14" height="180" fill="#5a4030"/><circle cx="125" cy="625" r="62" fill="#1f4d3d"/><circle cx="102" cy="660" r="38" fill="#1a4234"/><circle cx="160" cy="655" r="40" fill="#215646"/>`;
   // Garage
-  o+=`<rect x="36" y="240" width="112" height="60" fill="url(#wl2)"/><path d="M28 240 40 228H152V240Z" fill="#555b68"/><rect x="28" y="238" width="124" height="4" fill="#3a3f49"/>
-      <rect x="48" y="248" width="80" height="52" rx="2" fill="#15171b" stroke="rgba(255,255,255,.2)"/>`;
-  if(smoke){o+=`<rect x="60" y="204" width="12" height="26" fill="#4a505c"/><rect x="58" y="201" width="16" height="5" fill="#5b6270"/>`;for(let i=0;i<3;i++)o+=`<circle class="puff" cx="${66+i*2}" cy="198" r="5" fill="#cbd5e1" style="animation-delay:${-i*1.05}s"/>`}
-  o+='<g transform="translate(-198,-18)">';
-  // Auto in der Garage
-  o+=`<g ${charging?`style="filter:drop-shadow(0 0 7px ${COL.car})"`:''}><path d="M254 318V306Q254 299 262 297L271 295Q277 285 285 283H302Q311 285 315 295L321 297Q327 299 327 306V318Z" fill="${charging?'#0e7490':'#3b3a7a'}" stroke="${charging?'#67e8f9':'#8b8ee0'}" stroke-opacity=".8" stroke-width="1.2"/>
-      <path d="M274 296 279 288H290V296ZM294 296V288H302L308 296Z" fill="#0b1030" opacity=".8"/><circle cx="270" cy="318" r="6" fill="#0b0a25" stroke="#8b8ee0" stroke-width="1.4"/><circle cx="310" cy="318" r="6" fill="#0b0a25" stroke="#8b8ee0" stroke-width="1.4"/></g>`;
-  if(charging)o+=`<g class="pulse"><path d="M289 262l-7 11h6l-2 8 8-12h-6z" fill="${COL.car}" transform="translate(0,-1)"/></g>`;
-
-  o+='</g>';
-  const gh=gOpen?10:52;o+=`<rect x="48" y="248" width="80" height="${gh}" rx="2" fill="#7b8190" opacity="${gOpen?.95:.55}" stroke="rgba(255,255,255,.3)"/>`;
-  for(let y=248+8;y<248+gh;y+=8)o+=`<line x1="48" x2="128" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".22"/>`;
-  // Hauswand + Dach
-  o+=`<path d="M148 212 262 200V300H148Z" fill="url(#wl)"/>
-      <path d="M138 214 168 170 300 118 262 200Z" fill="url(#rf)" stroke="#666d7b" stroke-width="1.2" stroke-linejoin="round"/>`;
-  const A=[168,170],B=[300,118],C=[262,200],D=[138,214];
-  const P=(u,v)=>{const t=[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],b=[D[0]+(C[0]-D[0])*u,D[1]+(C[1]-D[1])*u];return[(t[0]+(b[0]-t[0])*v).toFixed(1),(t[1]+(b[1]-t[1])*v).toFixed(1)]};
-  for(let r=0;r<3;r++)for(let c=0;c<4;c++){const u0=.1+c*.2,u1=u0+.18,v0=.1+r*.28,v1=v0+.26;
-    const q=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)];o+=`<path d="M${q.map(p=>p.join(' ')).join('L')}Z" fill="url(#pn)" stroke="#8fb0e8" stroke-opacity=".5" stroke-width=".8"/><path d="M${q[0].join(' ')}L${q[2].join(' ')}" stroke="#8fb0e8" stroke-opacity="${.1+pvn*.25}" stroke-width=".7"/>`}
-  // Glas-Giebel (Wohnbereich)
-  const gl=.45+hn*.5+(night?.15:0);
-  o+=`<circle cx="300" cy="220" r="70" fill="url(#wglow)" opacity="${Math.min(.9,hn*(night?.9:.45))}" filter="url(#soft)"/>
-      <path class="house-win" d="M262 300V200L300 118 338 200V300Z" fill="url(#gl)" opacity="${Math.min(1,gl)}"/>
-      <ellipse cx="282" cy="290" rx="16" ry="6" fill="#8a5a2b" opacity=".55"/><rect x="266" y="272" width="38" height="20" rx="6" fill="#b4793a" opacity=".6"/><path d="M300 126V150" stroke="#fff" stroke-opacity=".5"/><ellipse cx="300" cy="153" rx="10" ry="4" fill="#fff" opacity=".6"/>
-      <path d="M262 300V200L300 118 338 200V300Z" fill="none" stroke="#2c3038" stroke-width="3.5" stroke-linejoin="round"/><path d="M300 120V300M262 236H338" stroke="#2c3038" stroke-width="3"/>`;
-  // Haustür
-  o+=`<rect x="156" y="252" width="20" height="48" rx="2" fill="#ffd58a" opacity="${.3+hn*.5}" stroke="#555b68" stroke-width="2"/>`;
-  // Wechselrichter
-  o+=`<rect x="186" y="228" width="36" height="34" rx="5" fill="#e6e8ee" stroke="#9aa1af"/><rect x="192" y="236" width="24" height="3" rx="1.5" fill="#9aa1af"/><circle cx="204" cy="250" r="2.5" fill="${m.pv>15?COL.bat:'#6b7280'}" class="${m.pv>15?'pulse':''}"/>`;
-  // Batterieschrank
-  const nb=6,fl=Math.round(nb*soc/100);
-  o+=`<rect x="199" y="268" width="22" height="32" rx="3" fill="#20242b" stroke="#4b5260"/>`;
-  for(let i=0;i<nb;i++)o+=`<rect x="203" y="${272+(nb-1-i)*4.6}" width="14" height="3.2" rx="1" fill="${i<fl?COL.bat:'#3a404b'}" ${i<fl?`style="filter:drop-shadow(0 0 3px ${COL.bat})"`:''}/>`;
+  o+=`<rect x="170" y="600" width="360" height="230" fill="#f1f0ec"/><path d="M240 478H530V605H150Z" fill="#8a4a32"/>`;
+  for(let y=500;y<600;y+=24)o+=`<path d="M${240-(y-478)*.7} ${y}H530" stroke="#00000030" stroke-width="3"/>`;
+  o+=`<rect x="170" y="805" width="360" height="25" fill="#3a3f49"/>`;
+  [200,345].forEach((x,i)=>{const open=gOpen&&i===0;o+=`<rect x="${x}" y="670" width="125" height="160" fill="#15171b"/><rect x="${x}" y="670" width="125" height="${open?36:160}" fill="#e3dfd2" stroke="#00000030" stroke-width="2"/>`;for(let y=700;y<(open?706:830);y+=26)o+=`<path d="M${x} ${y}H${x+125}" stroke="#00000030" stroke-width="3"/>`});
+  o+=`<rect x="500" y="690" width="24" height="36" rx="3" fill="#c9ced6" stroke="#8a91a0" stroke-width="2"/><rect x="505" y="697" width="14" height="9" fill="${COL.grid}"/>`;
+  // Haupthaus
+  o+=`<rect x="530" y="528" width="590" height="302" fill="#f3f3f1"/><rect x="530" y="670" width="590" height="12" fill="#2a2d33"/>`;
+  [[565,555,0],[677,555,1],[900,555,0],[1012,555,0]].forEach(([x,y,l],i)=>{o+=`<rect x="${x}" y="${y}" width="62" height="80" fill="${l===1?wd:(night&&i>1?wb:'#a9c8ee')}" stroke="#d9dde3" stroke-width="4"/><path d="M${x+31} ${y}V${y+80}" stroke="#d9dde3" stroke-width="3"/>`});
+  o+=`<rect x="802" y="565" width="36" height="56" fill="#a9c8ee" stroke="#d9dde3" stroke-width="4"/>`;
+  [[580,715,0],[700,715,1],[960,715,1]].forEach(([x,y,l])=>{o+=`<rect x="${x}" y="${y}" width="62" height="80" fill="${l?wd:'#a9c8ee'}" stroke="#d9dde3" stroke-width="4"/><path d="M${x+31} ${y}V${y+80}" stroke="#d9dde3" stroke-width="3"/>`});
+  o+=`<rect x="845" y="705" width="62" height="125" fill="#5a4030"/><circle cx="894" cy="770" r="4" fill="#e3b04a"/>`;
+  if(lit)o+=`<ellipse cx="700" cy="600" rx="190" ry="120" fill="#ffd58a" opacity="${Math.min(.18,hn*.2)}" filter="url(#soft)"/>`;
+  // Dach
+  o+=`<path d="M510 320H1145L1150 528H500Z" fill="url(#rf)" stroke="#e0907f" stroke-opacity=".5" stroke-width="3"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<7;c++)o+=`<rect x="${737+c*56.7}" y="${351+r*48}" width="53" height="45" fill="url(#pn)" stroke="#6fa0ea" stroke-opacity="${.45+pvn*.4}" stroke-width="2"/>`;
+  if(pvn>.05)o+=`<rect x="737" y="351" width="390" height="141" fill="#fff" opacity="${pvn*.08}"/>`;
+  o+=`<rect x="559" y="380" width="55" height="88" fill="#23262c" stroke="#555" stroke-width="2"/><rect x="617" y="380" width="55" height="88" fill="#23262c" stroke="#555" stroke-width="2"/><rect x="694" y="420" width="30" height="40" fill="#a9c8ee" stroke="#d9dde3" stroke-width="3"/>
+   <rect x="692" y="298" width="34" height="82" fill="#9b4a38"/><rect x="686" y="293" width="46" height="12" fill="#6b3226"/>`;
+  for(let i=0;i<12;i++)o+=`<rect x="${590+i*36}" y="309" width="30" height="9" fill="#2a56a8" stroke="#6fa0ea" stroke-opacity=".5" stroke-width="1.5"/>`;
+  if(smoke)for(let i=0;i<3;i++)o+=`<circle class="puff" cx="${709+i*5}" cy="280" r="16" fill="#cbd5e1" style="animation-delay:${-i*1.05}s"/>`;
+  // Anbau / Carport
+  o+=`<rect x="1116" y="540" width="366" height="22" fill="#5b4535"/>`;
+  for(let i=0;i<6;i++){const x=1145+i*55;o+=`<path d="M${x} 520 L${x+46} 508 L${x+50} 532 L${x+4} 540Z" fill="url(#pn)" stroke="#6fa0ea" stroke-opacity="${.45+pvn*.4}" stroke-width="2"/>`}
+  [1190,1260,1330,1400,1460].forEach(x=>o+=`<rect x="${x-5}" y="562" width="10" height="120" fill="#2d3138"/>`);
+  o+=`<rect x="1128" y="628" width="334" height="54" fill="#a8452f"/>`;
+  for(let y=628;y<682;y+=13)o+=`<path d="M1128 ${y}H1462" stroke="#e6b3a5" stroke-opacity=".6" stroke-width="2"/>`;
+  for(let i=0;i<14;i++)o+=`<circle cx="${1250+i*8.5}" cy="609" r="5.5" fill="${['#f06a8a','#f5c542','#f06a8a'][i%3]}"/>`;
+  o+=`<rect x="1116" y="682" width="358" height="10" fill="#3a3f49"/><rect x="1118" y="692" width="352" height="138" fill="#f1f1ef"/>`;
+  // Technikraum
+  const fl=Math.ceil(soc/25);
+  o+=`<rect x="1188" y="708" width="196" height="104" rx="8" fill="#1d2c44" stroke="#7fb8ea" stroke-opacity=".7" stroke-width="3"/>
+   <rect x="1198" y="721" width="32" height="40" rx="4" fill="#f2f2f2"/><rect x="1203" y="726" width="22" height="5" fill="#d33"/><circle cx="1214" cy="747" r="4" fill="${m.pv>15?COL.bat:'#6b7280'}" class="${m.pv>15?'pulse':''}"/>
+   <rect x="1236" y="721" width="32" height="40" rx="4" fill="#f2f2f2"/><rect x="1241" y="726" width="22" height="5" fill="#d33"/><circle cx="1252" cy="747" r="4" fill="${m.pv>15?COL.bat:'#6b7280'}"/>`;
+  for(let i=0;i<4;i++)o+=`<rect x="1278" y="${717+i*15.5}" width="34" height="13" rx="2" fill="#e6e8ee"/><rect x="1284" y="${722+i*15.5}" width="18" height="3.5" fill="${(3-i)<fl?COL.bat:'#4a5160'}" ${(3-i)<fl?`style="filter:drop-shadow(0 0 5px ${COL.bat})"`:''}/>`;
+  o+=`<rect x="1324" y="720" width="22" height="75" rx="3" fill="#15171b" stroke="#444" stroke-width="2"/><rect x="1351" y="720" width="22" height="75" rx="3" fill="#15171b" stroke="#444" stroke-width="2"/>
+   <rect x="1397" y="711" width="55" height="105" fill="#23262c" stroke="#555" stroke-width="2"/>`;
+  // Wallbox
+  o+=`<rect x="1140" y="724" width="35" height="52" rx="6" fill="#f4f4f4" stroke="#9aa1af" stroke-width="2"/><circle cx="1157" cy="742" r="8" fill="${charging?COL.car:'#47a3e8'}" class="${charging?'pulse':''}"/>`;
   // Wärmepumpe
   const hpOn=m.hp>15,sp=Math.max(.35,1.6-m.hp/1500);
-  o+=`<rect x="234" y="276" width="26" height="24" rx="4" fill="#d9dce3" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="1.4" style="${hpOn?`filter:drop-shadow(0 0 6px ${COL.hp}99)`:''}"/>
-     <circle cx="247" cy="288" r="8" fill="#20242b"/><g class="${hpOn?'spin':''}" style="transform-origin:247px 288px;animation-duration:${sp}s"><path d="M247 288V281M247 288 253 291M247 288 241 291" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="2" stroke-linecap="round"/></g>`;
-  if(hpOn)for(let i=0;i<2;i++)o+=`<path class="shim" d="M${240+i*12} 272q3-4 0-8t0-8" stroke="${COL.hp}" stroke-width="1.5" fill="none" stroke-linecap="round" style="animation-delay:${-i*.6}s"/>`;
-  // Energieflüsse
-  o+=pipe('M52 296V294H192V262',COL.grid,m.grid,!imp,3);
-  o+=pipe('M208 150V228',COL.sun,m.pv,false,3);
-  o+=pipe('M222 240H292',COL.home,m.home,false,3);
-  o+=pipe('M210 268V262',COL.bat,m.batt,ch,3);
-  o+=pipe('M222 252H247V276',COL.hp,m.hp,false,3);
-  o+=pipe('M192 298H88V290',COL.car,m.car,false,3);
+  o+=`<rect x="1508" y="724" width="82" height="90" rx="8" fill="#f2f3f5" stroke="${hpOn?COL.hp:'#9aa1af'}" stroke-width="3" style="${hpOn?`filter:drop-shadow(0 0 14px ${COL.hp})`:''}"/><rect x="1514" y="732" width="70" height="7" fill="#d33"/><circle cx="1549" cy="775" r="27" fill="#3a3e47"/>
+   <g class="${hpOn?'spin':''}" style="transform-origin:1549px 775px;animation-duration:${sp}s"><path d="M1549 775V752M1549 775 1569 786M1549 775 1529 786" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="5" stroke-linecap="round"/></g><rect x="1514" y="814" width="70" height="14" fill="#9aa1af"/>`;
+  // Auto
+  o+=`<g ${charging?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><path d="M862 862Q860 846 878 842L918 832Q936 808 984 807H1052Q1086 810 1100 836L1106 846Q1116 858 1108 880L1100 884H870Z" fill="#f3f5f8" stroke="#c4cad4" stroke-width="2"/>
+   <path d="M930 833Q942 814 984 812H1038L1046 833Z" fill="#9fc0e4" opacity=".9"/><circle cx="912" cy="882" r="22" fill="#2a2d33"/><circle cx="912" cy="882" r="10" fill="#9aa1af"/><circle cx="1056" cy="882" r="22" fill="#2a2d33"/><circle cx="1056" cy="882" r="10" fill="#9aa1af"/></g>`;
+  o+='</g>';
+  // Energieflüsse (Bildschirmkoordinaten)
+  const P=pts=>pts.map((p,i)=>(i===0||p[2]==='M'?'M':'L')+X(p[0])+' '+Y(p[1])).join('');
+  o+=pipe(P([[102,447],[222,500]])+P([[512,726,'M'],[512,815],[1250,815]]),COL.grid,m.grid,!imp,2.6);
+  o+=pipe(P([[1130,470],[1146,470],[1146,698],[1200,698]]),COL.sun,m.pv,false,2.6);
+  o+=pipe(P([[640,823],[1000,823]]),COL.home,m.home,false,2.6);
+  o+=pipe(P([[1290,715],[1290,700]]),COL.bat,m.batt,ch,2.6);
+  o+=pipe(P([[1384,812],[1500,812],[1520,790]]),COL.hp,m.hp,false,2.6);
+  o+=pipe(P([[1157,776],[1160,820],[1110,850]]),COL.car,m.car,false,2.6);
   // Werte außen
-  o+=dash(52,66,96)+lab(52,36,m.grid,'Netz '+(Math.abs(m.grid)>15?(imp?'↓':'↑'):''));
-  o+=dash(208,66,148)+lab(208,36,m.pv,'Solar ›');
-  o+=dash(80,300,352)+lab(80,376,m.home,'Last');
+  o+=dash(34,66,214)+lab(58,36,m.grid,'Netz '+(Math.abs(m.grid)>15?(imp?'↓':'↑'):''));
+  o+=dash(208,66,200)+lab(208,36,m.pv,'Solar ›');
+  o+=dash(90,Y(830),352)+lab(90,376,m.home,'Last');
   const bs=m.bc>15?'Lädt':m.bd>15?'Entlädt':'Bereit',bcol=m.bc>15?COL.grid:m.bd>15?COL.bat:'#8b9099';
-  o+=dash(210,300,352)+lab(222,376,m.batt,'Batterie',m.soc==null?'':`<tspan font-size="13" font-weight="700" fill="${COL.bat}" dx="8">${Math.round(soc)}%</tspan>`);
-  o+=`<text x="222" y="418" text-anchor="middle" font-size="14" font-weight="600" fill="${bcol}">${bs}</text>`;
-  // kleine Tags: Wärmepumpe / Auto
+  o+=dash(290,Y(830),352)+lab(280,376,m.batt,'Batterie',m.soc==null?'':`<tspan font-size="13" font-weight="700" fill="${COL.bat}" dx="8">${Math.round(soc)}%</tspan>`);
+  o+=`<text x="280" y="418" text-anchor="middle" font-size="14" font-weight="600" fill="${bcol}">${bs}</text>`;
   const tag=(x,y,t,c)=>{const w=t.length*6.2+14;return `<g><rect x="${x-w/2}" y="${y-10}" width="${w}" height="19" rx="9.5" fill="rgba(15,17,21,.85)" stroke="${c}" stroke-opacity=".7"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f3f4f6">${t}</text></g>`};
-  if(hpOn)o+=tag(247,262,fmtW(m.hp),COL.hp);
-  if(m.car>15)o+=tag(88,236,fmtW(m.car),COL.car);
+  if(hpOn)o+=tag(330,Y(700),fmtW(m.hp),COL.hp);
+  if(m.car>15)o+=tag(222,Y(780),fmtW(m.car),COL.car);
   return o;
 }
 
