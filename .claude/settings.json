@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push -u origin claude/*)",
+      "Bash(git push origin claude/*)",
+      "Bash(git fetch origin:*)",
+      "Bash(npx cap sync:*)",
+      "Bash(./gradlew assembleDebug:*)",
+      "Bash(node /tmp/claude-0/*)",
+      "Bash(python3 -I:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Read(//tmp/claude-0/**)",
+      "mcp__HA_MCP_2__ha_read_file",
+      "mcp__HA_MCP_2__ha_write_file",
+      "mcp__HA_MCP_2__ha_get_state",
+      "mcp__HA_MCP_2__ha_search",
+      "mcp__HA_MCP_2__ha_list_files",
+      "mcp__HA_MCP_2__ha_get_integration",
+      "mcp__HA_MCP_2__ha_get_history",
+      "mcp__HA_MCP_2__ha_config_get_automation",
+      "mcp__HA_MCP_2__ha_config_get_script"
+    ]
+  }
+}

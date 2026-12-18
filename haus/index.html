@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zuhause">
+<meta name="format-detection" content="telephone=no">
+<title>Mein Zuhause</title>
+<style>
+:root{--bg:#070b1c;--tx:#f1f3ff;--mut:#8a93bd;--line:rgba(255,255,255,.09);--glass:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
+--sun:#fbbf24;--grid:#60a5fa;--bat:#34d399;--home:#a78bfa;--heat:#fb923c;--cool:#38bdf8;--car:#22d3ee;--base:#c4b5fd;--r:26px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#070b1c}html,body{margin:0;min-height:100%;overscroll-behavior-y:none}body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text;font-size:16px!important}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 "Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;padding-bottom:104px;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+body::before{width:520px;height:520px;left:-160px;top:-120px;background:radial-gradient(circle,#3b3fd8,transparent 70%);animation:fl1 24s ease-in-out infinite alternate}
+body::after{width:560px;height:560px;right:-200px;top:180px;background:radial-gradient(circle,#a21caf,transparent 70%);opacity:.38;animation:fl2 30s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(120px,160px)}}@keyframes fl2{to{transform:translate(-140px,120px)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px 10px;max-width:1100px;margin:auto}
+h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-1px;background:linear-gradient(120deg,#fff 30%,#b9c0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px}
+.dot.ok{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 10px #34d399}
+main{max-width:1100px;margin:auto;padding:6px 16px}
+.view{display:none;animation:fade .45s cubic-bezier(.2,.8,.2,1)}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);padding:18px;box-shadow:0 12px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.stat .v{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:-.8px}.stat .v small{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0}
+h2{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin:26px 4px 12px;font-weight:700}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+/* Hero / Szene */
+.hero{padding:0;overflow:hidden}
+#flow{width:100%;height:auto;display:block}
+.fchips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px}
+.fchip{display:flex;gap:7px;align-items:center;padding:9px 8px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 18%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);min-width:0}
+.fi{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.fl{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv{font-size:15px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.fs{font-size:9.5px;overflow:hidden;text-overflow:ellipsis;color:var(--c);white-space:nowrap;font-weight:600}
+.pipe{fill:none;stroke:rgba(255,255,255,.07);stroke-width:4;stroke-linecap:round}
+.part{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 21;opacity:0}
+.part.act{opacity:1;animation:mv linear infinite}
+@keyframes mv{to{stroke-dashoffset:-22}}@keyframes gup{from{transform:scaleY(1)}to{transform:scaleY(.23)}}@keyframes gdn{from{transform:scaleY(.23)}to{transform:scaleY(1)}}
+.part.rev{animation-direction:reverse}
+.house-win{animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.7}}
+.spin{animation:spin linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{animation:drift 40s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(34px)}}
+.puff{animation:puff 3.2s ease-out infinite;opacity:0}@keyframes puff{0%{opacity:.5;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-26px) scale(1.5)}}
+.twk{animation:twk 3s ease-in-out infinite}@keyframes twk{50%{opacity:.25}}
+.pulse{animation:pls 1.6s ease-in-out infinite}@keyframes pls{50%{opacity:.35}}
+.shim{animation:shim 2s ease-in-out infinite}@keyframes shim{0%,100%{opacity:.1;transform:translateY(0)}50%{opacity:.7;transform:translateY(-5px)}}
+/* Kacheln */
+.tile{position:relative;cursor:pointer;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,box-shadow .3s,background .3s;user-select:none;padding:16px}
+.tile:active{transform:scale(.96)}
+.tile .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:21px;transition:.3s}
+.tile .nm{font-weight:650;margin-top:12px;font-size:14px;letter-spacing:-.1px}
+.tile .st{color:var(--mut);font-size:12px}
+.tile.on{background:linear-gradient(150deg,rgba(251,191,36,.34),rgba(251,113,60,.12) 70%);border-color:rgba(251,191,36,.55);box-shadow:0 14px 40px -14px rgba(251,191,36,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.tile.on .ic{background:linear-gradient(135deg,#fde68a,#fbbf24);color:#3a2500;box-shadow:0 0 22px rgba(251,191,36,.7)}
+.tile.on .st{color:#fde68a}
+.tile.dev.on{background:linear-gradient(150deg,rgba(52,211,153,.30),rgba(6,182,212,.1) 70%);border-color:rgba(52,211,153,.55);box-shadow:0 14px 40px -14px rgba(52,211,153,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.tile.dev.on .ic{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#04291c;box-shadow:0 0 22px rgba(52,211,153,.7)}
+.tile.dev.on .st{color:#a7f3d0}
+.tile.unav{opacity:.35;pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:rgba(255,255,255,.14);outline:0;margin:12px 0 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0009,0 0 0 4px rgba(251,191,36,.35)}
+/* Heizung */
+.therm{display:flex;flex-direction:column;gap:6px;transition:.4s;overflow:hidden}
+.therm.heating{border-color:rgba(251,146,60,.55);box-shadow:0 16px 44px -16px rgba(251,146,60,.65),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(251,146,60,.26),rgba(244,63,94,.07) 80%)}
+.therm .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.therm .nm{font-weight:650}
+.therm .cur{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1}.therm .cur small{font-size:16px;color:var(--mut);font-weight:600;letter-spacing:0}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.ctl .sp{font-size:16px;font-weight:650;color:#e2e5ff}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font-size:22px;cursor:pointer;transition:.15s}
+.rb:active{background:rgba(255,255,255,.22);transform:scale(.92)}
+.pill{font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut);font-weight:600;white-space:nowrap}
+.pill.heat{background:rgba(251,146,60,.25);color:#fdba74}.pill.cool{background:rgba(56,189,248,.25);color:#7dd3fc}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.modes button{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:12px;cursor:pointer;font-weight:600}
+.modes button.sel{background:rgba(255,255,255,.16);color:var(--tx)}
+/* Navigation */
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+nav .in{pointer-events:auto;display:flex;gap:2px;background:rgba(20,24,58,.72);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);border:1px solid var(--line);border-radius:30px;padding:7px;width:100%;max-width:520px;box-shadow:0 20px 50px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 7px;border-radius:23px;font-size:10.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s}
+nav button span{display:grid;place-items:center;height:22px}
+nav button.on{background:linear-gradient(135deg,rgba(99,102,241,.55),rgba(6,182,212,.4));color:#fff;box-shadow:0 6px 22px -6px rgba(99,102,241,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+/* Dialog & Formulare */
+dialog{background:#12173a;color:var(--tx);border:1px solid var(--line);border-radius:28px;max-width:440px;width:92%;padding:24px;box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:rgba(3,5,16,.7);backdrop-filter:blur(6px)}
+label{display:block;margin:14px 0 5px;color:var(--mut);font-size:12px}
+input[type=text],input[type=password]{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font-size:14px;outline:0}
+input[type=text]:focus,input[type=password]:focus{border-color:#818cf8}
+.btn{padding:13px 20px;border-radius:16px;border:0;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 10px 26px -10px #6366f1}
+.btn.g{background:rgba(255,255,255,.1);box-shadow:none}
+.gear{background:var(--glass);border:1px solid var(--line);color:var(--tx);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 4px 6px;scrollbar-width:none}
+.chips button{white-space:nowrap;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600;transition:.25s}
+.chips button.on{background:#fff;color:#0b1020;border-color:#fff;box-shadow:0 6px 20px -6px rgba(255,255,255,.5)}
+.empty{color:var(--mut);text-align:center;padding:40px}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.wx{white-space:nowrap;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:10px 15px;font-weight:700;font-size:14px}
+.banner{background:linear-gradient(135deg,rgba(239,68,68,.4),rgba(239,68,68,.15));border:1px solid rgba(239,68,68,.65);border-radius:20px;padding:13px 16px;margin-bottom:12px;font-weight:700;animation:pls 1.4s infinite}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pills .pill{font-size:13px;padding:8px 14px;background:var(--glass);border:1px solid var(--line);color:var(--tx)}
+.src{display:grid;gap:14px;margin-top:4px}
+.src .row .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;gap:8px}
+.src .row .t b{font-weight:650}.src .row .t span{color:var(--mut);font-size:12px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%;transition:width .6s}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:10px}
+.lg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#chart{width:100%;height:auto;display:block;touch-action:none}
+#tip{font-size:12px;color:var(--mut);min-height:18px;margin-top:8px}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.carcard{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:110px;height:110px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:28px;font-weight:800;letter-spacing:-1px}
+.ring .c small{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.kv span:nth-child(odd){color:var(--mut)}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btnrow button{flex:1;min-width:70px;padding:11px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600}
+.btnrow button.sel{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 8px 22px -8px #6366f1}
+.scene{min-height:auto;flex-direction:row;align-items:center;gap:12px;padding:13px 15px}
+.scene .ic{flex:none}
+.hp{display:grid;gap:14px;grid-template-columns:auto 1fr;align-items:center}
+.hpbig{font-size:36px;font-weight:800;letter-spacing:-1.2px}
+#heatStats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}#heatStats .card{padding:14px 12px}#heatStats .v{font-size:24px}#heatStats .l{font-size:10px}
+.tbar{display:flex;gap:2px;height:46px;align-items:flex-end;margin-top:18px;position:relative}.tbar i{flex:1;border-radius:4px 4px 2px 2px;opacity:.9}.tnow{position:absolute;top:-8px;bottom:-4px;width:2px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}.tlab{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-top:5px}.neg{color:#f87171}.posc{color:#34d399}.kv b{font-weight:700}.kv2{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:13.5px;margin-top:10px}.kv2 span:nth-child(odd){color:var(--mut)}.kv2 span:nth-child(even){text-align:right;font-weight:650}.kv2 .sum{border-top:1px solid var(--line);padding-top:8px;font-size:15px;font-weight:800!important;color:var(--tx)!important}
+.bell{position:relative}.bell b{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;border:2px solid #0b1020}.bell b.w{background:#f59e0b}
+dialog.sheet{margin:auto auto 0;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(26px + env(safe-area-inset-bottom));animation:up .28s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sh-h h3{margin:0;font-size:21px}.sh-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font-size:18px;cursor:pointer}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.room{cursor:pointer;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:108px;position:relative}.room .rn{font-weight:700;font-size:15px;padding-right:38px}.room .rm{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:auto}.room.lit{box-shadow:0 0 0 1px rgba(251,191,36,.35),0 12px 30px -14px rgba(251,191,36,.5)}
+.room .rl{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0}.room .rl.on{background:#fbbf24;color:#1a1204}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:8px}.alert.crit{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}.alert.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}.alert .ai{font-size:20px;line-height:1.2}.alert b{display:block;font-size:14px}.alert span{font-size:12.5px;color:var(--mut)}
+.plrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:14px}.plrow>span{color:var(--mut)}.stp{display:flex;align-items:center;gap:10px}.stp .rb{width:38px;height:38px;font-size:18px}.stp b{min-width:64px;text-align:center}
+.plan input[type=range]{width:100%;margin-top:8px}.plcar{margin-top:14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px}.plcar .kv2{font-size:13px}
+.rng{display:flex;gap:8px;margin:2px 0 12px}.rng button{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer;font-size:13px;font-weight:600}.rng button.on{background:#fff;color:#0b1020}
+.dl{font-size:12px;font-weight:700}.dl.up{color:#34d399}.dl.dn{color:#f87171}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.qa button{flex:1;min-width:130px}
+.flr{margin:18px 4px 8px;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+/* === Neutrales Dunkel-Design (SolarGo-Stil) === */
+:root{--bg:#121418;--tx:#f3f4f6;--mut:#8b9099;--line:rgba(255,255,255,.07);--glass:#1d2025;--ac:#ff3b4e;--r:22px}
+html{background:#121418}body::before,body::after{display:none}
+h1{background:none;color:#fff;-webkit-text-fill-color:#fff;font-size:25px;white-space:nowrap}
+.card{background:#1d2025;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid rgba(255,255,255,.05)}
+.fchip{background:#1d2025;border:1px solid rgba(255,255,255,.05)}
+.hero{background:#17191e}
+nav .in{background:#1a1d22;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(255,255,255,.06);box-shadow:0 10px 30px -10px #000}
+nav button.on{background:none;box-shadow:none;color:var(--ac)}
+.btnrow button.sel{background:var(--ac);box-shadow:none;color:#fff}
+.stpills{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.stpills span{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600}
+.stpills .g{background:rgba(52,211,153,.14);color:#4ade80}.stpills .b{background:rgba(96,165,250,.14);color:#60a5fa}.stpills .r{background:rgba(248,113,113,.14);color:#f87171}
+.sumc{margin-bottom:12px;padding:16px 16px 12px}.sumc .sh{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:600}.sumc .rp{font-size:15px;color:#cfd3da;background:#14161a;border-radius:99px;padding:8px 18px}
+.sumc .sk{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;text-align:center}.sumc .sk>div{border-left:1px dashed rgba(255,255,255,.12)}.sumc .sk>div:first-child{border:0}
+.sumc .sk b{font-size:25px;font-weight:700}.sumc .sk small{font-size:14px;color:#cfd3da;margin-left:3px}.sumc .sk span{display:block;color:var(--mut);font-size:11px;margin-top:4px;padding:0 2px}.sumc .sk b{font-size:22px!important}
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.gate{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;color:var(--tx);cursor:pointer;font:inherit;width:100%}.gate .gi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:22px;flex:none}.gate b{display:block;font-size:15px}.gate span{font-size:12.5px;color:var(--mut)}.gate.open{border-color:rgba(251,191,36,.5)}.gate.open .gi{background:rgba(251,191,36,.18)}
+.gbig{display:block;width:100%;padding:20px;border-radius:20px;border:0;background:var(--ac);color:#fff;font-size:19px;font-weight:700;cursor:pointer;margin-top:14px}.gbig.g{background:#2a2e36}.gst{font-size:34px;text-align:center;margin:8px 0 2px}.gtx{text-align:center;color:var(--mut);font-size:14px}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.fc .fi2{font-size:30px}.fc b{font-size:28px;font-weight:800}.fc small{font-size:13px;color:var(--mut);margin-left:3px}.fc .sub{margin-top:2px}.fcb{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}.fcb i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:99px}
+/* === Automatische Skalierung (Handy / Tablet / Desktop) === */
+@media (min-width:600px){body:not(.wide) .hero{max-width:640px;margin-left:auto;margin-right:auto}}
+body.wide main{max-width:1240px}
+body.wide #v-energy{column-count:2;column-gap:22px}
+body.wide #v-energy>*{break-inside:avoid}
+body.wide #v-energy>h2{break-after:avoid}
+body.wide .rgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+body.wide nav .in{max-width:640px}
+body.wide header{max-width:1240px}
+@media (max-height:480px) and (orientation:landscape){nav{position:static}nav .in{max-width:none}body{padding-bottom:20px}dialog.sheet{max-height:94vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.camg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.camt{padding:0;border:0;background:var(--card,#1b1f27);border-radius:14px;overflow:hidden;color:inherit;text-align:left;cursor:pointer}
+.camt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}.camt span{display:block;padding:6px 10px;font-size:13px}.rec{color:#ff3b4e;font-style:normal;font-size:10px}.mlist{display:grid;gap:8px}.mrow{display:flex;gap:12px;align-items:center;padding:8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;text-align:left;cursor:pointer;font-size:14px}.mth{flex:0 0 88px;height:50px;border-radius:8px;background:#111;display:grid;place-items:center;overflow:hidden;font-size:20px}.mth img{width:100%;height:100%;object-fit:cover}video.camfull{max-height:70vh}.camfull{width:100%;border-radius:12px;background:#111}
+@media(min-width:820px){.camg{grid-template-columns:repeat(3,1fr)}}
+.dt{margin-top:18px}.dt>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;font-weight:600;color:var(--mut)}.dt>summary::-webkit-details-marker{display:none}.dt>summary::after{content:' ▾';float:right}.dt[open]>summary::after{content:' ▴'}.dt[open]>summary{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="greet">Mein Zuhause</h1><div class="sub"><span class="dot" id="dot"></span><span id="conn">Nicht verbunden</span> · <span id="date"></span></div></div>
+  <div class="hdr-r"><div class="wx" id="wx" hidden></div><button class="gear bell" id="bell" aria-label="Hinweise"></button><button class="gear" id="gear" aria-label="Einstellungen"></button></div>
+</header>
+<main>
+  <section class="view on" id="v-energy">
+    <div id="banner"></div><div class="stpills" id="stpills"></div><div class="gates" id="gates"></div><div id="sumcard"></div>
+    <div class="card hero"><svg id="flow" viewBox="0 0 360 430"></svg><div class="fchips" id="chips"></div></div>
+    <div class="pills" id="pills"></div>
+    <h2>Solarprognose</h2><div id="fcast"></div>
+    <h2>Heute</h2><div class="stats" id="today"></div>
+    <h2>Strompreis &amp; Kosten</h2><div id="tariff"></div><div id="costs" style="margin-top:12px"></div><div id="costExtra"></div>
+    <h2>Verlauf 24 h</h2><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--home)"></b>Verbrauch</span><span><b style="background:var(--grid)"></b>Netz (− Einspeisung)</span></div><svg id="chart" viewBox="0 0 360 180"></svg><div id="tip"></div></div>
+    <h2>Lastmanagement</h2><div id="lm"></div>
+    <h2>Auswertung</h2><div id="aus"></div>
+    <details class="dt"><summary>Woher kommt der Strom?</summary><div class="card"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--bat)"></b>Batterie</span><span><b style="background:var(--grid)"></b>Netz</span></div><div class="src" id="src"></div></div></details>
+    <div id="stats" hidden></div>
+  </section>
+  <section class="view" id="v-rooms"><div id="qa"></div><div id="rooms"></div></section>
+  <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div><div id="carstats"></div></section>
+  <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><div class="sub" style="margin:10px 4px 0">ℹ️ Deine Raumregelungen in Home Assistant setzen die Soll-Temperaturen regelmäßig neu. Dauerhaft änderst du sie über die Wunschtemperaturen unten.</div><div id="wish"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
+  <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
+  <section class="view" id="v-cam"><div id="cams"></div></section>
+  <section class="view" id="v-dev"><div class="chips" id="devChips"></div><div class="grid" id="devGrid" style="margin-top:12px"></div></section>
+</main>
+<nav><div class="in" id="nav">
+  <button class="on" data-v="energy"><span>⚡</span>Energie</button>
+  <button data-v="car"><span>🚗</span>Auto</button>
+  <button data-v="cam"><span>📷</span>Kameras</button>
+  <button data-v="heat"><span>♨️</span>Heizung</button>
+  <button data-v="light"><span>💡</span>Licht</button>
+  <button data-v="rooms"><span>🏠</span>Räume</button>
+  <button data-v="dev"><span>🔌</span>Geräte</button>
+</div></nav>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 4px;color:var(--tx);font-size:20px;text-transform:none;letter-spacing:0">Verbindung</h2>
+  <div class="sub">Home-Assistant-Adresse und Langzeit-Zugriffstoken (Profil → Sicherheit → Langzeit-Zugriffstoken).</div>
+  <label>Lokale Adresse (zuhause)</label><input type="text" id="url" placeholder="http://homeassistant.local:8123">
+  <label>Externe Adresse (Nabu Casa, unterwegs)</label><input type="text" id="url2" placeholder="https://xxxx.ui.nabu.casa">
+  <label>Token</label><input type="password" id="tok" placeholder="eyJhbGciOi…">
+  <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+    <button class="btn" id="save">Verbinden</button>
+    <button class="btn g" id="demo">Demo-Modus</button>
+    <button class="btn g" id="close">Schließen</button>
+  </div>
+</dialog>
+<dialog id="sheet" class="sheet"><div class="sh-h"><h3 id="shT"></h3><button class="sh-x" data-sx="1" aria-label="Schließen">✕</button></div><div id="shB"></div></dialog>
+
+<script>
+/* ====== KONFIGURATION (an dein Haus angepasst) ====== */
+const CFG={
+  pv:['sensor.pv_power','sensor.pv_power_2'],            // W, Summe
+  grid:{id:'sensor.hausstrom_total_active_power',sign:1}, // + = Bezug, − = Einspeisung
+  batteries:[ // sign: +1 => positive Werte = Entladen
+    {id:'sensor.battery_power_2',soc:'sensor.battery_state_of_charge',sign:1,name:'GoodWe'},
+    {id:'sensor.hame_energy_hmg_50_50cf14640a54_combined_power',soc:'sensor.hame_energy_hmg_50_50cf14640a54_battery_state_of_charge',sign:1,name:'Marstek 1'},
+    {id:'sensor.hame_energy_hmg_50_009b0805f9cf_combined_power',soc:'sensor.hame_energy_hmg_50_009b0805f9cf_battery_state_of_charge',sign:1,name:'Marstek 2'}],
+  homeSensor:'sensor.evcc_home_power',                   // nur für den 24-h-Verlauf
+  heatpump:{id:'sensor.klimaanlage_gesamtstrom',name:'Wärmepumpe',
+    units:[{id:'sensor.strom_klima_flur_power',name:'Flur'},{id:'sensor.oma_strom_klima_power',name:'Oben'},{id:'sensor.midea_ac_152832116858605_power',name:'Midea'}]},
+  wallbox:{power:'sensor.evcc_garage_charge_power',connected:'binary_sensor.evcc_garage_connected',charging:'binary_sensor.evcc_garage_charging',
+    energy:'sensor.evcc_garage_charged_energy',mode:'select.evcc_garage_mode',maxcur:'select.evcc_garage_max_current',
+    maxKw:11,maxAmp:32,vehicle:'select.evcc_garage_vehicle_name',limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
+  cars:[
+    {name:'CUPRA Born',soc:'sensor.garage_cupra_born_batterie',range:'sensor.garage_cupra_born_elektrische_reichweite',cap:'sensor.evcc_cupra_born_vehicle_capacity',km:'sensor.garage_cupra_born_kilometerstand',limit:'sensor.garage_cupra_born_ladeziel',power:'sensor.garage_cupra_born_ladeleistung',temp:'sensor.garage_cupra_born_aussentemperatur',color:'#38bdf8',costTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_chargedenergy'},
+    {name:'Leapmotor B10',soc:'sensor.leapmotor_b10_037044_main_batterie',range:'sensor.leapmotor_b10_037044_main_reichweite',cap:'sensor.evcc_leapmotor_b10_vehicle_capacity',km:'sensor.leapmotor_b10_037044_main_kilometerstand',limit:'sensor.leapmotor_b10_037044_main_ladelimit',power:'sensor.leapmotor_b10_037044_main_ladeleistung',temp:'sensor.leapmotor_b10_037044_main_innentemperatur',color:'#34d399',costTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_chargedenergy'},
+    {name:'Leapmotor T03',soc:'sensor.leapmotor_battery',range:'sensor.leapmotor_range',cap:'sensor.evcc_leapmotor_t03_vehicle_capacity',km:'sensor.leapmotor_odometer',limit:'sensor.leapmotor_charge_limit',power:'sensor.leapmotor_charging_power',temp:'sensor.leapmotor_outdoor_temperature',color:'#f472b6',costTotal:'sensor.evcc_cstotal_leapmotor_t03_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_leapmotor_t03_charging_sessions_vehicle_chargedenergy'}],
+  tariff:{id:'sensor.technik_octopus_energy_germany_a_cc3cbb81_octopus_a_cc3cbb81_electricity_price',export:0.082,balance:'sensor.technik_octopus_energy_germany_a_cc3cbb81_octopus_a_cc3cbb81_electricity_balance',gas:'sensor.gaspreis_pro_m3'},
+  stats:{pv:['sensor.total_pv_generation','sensor.total_pv_generation_2'],imp:'sensor.meter_total_energy_import_2',exp:'sensor.meter_total_energy_export_2'},
+  forecast:{today:'sensor.solarprognose_heute_gesamt',tomorrow:'sensor.solarprognose_morgen_gesamt',now:'sensor.evcc_tariff_solar'},
+  load:{phases:[{n:'A',id:'sensor.hausstrom_phase_a_apparent_power'},{n:'B',id:'sensor.hausstrom_phase_b_apparent_power'},{n:'C',id:'sensor.hausstrom_phase_c_apparent_power'}],
+    fuse:'input_number.hausanschluss_absicherung_je_phase',reserve:'input_number.hausanschluss_reserve_je_phase',over:'input_boolean.hausanschluss_phasenuberlast',
+    storage:[{name:'Marstek 1',phase:'input_select.marstek_1_anschlussphase',lim:'input_number.marstek_1_netzladeleistung',mode:'input_select.marstek_1_sollmodus',p:'sensor.marstek_1_leistung'},{name:'Marstek 2',phase:'input_select.marstek_2_anschlussphase',lim:'input_number.marstek_2_netzladeleistung',mode:'input_select.marstek_2_sollmodus',p:'sensor.marstek_2_leistung'}],
+    plug:{auto:'input_boolean.ladegerat_einfahrt_automatik',sw:'switch.einfahrt_ladegerat_auto',cur:'sensor.einfahrt_ladegerat_auto_current'}},
+  gates:[{key:'garage',id:'cover.garagentor_neu',name:'Garagentor',kind:'cover',ic:'🚗'},{key:'hof',id:'switch.hoftor',sensor:'binary_sensor.hoftor_bewegung_offnung',name:'Hoftor',kind:'pulse',ic:'🚪'}],
+  extra:[{id:'sensor.evcc_pv_power',label:'evcc PV',unit:'W'}],
+  hide:/internet_?access|child_lock|indicator|time_period|local_api|bluetooth|network_indicator|outlet_control|permit_join|heartbeat|silence|siren|alarm|do_not_disturb|display|autofokus|wischer|ir_lampe|open_window|smart_temperature|adguard|wlan|wi_fi|dhcp|backup|working_mode|lastkontrolle|begrenzung|schnell|dod|breeze|purifier|stummschaltung|_lock$/i,
+  lightSwitch:/licht|spot|lampe|leuchte/i,
+  noDev:/evcc_|goe_|goodwe|marstek|hame_energy|leapmotor|garage_climate|ladeplan|channel_|energiespar|heizung_.*power|hof_|hoftor|terrasse|bewegung|datenschutz|umdrehen|wasserzeichen|videoaufnahme|detect|motion|recordings|snapshots|review_|geräuscherk|gerauscherk|shuffle|repeat|ascending|amazon_kids|echo_|anycubic|fritz|wi_fi|netz|zone|zero|ocpp|ladepausen|autorisier|abfrage|jugendschutz|filterung|safe_|sichere|schutz/i
+};
+/* ====== Zustand ====== */
+const S={cfgEnt:{},drag:false,rt:null,rq:0,floors:{},areaFl:{},hiddenEnt:{},range:7,sheet:null,connecting:false,timer:null,base:'',hist:null,stat:null,st:{},areas:{},ents:{},devs:{},ws:null,id:1,pend:{},demo:false,ready:false,chip:{light:'Alle',dev:'Alle'}};
+const $=s=>document.querySelector(s);
+(()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(h){if(this._h===h)return;this._h=h;d.set.call(this,h)}})})(); // identische Inhalte nicht neu aufbauen (Taps gehen sonst verloren)
+const num=id=>{const v=parseFloat((S.st[id]||{}).state);return isNaN(v)?0:v};
+const pw=id=>{const v=num(id);return (S.st[id]&&S.st[id].attributes.unit_of_measurement==='kW')?v*1000:v};
+const setH=(el,h)=>{const o=[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=h;el.querySelectorAll('details').forEach((d,i)=>{if(o[i])d.open=true})};
+const has=id=>S.st[id]&&!['unavailable','unknown'].includes(S.st[id].state);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtW=w=>Math.abs(w)>=1000?(w/1000).toFixed(2)+' kW':Math.round(w)+' W';
+const lsGet=k=>localStorage.getItem(k)||'';
+
+/* ====== Home-Assistant-Verbindung ====== */
+function send(msg){return new Promise((res,rej)=>{if(!S.ws||S.ws.readyState!==1){rej({message:'offline'});return}const id=S.id++;S.pend[id]={res,rej};S.ws.send(JSON.stringify({...msg,id}))})}
+function call(domain,service,data,target){
+  if(S.demo){demoCall(domain,service,data,target);return}
+  return send({type:'call_service',domain,service,service_data:data||{},target:target||{}}).catch(e=>console.error(e));
+}
+const isExt=u=>!/^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[\w-]+\.local\b|[\w-]+(:\d+)?(\/|$))/i.test(u);
+function candidates(){
+  const o=/^https?:/.test(location.origin)&&/^\/(local|api|hacsfiles)\//.test(location.pathname)?location.origin:'';
+  const nrm=x=>{x=x.trim().replace(/\/+$/,'');if(!x)return'';if(!/^[a-z]+:\/\//i.test(x))x=(/\.(nabu\.casa)$|^[^/:]+\.[a-z]{2,}$/i.test(x.replace(/:\d+$/,''))&&!/^\d+\.\d+\.\d+\.\d+/.test(x)&&!/\.local$/i.test(x.replace(/:\d+$/,''))?'https://':'http://')+x;return x};
+  let u=[...new Set([o,lsGet('ha_url'),lsGet('ha_url2')].map(nrm).filter(x=>/^https?:\/\//.test(x)))];
+  if(location.protocol==='https:')u=u.filter(x=>x.startsWith('https:')); // Mixed Content: http-Adressen sind auf https-Seiten gesperrt
+  const last=lsGet('ha_last');if(last&&u.includes(last))u=[last,...u.filter(x=>x!==last)];
+  return u}
+function openWS(base,token){return new Promise((res,rej)=>{
+  let done=false,ws;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(to);f(v)};
+  const to=setTimeout(()=>{try{ws.close()}catch(_){}fin(rej,{timeout:1})},7000);
+  try{ws=new WebSocket(base.replace(/^http/,'ws')+'/api/websocket')}catch(_){fin(rej,{err:1});return}
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:token}));
+    else if(m.type==='auth_invalid')fin(rej,{invalid:1});
+    else if(m.type==='auth_ok')fin(res,ws)};
+  ws.onerror=()=>fin(rej,{err:1});ws.onclose=()=>fin(rej,{err:1});
+})}
+const openDlg=()=>{$('#url').value=lsGet('ha_url');$('#url2').value=lsGet('ha_url2');$('#tok').value=lsGet('ha_tok');if(!$('#dlg').open)$('#dlg').showModal()};
+async function connect(){
+  if(S.connecting||(S.ws&&S.ws.readyState<=1))return;S.connecting=true;clearTimeout(S.rt);
+  try{
+    const token=lsGet('ha_tok'),list=candidates();
+    if(!token||!list.length){setConn(false,location.protocol==='https:'&&!list.length&&lsGet('ha_url')?'Bitte externe https-Adresse eintragen':'Bitte Adresse und Token eintragen');openDlg();return}
+    setConn(false,'Verbinde …');
+    let ws=null,base=null;
+    for(const u of list){try{ws=await openWS(u,token);base=u;break}catch(e){if(e.invalid){setConn(false,'Token ungültig');openDlg();return}}}
+    if(!ws){setConn(false,'Keine Verbindung zu '+list.map(u=>u.replace(/^https?:\/\//,'')).join(' / ')+' – neuer Versuch …');S.rt=setTimeout(connect,5000);return}
+    S.ws=ws;S.base=base;localStorage.setItem('ha_last',base);
+    ws.onmessage=e=>{const m=JSON.parse(e.data);
+      if(m.type==='result'&&S.pend[m.id]){m.success?S.pend[m.id].res(m.result):S.pend[m.id].rej(m.error);delete S.pend[m.id]}
+      else if(m.type==='pong'&&S.pend[m.id]){S.pend[m.id].res();delete S.pend[m.id]}
+      else if(m.type==='event'&&m.event.event_type==='state_changed'){const d=m.event.data;
+        if(d.new_state)S.st[d.entity_id]=d.new_state;else delete S.st[d.entity_id];schedule()}};
+    ws.onclose=()=>{if(S.ws!==ws)return;S.ws=null;Object.values(S.pend).forEach(p=>p.rej({message:'closed'}));S.pend={};setConn(false,'Getrennt – neuer Versuch …');clearTimeout(S.rt);S.rt=setTimeout(connect,3000)};
+    setConn(true,'Verbunden'+(isExt(base)?' · extern':''));
+    try{await init()}catch(e){console.error(e);setConn(false,'Fehler beim Laden – neuer Versuch …');try{ws.close()}catch(_){}}
+  }finally{S.connecting=false}
+}
+document.addEventListener('visibilitychange',()=>{ // iOS hält die Verbindung im Hintergrund an
+  if(document.hidden||S.demo)return;
+  if(!S.ws||S.ws.readyState>1){connect();return}
+  const t=setTimeout(()=>{try{S.ws.close()}catch(_){}},4000);
+  send({type:'ping'}).then(()=>{clearTimeout(t);loadStats();loadHistory()}).catch(()=>clearTimeout(t));
+});
+async function init(){
+  const [states,areas,ents,devs,floors]=await Promise.all([send({type:'get_states'}),send({type:'config/area_registry/list'}),send({type:'config/entity_registry/list'}),send({type:'config/device_registry/list'}),send({type:'config/floor_registry/list'}).catch(()=>[])]);
+  S.st={};states.forEach(s=>S.st[s.entity_id]=s);
+  S.areas={};S.areaFl={};areas.forEach(a=>{S.areas[a.area_id]=a.name;S.areaFl[a.area_id]=a.floor_id||null});
+  S.floors={};floors.forEach(f=>S.floors[f.floor_id]={name:f.name,level:f.level==null?99:f.level});
+  S.devs={};devs.forEach(d=>S.devs[d.id]=d.area_id);
+  S.ents={};ents.forEach(e=>{S.ents[e.entity_id]=e.area_id||S.devs[e.device_id]||null;if(e.hidden_by||e.disabled_by)S.hiddenEnt[e.entity_id]=1;if(e.entity_category)S.cfgEnt[e.entity_id]=1});
+  {const e=S.st['input_number.einspeisevergutung'];if(e&&!isNaN(+e.state)&&+e.state>0){const v=+e.state;CFG.tariff.export=v>1?v/100:v}}
+  await send({type:'subscribe_events',event_type:'state_changed'});
+  S.ready=true;render();loadStats();loadHistory();
+  if(!S.timer)S.timer=setInterval(()=>{if(!document.hidden){loadStats();loadHistory()}},300000);
+}
+function setConn(ok,t){$('#dot').className='dot'+(ok?' ok':'');$('#conn').textContent=t}
+let tm;function schedule(){clearTimeout(tm);tm=setTimeout(render,120)}
+const areaOf=id=>S.areas[S.ents[id]]||'Sonstige';
+
+/* ====== Energiefluss ====== */
+const COL={sun:'#fbbf24',grid:'#60a5fa',bat:'#34d399',home:'#a78bfa',hp:'#fb923c',car:'#22d3ee',base:'#c4b5fd'};
+function energyModel(){
+  const pv=Math.max(0,CFG.pv.reduce((a,i)=>a+pw(i),0));
+  const grid=CFG.grid.sign*pw(CFG.grid.id);
+  let batt=0,socs=[];CFG.batteries.forEach(b=>{if(has(b.id))batt+=b.sign*pw(b.id);if(has(b.soc))socs.push(num(b.soc))});
+  const soc=socs.length?socs.reduce((a,b)=>a+b,0)/socs.length:null;
+  const home=Math.max(0,pv+grid+batt);
+  const hp=Math.min(home,Math.max(0,has(CFG.heatpump.id)?pw(CFG.heatpump.id):0));
+  const car=Math.min(Math.max(0,home-hp),Math.max(0,has(CFG.wallbox.power)?pw(CFG.wallbox.power):0));
+  const base=Math.max(0,home-hp-car);
+  const gi=Math.max(0,grid),ge=Math.max(0,-grid),bd=Math.max(0,batt),bc=Math.max(0,-batt);
+  const T=pv+gi+bd; // Quellen
+  const sh=T>0?{sun:pv/T,bat:bd/T,grid:gi/T}:{sun:0,bat:0,grid:0};
+  return{pv,grid,batt,soc,home,hp,car,base,gi,ge,bd,bc,T,sh};
+}
+const IC={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ car:'<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/><path d="M5 12h14"/>',
+ flame:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+ plug:'<path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/>',
+ battery:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
+ home:'<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',
+ pylon:'<path d="M12 2v20M6 22 12 2l6 20M8 8h8M7 13h10"/>',
+ fan:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 5 14 3 16.5 3M14.5 12c4.5 0 6.500 2 6.500 4.500M12 14.5c0 4.500-2 6.500-4.500 6.500M9.500 12C5 12 3 10 3 7.500"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.7 1.7 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>'
+};
+const ico=(n,c,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const HOUR=()=>{const q=new URLSearchParams(location.search).get('h');if(q!=null)return +q;const d=new Date();return d.getHours()+d.getMinutes()/60};
+function skyTheme(){const h=HOUR();
+  if(h<5.5||h>=21)return{a:'#060a1d',b:'#1a1850',stars:1,moon:1};
+  if(h<8)return{a:'#262070',b:'#f0786a',stars:.35,moon:0};
+  if(h<17.5)return{a:'#1c3d9a',b:'#5fb0f5',stars:0,moon:0};
+  return{a:'#2a2068',b:'#f2706b',stars:h>19.5?.5:.1,moon:h>=20};
+}
+function pipe(d,color,w,rev,sw){
+  const act=Math.abs(w)>15;const dur=Math.max(.35,2.6-Math.min(Math.abs(w),6000)/2400);sw=sw||4;
+  return `<path class="pipe" d="${d}" style="stroke-width:${sw}"/><path class="part ${act?'act':''} ${rev?'rev':''}" d="${d}" stroke="${color}" style="stroke-width:${sw};animation-duration:${dur}s;filter:drop-shadow(0 0 4px ${color})"/>`;
+}
+function scene(m){
+  const k=skyTheme(),imp=m.grid>0,ch=m.batt<0;
+  const pvn=Math.min(1,m.pv/4000),hn=Math.min(1,.3+m.home/4500),soc=m.soc==null?0:m.soc;
+  const night=!!k.moon,dusk=!night&&k.stars>0,day=!night&&!dusk;
+  const charging=m.car>50;
+  const pellet=S.st['climate.pelletheizung'];const smoke=pellet&&pellet.attributes.hvac_action==='heating';
+  const door=Object.values(S.st).find(x=>x.entity_id.startsWith('cover.'));const gOpen=door&&door.state!=='closed'&&door.state!=='unavailable';
+  const kw=w=>(Math.abs(w)/1000).toFixed(3).replace('.',',');
+  const lab=(x,y,w,name,extra,anchor)=>`<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}"><tspan font-size="23" font-weight="700" fill="#f3f4f6">${kw(w)}</tspan><tspan font-size="12" fill="#8b9099" dx="3">kW</tspan>${extra||''}</text><text x="${x}" y="${y+22}" text-anchor="${anchor||'middle'}" font-size="14" fill="#9aa0aa">${name}</text>`;
+  const dash=(x,y1,y2)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="rgba(255,255,255,.28)" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  const SC=.225,OY=113,X=v=>+(v*SC).toFixed(1),Y=v=>+(v*SC+OY).toFixed(1);
+  const txt=x=>((x.attributes.friendly_name||'')+' '+(S.areas[S.ents[x.entity_id]]||'')+' '+x.entity_id).toLowerCase();
+  const WS=[{x:565,y:555,w:62,h:80,re:/philipp/},{x:677,y:555,w:62,h:80,re:/büro|manuela/},{x:802,y:565,w:36,h:56,re:/badezimmerfenster|bad.*oben|oben.*bad/},{x:900,y:555,w:62,h:80,re:/küche.*oben|küchenfenster oben|kuchenfenster_oben|bthome_sensor_6712|küche oben/},{x:1012,y:555,w:62,h:80,re:/esszimmer|wohnzimmer oben|fenster_wohnzimmer_oma/},
+    {x:580,y:715,w:62,h:80,re:/schlafzimmer(?!.*rechts)/},{x:700,y:715,w:62,h:80,re:/schlafzimmer/},{x:960,y:715,w:62,h:80,re:/bad.*unten|badezimmer unten|bad_fenster|badezimmer/},{x:845,y:705,w:62,h:125,re:/haustür|haustur/,door:1},{x:1397,y:711,w:55,h:105,re:/hoftür|hoftur|garagentür|garagentur|hauswirtschaft/,door:1,dark:1}];
+  const slotOf=x=>{const t=txt(x);return WS.findIndex(w=>w.re.test(t))};
+  const ops=WS.map(()=>false),lons=WS.map(()=>false);let anyLight=false;
+  Object.values(S.st).forEach(x=>{const d=x.entity_id.split('.')[0];
+    if(d==='binary_sensor'&&['window','door','opening','garage_door'].includes(x.attributes.device_class)&&!ALERT_IGN.test(txt(x))&&!/hoftor|batter|manipul|tamper/.test(txt(x))){const i=slotOf(x);if(i>=0&&x.state==='on')ops[i]=true}
+    else if(isLightEnt(x)&&!CFG.hide.test(x.entity_id)){const t=txt(x);if(/hof|garage|außen|aussen/.test(t)&&!/wohnzimmer|küche|bad/.test(t))return;WS.forEach((w,i)=>{if(!w.door&&w.re.test(t)){anyLight=true;if(x.state==='on')lons[i]=true}})}});
+  const lit=night||dusk||hn>.7,wb=lit?'#ffe3a0':'#a9c8ee',wd=lit?'#ffd58a':'#8fb4e6';
+  const winSVG=(i)=>{const w=WS[i],op=ops[i],l=anyLight?lons[i]:(!w.door&&[1,5,6].includes(i)&&lit);
+    const fill=op?(l?'#ffd58a':'#1b2434'):(l?'#ffd58a':(w.dark?'#23262c':w.door?'#5a4030':'#a9c8ee'));
+    let r=`<rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="${fill}" stroke="${w.door?'#3a3f49':'#d9dde3'}" stroke-width="4"/>`;
+    if(op){const c=w.door?(w.dark?'#3a3f49':'#6b4a36'):'#e6e9ee',k2=w.w*.42;r+=`<path d="M${w.x} ${w.y}L${w.x+k2} ${w.y+w.h*.08}V${w.y+w.h*.92}L${w.x} ${w.y+w.h}Z" fill="${c}" stroke="#9aa1af" stroke-width="2"/>`;if(l)r+=`<rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="#ffd58a" opacity=".25"/>`}
+    else if(!w.door)r+=`<path d="M${w.x+w.w/2} ${w.y}V${w.y+w.h}" stroke="#d9dde3" stroke-width="3"/>`;
+    else if(!w.dark)r+=`<circle cx="${w.x+w.w-8}" cy="${w.y+w.h*.55}" r="4" fill="#e3b04a"/>`;
+    if(l)r+=`<rect x="${w.x-6}" y="${w.y-6}" width="${w.w+12}" height="${w.h+12}" fill="#ffd58a" opacity=".12" filter="url(#soft)"/>`;
+    return r};
+  const sky=night?['#060a1d','#161a45']:dusk?['#241c62','#c8575f']:['#1d4aa8','#6fb8f2'];
+  let o=`<defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+   <linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17222f"/><stop offset="1" stop-color="#0e1218"/></linearGradient>
+   <linearGradient id="cbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><linearGradient id="rf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0503c"/><stop offset="1" stop-color="#8f3426"/></linearGradient>
+   <linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a56a8"/><stop offset="1" stop-color="#17306a"/></linearGradient>
+   <radialGradient id="moon"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="360" height="430" fill="url(#gnd)"/><rect width="360" height="${Y(830)}" fill="url(#sky)"/>`;
+  if(k.stars)for(let i=0;i<34;i++){const x=(i*97+23)%350+5,y=(i*53+11)%150+6;o+=`<circle class="twk" cx="${x}" cy="${y}" r="${i%4?.7:1.1}" fill="#fff" opacity="${.55*k.stars+.15}" style="animation-delay:${-i*.37}s"/>`}
+  if(night)o+=`<circle cx="322" cy="${Y(130)}" r="30" fill="url(#moon)"/><circle cx="322" cy="${Y(130)}" r="9.5" fill="#f4f8ff"/>`;
+  else if(day)o+=`<circle cx="322" cy="${Y(130)}" r="26" fill="#fff3b0" opacity=".35" filter="url(#soft)"/><circle cx="322" cy="${Y(130)}" r="9.5" fill="#ffe27a"/>`;
+  // Boden-Raster
+  o+=`<path d="M0 ${Y(830)}H360" stroke="#2f8fd0" stroke-opacity=".7"/>`;
+  for(let i=1;i<7;i++)o+=`<path d="M0 ${Y(830)+i*i*3.2}H360" stroke="#3b6a99" stroke-opacity=".14"/>`;
+  for(let i=-8;i<=8;i++)o+=`<path d="M${180+i*10} ${Y(830)}L${180+i*34} 430" stroke="#3b6a99" stroke-opacity=".12"/>`;
+  o+=`<path d="M${X(380)} 430 L${X(470)} ${Y(830)} H${X(1150)} L${X(1260)} 430Z" fill="#1c2735" opacity=".8"/>`;
+  // Szene in Bildkoordinaten
+  o+=`<g transform="translate(0,${OY}) scale(${SC})" stroke-linejoin="round">`;
+  // Strommast + Baum
+  o+=`<rect x="68" y="420" width="14" height="410" fill="#7a5a3e"/><rect x="40" y="438" width="72" height="9" fill="#7a5a3e"/><rect x="43" y="428" width="8" height="14" fill="#e4e6ea"/><rect x="72" y="428" width="8" height="14" fill="#e4e6ea"/><rect x="103" y="428" width="8" height="14" fill="#e4e6ea"/>
+   <rect x="120" y="650" width="14" height="180" fill="#5a4030"/><circle cx="125" cy="625" r="62" fill="#1f4d3d"/><circle cx="102" cy="660" r="38" fill="#1a4234"/><circle cx="160" cy="655" r="40" fill="#215646"/>`;
+  // Garage
+  o+=`<rect x="170" y="600" width="360" height="230" fill="#f1f0ec"/><path d="M240 478H530V605H150Z" fill="#8a4a32"/>`;
+  for(let y=500;y<600;y+=24)o+=`<path d="M${240-(y-478)*.7} ${y}H530" stroke="#00000030" stroke-width="3"/>`;
+  o+=`<rect x="170" y="805" width="360" height="25" fill="#3a3f49"/>`;
+  S._sc=S._sc||{};const chg=(k,v)=>{const q=S._sc[k];if(!q||q.v!==v)S._sc[k]={v,t:q?Date.now():0};const z=S._sc[k];return z.t&&Date.now()-z.t<1300};
+  const gOpenL=!!(CFG.gates[0]&&S.st[CFG.gates[0].id]&&!['closed','unavailable','unknown'].includes(S.st[CFG.gates[0].id].state));
+  const hs=CFG.gates[1]&&CFG.gates[1].sensor&&S.st[CFG.gates[1].sensor],gOpenR=!!(hs&&hs.state==='on');
+  [[200,gOpenL,'L'],[345,gOpenR,'R']].forEach(([x,open,k])=>{const an=chg('g'+k,open);o+=`<rect x="${x}" y="670" width="125" height="160" fill="#15171b"/><g style="transform-box:fill-box;transform-origin:50% 0;transform:scaleY(${open?.23:1});${an?`animation:${open?'gup':'gdn'} 1.2s ease-in-out`:''}"><rect x="${x}" y="670" width="125" height="160" fill="#e3dfd2" stroke="#00000030" stroke-width="2"/>`;for(let y=696;y<830;y+=26)o+=`<path d="M${x} ${y}H${x+125}" stroke="#00000030" stroke-width="3"/>`;o+='</g>'});
+  o+=`<rect x="500" y="690" width="24" height="36" rx="3" fill="#c9ced6" stroke="#8a91a0" stroke-width="2"/><rect x="505" y="697" width="14" height="9" fill="${COL.grid}"/>`;
+  // Haupthaus
+  o+=`<rect x="530" y="528" width="590" height="302" fill="#f3f3f1"/><rect x="530" y="670" width="590" height="12" fill="#2a2d33"/>`;
+  WS.slice(0,8).forEach((w,i)=>o+=winSVG(i));o+=winSVG(8);
+  if(lit)o+=`<ellipse cx="700" cy="600" rx="190" ry="120" fill="#ffd58a" opacity="${Math.min(.18,hn*.2)}" filter="url(#soft)"/>`;
+  // Dach
+  o+=`<path d="M510 320H1145L1150 528H500Z" fill="url(#rf)" stroke="#e0907f" stroke-opacity=".5" stroke-width="3"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<7;c++)o+=`<rect x="${737+c*56.7}" y="${351+r*48}" width="53" height="45" fill="url(#pn)" stroke="#6fa0ea" stroke-opacity="${.45+pvn*.4}" stroke-width="2"/>`;
+  if(pvn>.05)o+=`<rect x="737" y="351" width="390" height="141" fill="#fff" opacity="${pvn*.08}"/>`;
+  o+=`<rect x="559" y="380" width="55" height="88" fill="#23262c" stroke="#555" stroke-width="2"/><rect x="617" y="380" width="55" height="88" fill="#23262c" stroke="#555" stroke-width="2"/><rect x="694" y="420" width="30" height="40" fill="#a9c8ee" stroke="#d9dde3" stroke-width="3"/>
+   <rect x="692" y="298" width="34" height="82" fill="#9b4a38"/><rect x="686" y="293" width="46" height="12" fill="#6b3226"/>`;
+  for(let i=0;i<12;i++)o+=`<rect x="${590+i*36}" y="309" width="30" height="9" fill="#2a56a8" stroke="#6fa0ea" stroke-opacity=".5" stroke-width="1.5"/>`;
+  if(smoke)for(let i=0;i<3;i++)o+=`<circle class="puff" cx="${709+i*5}" cy="280" r="16" fill="#cbd5e1" style="animation-delay:${-i*1.05}s"/>`;
+  // Anbau / Carport
+  o+=`<rect x="1116" y="540" width="366" height="22" fill="#5b4535"/>`;
+  for(let i=0;i<6;i++){const x=1145+i*55;o+=`<path d="M${x} 520 L${x+46} 508 L${x+50} 532 L${x+4} 540Z" fill="url(#pn)" stroke="#6fa0ea" stroke-opacity="${.45+pvn*.4}" stroke-width="2"/>`}
+  [1190,1260,1330,1400,1460].forEach(x=>o+=`<rect x="${x-5}" y="562" width="10" height="120" fill="#2d3138"/>`);
+  o+=`<rect x="1128" y="628" width="334" height="54" fill="#a8452f"/>`;
+  for(let y=628;y<682;y+=13)o+=`<path d="M1128 ${y}H1462" stroke="#e6b3a5" stroke-opacity=".6" stroke-width="2"/>`;
+  for(let i=0;i<14;i++)o+=`<circle cx="${1250+i*8.5}" cy="609" r="5.5" fill="${['#f06a8a','#f5c542','#f06a8a'][i%3]}"/>`;
+  o+=`<rect x="1116" y="682" width="358" height="10" fill="#3a3f49"/><rect x="1118" y="692" width="352" height="138" fill="#f1f1ef"/>`;
+  // Technikraum
+  const fl=Math.ceil(soc/25);
+  o+=`<rect x="1188" y="708" width="196" height="104" rx="8" fill="#1d2c44" stroke="#7fb8ea" stroke-opacity=".7" stroke-width="3"/>
+   <rect x="1198" y="721" width="32" height="40" rx="4" fill="#f2f2f2"/><rect x="1203" y="726" width="22" height="5" fill="#d33"/><circle cx="1214" cy="747" r="4" fill="${m.pv>15?COL.bat:'#6b7280'}" class="${m.pv>15?'pulse':''}"/>
+   <rect x="1236" y="721" width="32" height="40" rx="4" fill="#f2f2f2"/><rect x="1241" y="726" width="22" height="5" fill="#d33"/><circle cx="1252" cy="747" r="4" fill="${m.pv>15?COL.bat:'#6b7280'}"/>`;
+  for(let i=0;i<4;i++)o+=`<rect x="1278" y="${717+i*15.5}" width="34" height="13" rx="2" fill="#e6e8ee"/><rect x="1284" y="${722+i*15.5}" width="18" height="3.5" fill="${(3-i)<fl?COL.bat:'#4a5160'}" ${(3-i)<fl?`style="filter:drop-shadow(0 0 5px ${COL.bat})"`:''}/>`;
+  o+=`<rect x="1324" y="720" width="22" height="75" rx="3" fill="#15171b" stroke="#444" stroke-width="2"/><rect x="1351" y="720" width="22" height="75" rx="3" fill="#15171b" stroke="#444" stroke-width="2"/>
+   `;o+=winSVG(9);
+  // Wallbox
+  o+=`<rect x="1140" y="724" width="35" height="52" rx="6" fill="#f4f4f4" stroke="#9aa1af" stroke-width="2"/><circle cx="1157" cy="742" r="8" fill="${charging?COL.car:'#47a3e8'}" class="${charging?'pulse':''}"/>`;
+  // Wärmepumpe
+  const hpOn=m.hp>15,sp=Math.max(.35,1.6-m.hp/1500);
+  o+=`<rect x="1508" y="724" width="82" height="90" rx="8" fill="#f2f3f5" stroke="${hpOn?COL.hp:'#9aa1af'}" stroke-width="3" style="${hpOn?`filter:drop-shadow(0 0 14px ${COL.hp})`:''}"/><rect x="1514" y="732" width="70" height="7" fill="#d33"/><circle cx="1549" cy="775" r="27" fill="#3a3e47"/>
+   <g class="${hpOn?'spin':''}" style="transform-origin:1549px 775px;animation-duration:${sp}s"><path d="M1549 775V752M1549 775 1569 786M1549 775 1529 786" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="5" stroke-linecap="round"/></g><rect x="1514" y="814" width="70" height="14" fill="#9aa1af"/>`;
+  // Autos (B10 blau, Born silber, T03 schwarz)
+  // Autos als Vektor nach Seitenansicht (Maßstab 58 px/m: Born 4336, B10 4515, T03 3620 mm)
+  const CARV={"t03":{"w":210,"h":93.2,"l":[["#232429","M0.8 53.3L5.0 49.6L5.5 46.6L6.7 44.1L8.0 37.8L8.0 34.9L6.7 33.6L6.7 31.1L8.0 28.6L12.2 26.5L14.7 23.9L18.5 16.8L23.9 10.1L23.9 5.5L25.2 4.2L42.4 1.7L69.3 0.8L69.7 0.0L93.7 0.0L94.1 0.8L113.4 1.7L127.3 5.0L144.1 15.5L159.6 28.1L177.2 30.7L184.0 32.3L189.8 32.8L197.8 35.3L202.0 37.4L205.0 39.9L205.8 42.4L208.3 56.7L210.0 58.0L210.0 64.3L207.1 65.5L207.1 73.5L208.3 74.3L207.9 76.9L206.6 77.7L199.9 79.0L189.0 79.0L186.9 84.8L184.8 87.8L181.0 91.1L180.6 92.8L160.4 92.8L159.6 89.9L156.2 87.8L150.8 81.1L49.1 80.6L45.8 86.1L39.1 90.3L39.1 92.8L18.1 92.8L17.2 90.3L15.1 89.0L12.2 85.3L10.1 78.5L4.6 76.4L2.1 73.5L0.4 70.1Z"],["#45464b","M31.5 76.9L32.8 76.4L34.9 78.1L33.2 78.1ZM23.9 76.9L22.3 78.1L20.6 78.1L21.4 75.2L22.3 75.2ZM168.4 69.3L169.3 69.3L170.1 71.8L170.9 72.2L170.5 73.1L168.4 72.7L167.6 71.0ZM26.9 68.9L27.3 71.4L24.8 73.9L24.4 71.8L25.6 72.7L26.0 72.2L25.6 68.9ZM36.5 61.7L42.0 66.8L44.9 73.9L44.5 79.8L41.6 86.1L37.8 89.9L31.5 92.8L18.1 92.8L17.2 90.3L15.1 89.0L13.0 86.5L10.1 79.8L10.1 74.8L12.6 68.0L17.2 62.6L21.8 60.1L29.0 59.2ZM29.8 63.4L25.2 63.4L23.5 64.3L23.1 65.5L18.9 66.8L17.2 68.9L17.6 70.6L15.5 72.2L14.7 73.9L14.7 78.1L15.5 80.2L17.2 81.5L17.2 83.6L19.7 86.1L23.1 86.5L23.1 87.8L25.2 88.6L30.2 88.6L31.5 88.2L33.2 86.1L35.3 86.1L37.4 84.4L37.8 81.9L40.3 78.5L40.3 73.9L37.8 70.6L37.8 68.5L35.3 65.9L33.2 65.9L31.9 64.3ZM181.0 52.1L180.2 52.5L175.1 50.4L169.3 49.1L175.6 49.1L181.0 50.8ZM203.3 49.1L206.2 50.8L206.2 51.7L203.7 50.8ZM50.8 34.4L48.7 36.1L47.5 36.1L46.2 34.9ZM56.7 34.4L61.7 34.0L68.5 34.9L84.4 35.3L85.3 37.4L85.7 35.7L90.7 35.7L92.8 36.5L95.8 36.5L97.0 37.4L115.1 37.0L142.0 38.6L144.1 39.5L147.4 39.5L147.4 47.5L122.2 45.4L84.8 43.3L84.8 37.4L84.0 36.5L57.5 35.3ZM22.3 31.1L23.5 30.7L24.4 32.3L23.1 32.3ZM166.7 31.5L165.9 32.3L153.7 32.3L154.1 31.5L159.2 31.1L159.6 30.2ZM147.0 27.7L151.2 30.2L151.6 31.5L150.4 31.9L149.9 29.8L147.0 29.8ZM150.4 25.6L155.0 28.1L152.5 27.7ZM37.0 24.8L43.3 24.8L44.1 23.5L44.5 24.4L79.0 26.5L80.2 27.3L82.3 27.3L84.0 28.6L81.1 27.7L70.1 27.7L67.6 26.9L63.0 27.3L40.3 25.2L37.8 25.6ZM43.7 18.5L43.3 22.7L42.8 18.9ZM136.5 16.0L138.6 16.8L146.6 23.1L139.0 18.5ZM78.5 8.8L78.1 17.2L77.3 11.8ZM82.3 5.5L102.5 5.5L112.1 6.3L120.5 8.0L126.0 10.5L135.7 17.2L144.5 24.8L145.7 27.7L146.6 33.2L147.4 33.6L147.0 38.2L118.9 35.7L104.6 34.9L103.3 33.6L102.1 33.6L100.0 31.9L96.6 31.9L94.9 33.2L92.8 33.2L92.4 34.0L85.7 34.0ZM131.9 29.8L131.5 31.1L133.6 31.9L134.0 30.7L133.1 29.8ZM134.0 18.1L133.6 18.5L137.3 21.8L137.8 21.4ZM85.3 7.1L85.7 8.0L107.9 8.4L115.1 9.2L121.0 10.9L126.4 13.9L128.5 16.4L129.8 22.7L130.6 23.5L130.6 25.6L128.1 27.3L128.1 29.8L129.4 30.2L130.2 29.4L130.2 28.1L137.3 28.6L139.0 31.1L140.3 30.7L139.9 28.6L138.6 27.7L138.6 26.0L135.7 22.7L133.1 21.8L131.5 22.3L130.6 17.2L133.1 18.5L134.0 18.1L128.1 13.4L121.8 10.1L114.7 8.0L107.9 7.1Z"],["#56565c","M174.3 70.1L174.7 71.4L173.0 73.1L173.5 70.1ZM171.4 69.3L171.4 71.8L170.5 71.8L170.1 69.3ZM29.0 68.0L28.6 70.1L27.3 70.6L27.3 68.0ZM203.7 68.0L205.8 71.8L203.7 71.4ZM35.3 51.7L22.7 50.4L33.2 50.0L34.9 50.4ZM188.6 46.2L195.3 49.1L199.1 50.0L202.4 49.6L203.7 51.2L205.4 51.7L204.5 53.3L206.2 56.7L204.1 56.7L204.5 53.8L201.6 51.2L191.5 48.7ZM11.8 34.0L13.0 37.4L9.2 37.4L9.2 34.4ZM160.4 32.8L165.9 32.8L167.6 31.5L172.6 31.9L177.2 33.2L178.1 31.9L183.1 32.3L193.2 35.3L195.3 35.3L203.3 40.7L204.5 40.7L204.5 42.0L203.3 41.2L201.2 41.2L196.1 37.4L186.9 37.4L186.5 36.1L176.4 34.9L175.6 34.0L169.7 34.0L167.6 33.2ZM149.9 30.2L149.1 31.5L147.4 31.1L147.4 30.2ZM6.7 31.5L7.6 31.1L7.6 29.8L8.4 30.7L9.7 29.8L13.4 29.8L13.0 31.1L14.3 32.3L16.8 31.9L19.3 30.2L22.3 30.2L21.8 31.5L22.7 32.8L18.1 33.2L18.1 37.0L16.4 37.0L15.5 36.1L14.3 36.1L14.3 35.3L15.5 35.3L16.4 34.4L16.0 32.8L14.7 32.8L14.3 34.0L12.6 34.0L11.8 32.3L8.0 31.9L7.6 33.6L6.7 33.6ZM34.4 26.9L35.7 25.6L40.3 25.6L56.3 27.3L67.6 27.3L70.1 28.1L82.7 28.6L84.0 29.4L84.0 33.6L60.5 33.2L60.1 34.0L55.4 34.0L55.4 31.9L54.2 31.1L52.5 31.9L46.6 31.9L51.2 31.5L51.7 30.7L50.4 29.4L45.8 29.4L44.5 31.5L42.0 31.5L40.7 30.2L39.5 31.1L39.5 33.2L40.3 34.0L44.9 34.4L47.5 36.5L48.7 36.5L52.1 34.4L53.3 35.3L56.3 34.9L57.5 35.7L84.0 37.0L84.4 42.8L76.4 43.3L65.5 42.4L41.6 42.4L39.5 43.7L39.9 45.4L45.8 53.8L45.8 55.9L43.7 56.3L37.0 52.5L38.2 50.8L36.1 49.1L35.3 45.4L34.9 34.4L34.0 32.3ZM19.3 20.6L19.3 22.7L18.5 23.9L16.8 24.8L14.3 24.8L18.5 20.6ZM134.4 13.9L137.3 14.7L142.4 18.1L151.6 25.6L149.9 25.2L138.6 16.4L135.2 15.1ZM77.7 8.4L76.9 13.9L78.1 17.6L78.1 26.0L44.5 23.9L44.1 23.1L44.1 16.8L44.9 13.9L47.5 10.9L49.1 10.1L65.9 8.4ZM50.8 5.0L44.1 6.7L44.9 5.0ZM44.1 2.9L34.9 4.6L34.9 3.4Z"],["#858389","M168.0 83.6L168.0 87.8L167.2 87.8L166.7 85.7ZM30.7 82.3L31.5 85.3L31.1 87.8L25.2 88.2L23.5 87.4L23.5 85.7L24.4 84.8L24.4 86.9L25.2 87.8L29.8 87.8L30.7 86.9ZM204.1 66.4L207.1 67.2L206.6 71.8L204.5 68.9ZM86.9 60.5L97.4 60.5L108.4 61.3L110.9 62.2L123.1 62.6L125.6 63.4L138.2 64.7L139.9 65.5L90.7 64.7L86.9 64.3ZM49.1 60.5L52.5 58.8L85.7 60.1L85.7 64.3L54.6 63.0L50.4 62.2L49.1 61.3ZM0.8 53.8L3.4 55.4L2.9 56.7L0.8 57.1ZM207.9 55.0L207.5 58.4L202.0 58.4L198.7 57.1L199.5 56.3L200.8 56.3L202.0 57.5L206.2 57.1L206.6 55.9L205.0 53.3L205.4 52.5ZM204.5 42.4L205.4 42.8L206.2 47.0L205.4 46.2ZM187.7 39.5L188.6 39.5L190.3 42.4L192.8 42.0L194.5 40.3L192.8 39.1L194.9 39.1L198.2 40.7L194.5 41.2L194.5 43.7L195.3 44.5L197.4 44.5L197.8 46.6L196.6 47.0L196.1 44.9L194.9 45.8L193.6 43.7L191.1 42.8L190.7 44.1L194.9 47.5L191.9 46.2L189.4 43.7ZM198.2 36.5L202.9 38.6L203.7 40.3ZM16.0 33.2L16.0 34.4L14.3 34.9L13.0 36.5L13.0 35.3L12.2 34.4L14.3 34.4L14.7 33.2ZM23.9 32.8L23.5 34.4L22.3 35.7L18.5 37.0L18.1 34.0ZM153.3 32.8L175.6 34.4L176.4 35.3L182.3 35.7L186.5 37.0L182.3 37.4L175.6 35.7L162.5 34.0L157.5 34.0ZM11.8 32.8L12.2 33.6L8.8 34.4L8.8 37.4L8.0 37.4L8.0 32.3ZM166.3 29.8L176.8 31.1L177.7 31.9L177.2 32.8L172.6 31.5L167.2 31.1ZM18.9 29.8L18.5 30.7L15.5 31.9L14.3 31.9L13.4 31.1L14.3 29.8L16.0 29.4ZM157.5 28.1L161.7 28.6L164.6 29.8L162.1 29.8ZM142.0 17.2L144.1 17.6L148.7 21.8L155.0 25.6L155.0 26.9L148.7 23.1ZM24.4 5.9L24.4 7.6L26.5 10.9L22.3 15.5L21.0 18.1L20.2 18.1L19.3 19.7L15.1 23.5L17.2 19.3L19.7 17.2L20.6 15.1L24.8 10.1L23.9 7.6ZM139.9 16.0L136.5 13.9L133.1 13.0L129.4 9.2L126.4 9.2L119.7 5.9L107.5 4.2L95.8 3.4L68.9 4.2L64.7 3.8L56.3 4.6L43.7 4.2L34.9 5.9L33.6 5.5L44.5 3.4L70.1 2.1L70.6 1.3L100.4 1.3L116.8 2.9L118.0 3.8L120.5 3.8L126.0 5.5L127.3 7.6L131.5 9.7Z"],["#c3c4c7","M182.7 78.5L181.9 80.2L178.1 79.4L181.9 79.4ZM18.1 72.2L18.9 73.1L16.8 73.1L16.0 73.9L16.0 78.5L18.5 79.8L16.4 80.2L15.5 78.5L15.5 73.5L16.4 72.2ZM159.2 72.7L161.7 72.2L164.6 73.5L159.2 73.5ZM39.5 74.3L38.6 73.1L35.7 72.7L38.6 71.8ZM31.9 65.1L30.7 69.7L30.2 68.0L31.1 65.5L30.2 64.7L25.2 64.7L24.4 65.5L24.8 68.5L23.5 66.8L23.5 65.1L24.8 64.3L30.7 64.3ZM174.7 64.7L174.3 68.5L174.3 65.5L173.5 64.7L168.4 64.7L168.0 68.5L166.7 66.8L166.7 65.1L168.0 64.3L171.8 63.8ZM195.3 38.6L200.3 40.7L202.0 44.1L202.0 48.3L197.0 47.9L200.3 47.9L200.8 44.5L199.9 42.0ZM20.2 15.1L19.3 17.2L17.6 18.5ZM126.8 5.9L143.6 16.0L154.1 23.9L157.9 27.7L156.2 27.7L156.2 26.5L154.1 24.4L148.7 21.4L144.1 17.2L141.5 16.8L134.0 10.9L127.3 7.1ZM93.2 0.0L93.2 0.8L69.3 0.8L69.3 0.0Z"]]},"b10":{"w":262,"h":99.6,"l":[["#4d5369","M262.0 51.9L261.0 56.6L262.0 66.0L259.4 73.4L259.4 76.0L262.0 78.1L262.0 79.6L252.0 84.9L243.1 86.5L241.6 88.0L240.0 88.0L237.4 85.4L235.3 84.9L231.1 92.7L227.9 95.9L222.7 99.0L207.0 99.0L199.6 94.3L194.4 86.5L177.1 87.5L90.7 87.5L69.2 86.5L66.0 91.2L61.3 95.9L55.5 99.0L40.3 99.0L36.2 96.9L30.9 92.2L26.7 83.8L16.8 83.3L11.0 81.7L4.2 78.6L0.5 75.5L0.5 57.1L4.2 49.8L3.7 35.1L4.7 34.1L4.7 30.9L26.2 11.5L26.2 7.9L25.2 5.8L26.7 4.7L43.5 2.6L69.7 1.0L70.2 0.0L132.6 0.0L133.1 1.0L140.4 2.1L150.4 5.2L160.3 10.0L177.6 19.9L190.2 28.8L193.4 29.9L208.6 30.4L230.0 33.5L233.7 35.1L243.1 36.7L253.6 41.4L256.8 46.6Z"],["#99a0b1","M5.8 51.4L11.5 54.0L13.1 55.5L13.1 57.1L10.5 58.7L3.1 58.7L3.7 54.5ZM214.8 49.3L220.6 49.3L221.1 50.3L224.8 50.3L229.0 51.9L229.5 53.4L222.7 52.9ZM138.3 42.4L131.0 42.4L127.3 41.4L136.8 41.4ZM14.7 40.9L12.6 41.9L6.3 41.9L6.3 40.9ZM186.0 39.8L180.3 40.3L181.8 38.8ZM119.5 31.4L167.2 33.0L168.7 34.6L162.4 37.7L137.8 36.2L127.9 36.2L127.3 37.2L120.0 36.7ZM6.8 31.4L12.6 28.3L13.1 27.2L18.3 25.2L37.2 8.4L36.7 7.3L34.6 9.4L32.5 10.0L28.8 7.3L37.2 6.8L38.3 5.8L80.7 2.6L112.7 2.6L118.4 3.7L127.3 3.7L147.2 6.3L148.3 7.9L157.7 11.5L159.8 13.6L170.8 19.4L187.6 30.9L199.1 32.0L203.3 34.6L204.4 34.1L202.8 32.5L216.4 33.0L216.9 34.1L235.8 36.7L240.5 38.8L241.6 41.9L243.1 40.9L244.2 41.4L244.7 40.3L248.9 40.9L252.0 43.5L236.3 43.0L235.8 41.9L233.7 43.0L233.2 44.5L236.8 47.7L246.8 48.7L247.3 49.8L249.9 50.8L255.7 51.4L255.7 52.4L252.0 55.5L250.5 55.5L233.7 50.3L231.1 50.8L226.4 48.2L220.6 46.6L209.6 46.6L207.0 47.7L200.2 47.2L199.1 46.1L202.8 43.0L202.8 40.9L201.7 39.8L193.4 40.9L188.1 40.3L187.6 36.7L184.4 32.0L185.5 30.4L180.8 28.8L169.3 19.9L149.3 8.9L130.0 4.7L74.9 4.2L58.7 5.8L52.4 7.9L44.0 12.6L39.8 16.8L38.3 20.4L38.3 24.6L40.3 26.7L45.6 28.8L48.2 28.8L39.3 29.3L39.3 30.9L50.8 31.4L50.8 40.3L52.4 45.1L52.9 42.4L51.9 33.5L52.9 29.9L54.0 29.3L117.4 30.9L117.9 35.6L120.0 38.3L119.5 41.4L90.7 41.4L59.2 47.2L54.5 47.2L52.9 45.6L40.3 46.1L34.1 48.2L18.3 41.9L17.8 39.3L19.9 36.7L19.9 35.1L18.9 34.1L13.1 34.1ZM73.9 40.3L72.8 38.3L70.7 37.7L60.3 38.8L70.7 39.8L62.4 40.3L62.4 41.4L72.8 41.4ZM217.5 36.7L212.2 35.6L207.5 36.2L210.6 37.2Z"],["#1a1b1f","M215.9 89.1L216.4 92.2L213.8 92.7L213.8 89.1ZM46.1 88.6L46.1 91.7L44.0 91.7L44.5 89.1ZM50.8 88.6L51.9 92.2L48.7 92.2L48.2 88.6ZM211.7 88.6L211.7 92.2L208.6 92.7L208.6 90.7L210.1 88.6ZM218.5 88.0L219.6 88.0L222.2 91.2L219.0 91.2ZM52.9 87.5L55.0 87.5L57.1 90.1L54.0 91.7ZM42.4 87.0L42.4 89.1L40.9 91.7L37.7 90.1L38.8 88.6ZM208.0 86.5L208.6 87.5L207.0 90.1L204.9 90.1L203.8 88.0ZM222.2 85.9L226.9 87.5L224.8 90.1L223.7 90.1L221.7 87.0ZM60.3 84.9L59.2 87.5L58.2 87.5L54.5 83.8L58.7 83.8ZM39.3 83.3L40.3 85.9L38.8 87.5L36.7 87.5L36.2 84.9ZM204.9 82.3L205.4 84.9L202.3 85.9L201.2 82.8ZM214.3 82.3L216.4 84.4L216.4 85.9L213.3 84.4ZM48.2 81.7L49.8 83.3L49.8 84.9L47.7 85.4L47.2 83.3ZM212.2 81.2L211.2 82.8L209.1 83.3L209.1 81.7ZM223.7 81.7L227.9 81.7L228.5 83.8L227.4 83.3L226.9 84.9L224.8 84.4ZM45.1 82.3L43.5 82.8L42.4 80.7L45.1 80.7ZM37.2 81.2L36.7 82.3L33.5 83.3L33.5 80.2L36.2 80.2ZM217.5 80.2L219.0 79.6L220.1 80.7L220.1 82.3L217.5 81.7ZM61.3 79.1L60.8 82.3L57.1 81.7L57.6 79.1ZM204.9 78.6L204.9 80.2L200.7 81.2L200.7 77.6ZM227.4 79.6L223.2 79.1L222.7 78.1L226.9 77.0ZM38.3 76.5L37.7 77.6L34.6 77.6L35.6 74.9ZM257.8 74.9L257.8 78.6L251.5 79.1L251.5 77.6L253.1 75.5ZM60.3 73.9L60.8 77.0L55.5 77.0L57.6 74.4ZM203.3 71.8L205.9 74.4L205.4 76.0L201.7 75.5ZM227.4 72.8L227.4 74.4L221.7 76.0L224.8 71.3ZM36.2 71.3L37.2 70.2L38.8 70.2L40.9 72.3L40.9 74.9L39.3 74.9L36.2 72.3ZM56.6 69.2L58.2 71.8L55.0 73.4L55.5 69.2ZM208.0 68.1L209.6 71.3L207.0 72.8L205.4 71.3L205.4 69.7ZM220.6 67.6L223.7 69.2L222.2 72.3L219.0 71.3ZM39.8 67.6L43.0 66.5L44.0 71.8L43.0 71.8L39.8 68.6ZM54.0 67.1L52.9 70.7L49.8 70.2L50.8 66.5ZM219.0 66.5L216.9 70.7L215.9 70.7L215.4 66.5ZM49.3 66.0L47.7 71.3L46.6 71.8L45.6 66.0ZM212.7 66.0L213.3 69.7L211.7 70.2L209.6 67.1ZM254.1 82.3L247.9 85.9L243.7 85.9L240.0 88.0L237.4 85.4L235.3 84.9L235.3 74.9L231.1 67.1L224.3 61.3L217.5 59.2L211.2 59.2L207.5 60.3L203.3 62.9L197.0 69.2L194.4 74.9L194.4 84.9L193.9 85.9L190.2 87.0L104.8 87.5L76.0 87.0L69.7 85.9L66.5 88.6L61.3 95.4L56.1 98.5L40.9 99.0L36.2 96.9L31.4 92.7L27.8 84.9L26.2 83.3L23.1 83.3L22.5 75.5L26.2 65.0L31.4 59.2L39.8 55.5L51.4 55.0L60.8 58.2L66.5 62.9L71.3 71.3L73.4 81.2L185.0 82.3L186.0 80.7L189.7 80.2L190.7 79.1L193.4 67.1L195.5 63.4L200.2 58.7L203.8 56.6L210.6 54.5L219.0 54.5L227.4 57.1L234.8 63.4L237.9 69.7L239.5 81.7ZM33.5 66.0L32.5 65.5L30.4 68.1L31.4 68.6ZM49.8 63.9L44.0 63.9L39.3 66.0L34.6 70.2L32.0 74.9L32.0 83.3L34.1 88.6L36.7 91.7L36.2 93.3L37.7 95.9L43.5 98.5L52.9 98.0L54.0 95.9L51.4 94.8L56.1 92.7L59.7 89.6L61.8 86.5L63.4 81.2L62.9 76.0L59.7 69.7L54.5 65.5ZM40.3 61.8L40.9 62.9L43.0 63.4L49.3 62.4L52.9 62.9L58.7 66.0L59.7 65.5L63.4 68.6L63.9 68.1L63.4 66.5L57.1 61.3L56.1 62.4L50.3 60.3L43.5 60.3ZM188.1 45.1L194.4 46.1L194.9 47.2L188.1 47.7ZM173.4 28.8L174.5 29.3L174.5 30.9L177.6 35.1L175.5 37.2L172.9 37.2L172.9 34.6L171.3 32.5ZM172.4 24.6L171.9 26.7L168.2 26.7L170.3 24.1Z"],["#3c3e44","M227.9 91.7L226.4 94.3L221.7 95.9L221.7 94.8ZM50.8 85.4L51.4 88.0L48.7 88.0L48.7 85.9ZM56.6 78.6L56.6 81.7L54.5 81.7L54.5 78.6ZM262.0 78.6L262.0 79.6L258.9 81.2L255.7 81.2L258.9 79.1L258.9 77.6ZM220.6 72.3L220.6 73.9L217.5 74.4L218.0 72.3ZM52.4 71.3L50.8 72.8L51.4 74.4L49.8 74.4L49.3 71.3ZM51.9 61.3L56.1 62.9L57.6 64.5L51.9 62.4ZM253.1 56.1L254.7 56.6L254.7 59.2L252.6 60.8L252.0 57.1ZM16.8 38.3L16.8 39.3L12.1 39.8L13.6 38.3ZM170.8 33.0L170.8 35.6L168.2 36.2L170.3 35.1L169.3 33.0ZM177.6 27.8L180.3 28.8L181.3 30.4L178.2 29.3ZM31.4 10.0L32.5 11.5L27.8 15.7L26.7 15.7L26.2 11.0L28.8 13.6L31.4 11.0L29.9 9.4ZM168.2 22.0L166.6 23.6L57.6 22.0L40.9 23.1L40.3 21.0L39.3 24.6L39.3 19.4L40.3 17.3L44.5 13.1L51.9 8.9L52.4 9.4L50.8 10.5L51.4 11.0L58.2 8.4L62.4 8.4L65.5 7.3L85.9 6.3L115.8 6.3L141.0 8.9L156.7 15.2Z"],["#42485c","M215.4 85.9L215.4 88.6L213.3 88.6L213.3 85.9ZM255.2 80.2L253.1 81.2L241.0 81.2ZM187.6 50.8L187.6 61.8L186.5 66.0ZM187.1 79.6L188.6 60.8L193.9 55.0L198.1 51.9L208.6 47.7L221.7 47.7L226.9 49.3L232.1 52.4L233.2 51.4L234.8 51.4L241.0 54.0L251.5 56.6L252.6 61.8L255.2 62.9L259.9 68.6L258.9 74.4L254.1 73.9L251.5 76.0L250.5 78.6L240.0 78.6L237.9 67.6L234.8 62.4L231.1 58.7L225.8 55.5L220.6 54.0L209.1 54.0L201.2 57.1L195.5 62.4L191.3 70.7L190.2 78.6L189.2 79.6ZM252.0 63.9L252.0 68.6L255.2 69.7L255.7 69.2L254.1 66.0ZM205.9 52.9L221.1 52.9L230.0 56.1L230.6 54.5L232.1 54.5L237.4 59.7L238.4 59.2L237.9 57.6L233.2 53.4L227.4 50.3L221.7 48.7L214.3 48.7L213.8 49.8L214.8 50.3L214.8 51.4L209.6 51.4ZM120.0 42.4L121.0 42.4L121.0 48.7L120.0 46.6ZM0.5 74.9L1.0 56.6L2.6 55.5L3.1 59.2L11.5 59.2L14.1 56.6L12.1 53.4L6.3 50.3L3.1 53.4L4.2 50.8L4.2 41.4L7.3 43.0L19.9 43.0L26.2 46.1L32.0 47.7L34.1 49.3L42.4 46.6L50.3 46.6L53.4 47.7L53.4 48.7L42.4 48.2L37.7 49.3L32.5 51.4L26.2 56.1L29.9 59.7L25.7 64.5L22.0 72.8L21.5 79.6L22.5 83.8L11.0 81.7L5.2 77.0L2.6 76.5ZM13.1 37.7L12.6 38.8L9.4 39.8L4.7 38.8L4.7 37.7ZM9.4 34.6L11.5 34.1L14.7 35.1L18.9 35.1L18.9 36.7L17.8 38.3L14.1 37.7L13.6 36.2L9.4 35.6ZM177.6 29.9L179.7 30.9L182.9 30.4L183.9 32.5L181.3 32.5L179.7 31.4L177.6 32.0ZM26.7 16.2L17.8 24.6L16.2 25.2L16.2 24.1L21.5 18.9L25.7 15.7ZM102.2 0.0L102.2 1.0L98.0 1.0L98.0 0.0Z"],["#2a2c32","M219.6 79.6L223.7 80.7L223.7 83.8L220.6 82.8L220.6 80.7ZM54.0 78.6L54.0 79.6L50.3 80.7L50.3 79.1L51.9 78.1ZM72.8 76.5L82.8 79.1L127.3 79.6L150.4 80.7L186.0 80.2L185.0 81.7L73.4 80.7ZM46.6 78.1L44.5 78.1L43.5 76.5L41.9 76.5L40.9 75.5L45.1 74.9ZM211.2 74.9L213.3 75.5L213.3 78.6L211.7 78.1L210.6 76.0ZM219.6 74.9L219.0 77.0L215.4 78.1L215.9 74.9ZM224.3 61.8L230.6 67.1L234.8 74.9L235.3 81.2L232.1 90.7L227.4 95.9L221.7 99.0L207.0 99.0L203.8 97.5L197.0 91.2L194.4 86.5L194.9 74.9L196.5 70.7L201.2 65.0L207.5 60.8L211.2 59.7L217.5 59.7ZM215.9 63.9L209.1 65.0L206.5 66.5L200.7 72.3L199.1 76.5L199.1 83.3L200.7 87.5L205.4 92.7L209.6 94.8L208.0 95.9L211.7 98.0L218.0 98.0L226.4 94.8L228.5 92.7L228.5 91.7L227.4 91.2L225.8 92.7L224.8 92.2L229.0 87.0L230.6 82.3L230.6 77.0L227.4 70.2L223.2 66.5ZM220.6 62.4L216.9 60.8L210.1 60.8L207.5 61.8L205.4 63.9L208.0 64.5L212.2 62.9ZM258.3 52.4L259.9 52.9L259.4 60.8L261.0 61.3L261.0 68.1L258.9 67.1L257.3 64.5L253.6 61.3L255.2 59.2L255.2 56.6L253.6 56.1L253.6 55.0L257.3 54.5ZM200.7 43.5L198.1 46.1L195.5 47.2L195.5 46.1L197.5 45.6L199.1 43.5ZM234.2 43.5L237.4 44.0L237.4 45.6L239.5 47.2L235.8 46.1ZM172.4 37.7L166.1 37.7L166.6 36.7L169.8 36.7L171.3 35.1ZM176.1 26.2L177.1 27.8L177.1 33.0L175.0 30.9L175.0 29.3L174.0 28.3L175.5 27.8ZM42.4 23.1L57.6 22.5L165.1 24.1L165.6 29.3L170.8 30.9L171.9 29.9L172.4 30.4L170.8 31.4L170.8 32.5L167.7 32.5L164.5 30.4L51.9 27.2L45.1 25.7L43.0 24.6ZM26.7 9.4L29.3 9.4L30.4 11.5L28.3 13.1Z"],["#767b89","M220.6 95.4L219.6 96.4L214.3 96.4L214.3 95.4L218.0 95.4L218.5 94.3ZM42.4 94.3L46.6 94.3L46.6 95.4L42.4 95.4ZM44.5 78.6L44.5 79.6L37.2 79.1ZM78.6 77.0L115.8 78.6L81.2 78.1ZM204.9 77.0L209.1 77.6L211.7 79.1L205.4 78.1ZM225.3 76.0L221.7 77.6L221.1 78.6L217.5 79.1L217.5 78.1ZM56.1 74.4L52.4 77.6L49.8 78.1ZM252.0 65.0L253.1 65.5L254.7 69.2L252.6 68.1ZM120.5 63.4L128.4 62.9L154.1 65.0L159.3 66.0L160.9 67.6ZM98.5 62.4L118.9 62.4L119.5 63.9L102.2 63.9L99.0 63.4ZM231.6 53.4L229.5 55.5L225.8 54.0L229.5 54.0L230.0 52.9ZM203.8 47.7L203.8 48.7L198.6 50.8L194.9 53.4L188.6 59.7L189.2 48.7L193.9 48.7L197.0 47.2ZM244.7 38.3L250.5 40.9L247.3 40.3ZM165.6 38.3L157.2 38.8L163.0 37.7ZM145.1 37.7L134.1 37.7L128.4 36.7L137.8 36.7ZM3.7 35.6L8.4 34.6L8.9 36.2L13.6 37.2L3.7 36.7ZM186.5 39.3L181.8 37.7L180.3 39.3L170.3 39.3L177.1 38.3L178.7 36.2L178.7 33.5L184.4 33.5ZM201.2 30.9L207.5 30.9L214.8 32.5L201.2 32.5ZM52.4 31.4L51.4 33.0L50.8 30.9L41.4 30.9L39.3 29.9L52.4 29.9ZM168.2 24.1L168.2 25.2L166.1 26.7L166.1 24.6ZM144.1 8.9L147.2 8.9L148.8 10.5L152.5 11.0L155.6 12.6L156.7 14.7ZM155.6 8.9L159.8 10.5L177.1 20.4L189.7 29.3L191.8 29.9L191.8 30.9L189.7 30.9L177.6 22.0ZM124.2 6.3L118.4 6.3L115.8 5.2L120.5 4.7L121.0 5.8Z"],["#bbc0cd","M32.5 76.5L33.5 78.1L36.2 79.1L32.5 79.1ZM96.4 66.0L98.5 65.0L116.3 65.0L119.5 65.5L120.0 68.1L121.0 67.1L121.0 65.5L128.4 65.5L152.5 68.1L156.2 69.7L122.1 69.2L120.5 68.1L111.1 68.6L96.9 67.1ZM216.4 65.0L214.8 66.0L214.3 69.2L213.8 65.0ZM53.4 50.3L53.4 52.4L41.4 51.9L30.9 56.1L28.8 56.1L28.8 55.0L31.4 52.9L39.3 49.8L50.8 49.3ZM258.3 51.4L249.9 50.3L247.3 48.7L253.6 48.7L257.8 50.3ZM240.0 37.7L245.2 39.8L241.6 40.9ZM120.5 37.2L186.5 40.9L187.1 47.7L181.8 47.7L181.3 45.6L178.2 44.5L161.4 43.0L139.9 41.9L139.9 40.9L138.3 39.8L127.9 39.8L126.3 41.4L120.5 41.4ZM38.3 4.7L37.2 6.3L34.6 5.8L28.3 7.3L26.2 6.3ZM80.2 2.1L39.3 5.2L39.8 4.2ZM113.2 2.1L133.6 3.1L136.2 4.2L142.5 4.7L144.1 5.8L127.3 3.1L118.4 3.1Z"]]},"born":{"w":251,"h":94.4,"l":[["#9ba5a5","M251.0 74.8L248.0 79.3L226.4 79.8L221.9 85.8L217.9 89.4L210.3 92.4L205.8 92.9L199.3 91.9L193.3 89.4L186.7 82.8L185.2 79.8L57.7 79.8L54.2 86.3L49.2 90.9L42.7 93.9L31.6 93.9L24.6 90.4L20.1 85.8L17.1 79.8L7.0 79.3L0.5 73.8L0.5 53.7L5.5 44.7L5.5 41.7L3.5 37.6L3.5 34.1L11.0 27.6L14.6 21.6L15.6 18.6L14.6 11.5L25.1 9.5L28.6 8.0L39.2 6.5L43.2 5.0L51.2 4.0L53.2 2.5L53.2 0.0L56.7 0.0L57.2 1.0L61.7 2.0L74.3 1.0L74.8 0.0L131.5 0.0L132.0 1.0L140.1 2.0L158.1 8.0L162.6 10.5L179.7 17.1L185.7 20.6L191.8 22.1L196.8 22.1L205.3 23.6L216.9 26.6L223.9 30.1L226.9 30.1L233.4 32.6L242.5 37.1L247.5 41.7L249.0 45.7L248.5 52.7L250.0 56.7Z"],["#14181a","M249.5 68.8L249.5 70.8L247.5 71.8L249.5 74.3L246.0 74.8L245.0 69.3ZM37.1 58.2L35.6 62.8L36.1 64.3L39.2 61.2L41.7 61.2L44.7 63.8L44.7 65.8L49.7 68.3L50.2 71.3L45.7 72.3L46.2 73.3L49.7 74.8L49.2 79.8L47.2 79.8L45.2 77.8L44.7 75.8L41.7 75.8L39.7 74.3L37.7 76.3L37.7 77.8L40.2 80.8L40.2 86.3L27.6 87.3L26.1 86.3L26.1 85.3L28.6 82.3L24.1 78.3L23.1 78.3L21.1 69.8L21.6 68.8L22.6 68.8L28.1 72.3L30.6 72.3L32.6 74.3L33.6 73.3L32.1 71.3L32.1 69.8L30.6 68.3L26.6 68.8L24.1 65.3L27.1 62.2L30.6 62.2L33.6 58.2ZM37.1 80.3L35.6 80.8L36.1 82.8L38.2 82.3ZM40.2 64.8L38.7 64.8L37.1 66.8L37.7 69.3L36.6 70.8L37.7 71.8L42.2 67.8L42.2 66.8ZM12.0 66.8L13.6 62.2L16.6 58.2L23.6 52.7L31.1 50.2L40.2 50.7L47.7 53.7L55.2 60.7L59.2 68.8L60.2 79.3L58.2 79.3L58.7 77.3L57.7 69.8L53.7 62.2L49.7 58.2L43.7 54.2L41.7 54.2L40.7 53.2L33.6 52.7L27.6 54.2L20.1 59.7L16.6 65.3L15.6 70.3L12.0 69.3ZM221.9 51.2L227.9 56.7L232.4 63.8L233.9 71.3L232.9 79.3L225.9 79.3L224.4 80.8L223.9 82.8L217.9 88.9L209.3 92.4L201.8 92.4L196.3 90.9L192.3 88.4L187.2 83.3L185.2 79.3L180.2 79.3L179.7 65.3L183.7 57.2L191.3 50.7L200.3 47.2L213.3 47.2ZM219.9 81.8L217.4 78.8L215.9 78.3L215.4 80.3L216.4 82.8L209.8 83.3L209.3 85.3L205.8 86.8L204.8 88.4L209.8 88.9L213.3 87.8L216.9 85.8L219.9 82.8ZM189.3 75.3L188.8 76.8L190.8 80.8L195.3 85.8L199.3 87.3L201.8 85.8L202.8 83.8L202.3 82.3L199.3 83.8L196.3 80.8L194.3 80.3L194.3 79.3L190.3 75.3ZM220.4 62.2L216.4 64.3L215.9 65.3L221.4 66.8L221.9 71.8L215.9 70.8L208.3 71.8L208.8 73.3L212.8 76.8L214.4 76.3L214.4 73.8L219.9 73.8L220.9 77.8L222.9 77.8L223.9 74.8L223.9 69.8L222.9 66.3ZM207.3 61.2L203.8 61.2L203.8 64.3L204.8 65.3L206.8 65.3L207.8 64.3L208.3 62.2ZM196.3 57.7L190.8 63.3L188.8 68.3L189.3 71.8L196.3 72.8L203.3 72.3L202.3 70.8L195.8 67.3L193.3 67.3L192.8 69.3L197.8 70.3L193.8 70.8L191.3 68.8L191.3 65.8L192.3 63.8L195.8 62.2L197.8 58.2ZM200.8 56.2L202.3 61.7L203.8 60.2L203.8 57.7L204.8 56.7L210.8 57.2L210.8 58.7L211.8 59.7L217.4 59.2L214.4 56.7L208.3 54.7L204.3 54.7ZM193.8 52.2L189.3 54.7L184.7 59.7L183.7 61.7L184.2 64.3L185.7 63.3L188.8 58.2L192.8 54.2L194.3 53.7ZM239.0 41.2L246.5 43.7L247.5 44.7L247.5 46.7L246.5 47.7L243.5 47.7L241.5 43.7ZM15.1 38.2L15.1 39.2L11.5 42.7L9.0 42.7L11.5 38.2ZM8.0 33.6L16.1 34.1L17.6 35.1L17.6 36.1L16.1 37.1L15.1 35.1L9.0 34.6ZM145.1 29.6L146.6 23.6L147.6 23.6L148.1 25.6L153.6 25.1L159.1 28.1L157.1 29.6L153.1 29.6L153.1 28.6L151.1 27.1L147.6 27.1L146.1 29.6ZM194.3 23.1L199.3 23.6L201.8 25.6L198.8 26.1L197.8 25.1L197.3 26.1L195.3 26.1ZM42.2 12.0L42.2 13.1L41.2 13.6L41.2 16.1L39.7 17.1L39.7 18.1L37.1 16.1L36.1 17.1L36.6 18.6L34.6 19.6L36.1 21.6L37.7 20.6L38.7 21.1L36.6 22.6L37.1 23.6L20.6 21.6L9.5 31.1L14.6 22.1L15.6 19.1L15.1 14.6L24.6 18.1L30.1 18.1ZM58.2 8.5L57.7 27.1L43.7 24.1L49.7 16.1L57.2 8.5ZM106.9 29.6L79.3 29.1L78.8 28.1L60.2 27.1L60.2 7.5L67.3 7.5L68.8 6.5L83.8 5.5L101.4 5.5L103.9 16.6L103.4 18.6L105.4 22.6ZM75.3 9.5L73.3 10.0L67.8 17.6L67.3 20.6L68.3 21.6L71.8 22.6L77.8 22.1Z"],["#bcc5c6","M248.0 78.3L247.5 79.8L244.0 79.8ZM145.6 74.3L155.6 75.8L145.6 75.3ZM117.5 39.7L117.5 40.7L108.4 40.2ZM169.2 32.1L188.2 30.1L189.3 29.1L194.3 29.1L193.8 28.1L191.3 27.1L194.3 27.1L194.8 28.6L197.3 30.1L202.8 30.1L203.3 29.6L201.3 29.1L200.8 28.1L204.3 28.1L212.3 29.6L215.9 31.1L216.9 32.6L218.4 32.6L223.9 37.1L211.8 36.1L210.8 38.2L211.3 38.7L214.4 37.6L214.4 39.2L220.9 40.7L223.9 42.2L224.4 43.7L225.4 43.2L236.4 49.7L239.5 49.7L240.0 51.2L241.5 51.7L247.5 57.7L248.0 59.7L243.5 68.8L243.5 71.8L245.5 77.3L234.4 78.3L234.4 67.3L230.4 57.7L223.9 51.2L219.9 49.7L219.4 48.7L212.8 46.2L206.8 45.2L201.3 45.7L192.3 48.7L188.2 51.2L184.2 55.2L178.7 65.3L177.7 71.8L178.7 79.8L173.2 79.8L173.7 43.7L172.2 43.2L172.7 40.2L170.7 37.6ZM202.8 43.7L201.8 42.7L195.8 43.7L194.8 45.2L196.8 45.7ZM213.9 42.7L216.4 44.7L221.9 46.2L226.9 50.2L228.9 50.2L223.9 46.2L223.9 43.2L221.9 44.7L220.4 44.7L215.9 42.2ZM9.5 32.6L20.1 22.6L29.6 23.1L39.7 25.1L38.7 28.1L40.2 35.1L47.7 47.2L48.2 49.2L39.7 46.2L30.6 45.7L23.6 47.7L17.6 50.7L11.5 43.7L18.1 37.1L18.6 35.1L16.1 33.1ZM21.1 37.1L22.1 40.2L25.1 42.2L36.1 41.7L23.6 40.2L22.6 37.1ZM35.6 33.1L35.1 34.1L36.6 37.1L37.1 41.2L38.2 40.2L38.2 37.6ZM34.6 32.1L33.1 31.1L22.6 31.1L21.6 32.1ZM21.1 13.1L19.1 15.1L16.6 14.1ZM32.6 10.0L30.6 12.0L28.6 11.5L25.6 12.6L25.6 11.5ZM45.2 7.5L44.2 8.5L39.7 9.0L40.2 8.0ZM127.5 3.5L136.0 5.5L133.0 5.5ZM84.3 3.0L82.3 4.0L76.3 4.0L77.8 3.0ZM106.4 2.0L105.9 3.0L93.9 3.0ZM118.0 2.0L114.5 3.0L108.4 2.5Z"],["#262b2e","M40.2 87.3L40.2 88.4L35.6 88.9L35.6 87.3ZM216.4 83.8L212.8 86.3L210.8 86.3L209.8 85.3L209.8 83.8L211.8 83.3ZM194.3 80.8L196.3 81.3L198.3 83.3L198.3 84.3ZM22.1 77.8L26.6 80.8L27.1 82.3L25.6 82.3L24.6 80.8L22.6 80.8ZM41.2 77.3L45.2 78.3L46.7 79.8L45.7 86.3L44.2 87.3L42.7 86.8L40.2 79.8L41.2 78.8ZM150.1 77.3L143.1 77.3L140.1 76.3L149.1 76.3ZM70.8 78.8L74.3 76.8L79.8 75.8L79.8 77.3L87.3 77.3L89.4 79.3ZM212.8 71.3L220.4 71.8L220.4 73.3L213.3 73.3ZM249.0 66.3L249.5 68.3L245.5 68.8L245.5 67.8L247.5 65.8ZM41.7 66.8L41.2 68.3L37.7 67.3L38.7 65.3L40.2 65.3ZM185.7 60.7L186.2 61.7L184.2 63.8L184.7 60.7ZM38.2 54.2L46.7 56.7L49.7 58.7L50.2 61.2L54.7 64.8L56.2 68.3L55.2 69.3L56.2 73.8L56.2 80.8L54.7 82.3L52.7 87.3L48.2 91.4L41.7 93.9L32.1 93.9L30.6 92.4L25.6 90.9L19.1 84.3L17.6 80.3L16.1 79.3L15.6 70.8L16.6 69.3L17.1 65.3L20.6 60.2L28.1 55.7ZM37.1 57.7L33.6 57.7L25.6 61.7L22.1 65.3L20.6 71.3L18.6 74.8L18.6 78.3L20.1 82.8L24.6 87.8L32.1 91.9L41.2 90.9L45.7 88.4L49.7 83.3L51.2 77.8L50.7 69.8L47.7 64.3L43.2 60.2ZM238.4 43.7L242.0 45.7L239.0 46.2ZM224.9 41.7L230.9 42.2L233.4 46.7L231.4 45.7L231.4 43.7L229.9 43.2L229.9 45.2ZM10.5 38.2L8.0 43.2L6.5 43.2L5.5 42.2L7.0 41.2L6.0 37.6ZM15.6 37.6L14.6 36.6L9.0 36.1L9.5 35.1L15.1 35.6ZM152.6 28.6L152.1 29.1L148.6 28.1L148.1 29.6L147.1 29.1L147.6 27.6L151.1 27.6ZM47.7 25.6L53.7 26.6L55.2 27.6L48.2 26.6ZM75.3 10.0L77.3 22.1L71.8 22.1L68.3 21.1L68.3 17.6L73.8 10.0ZM57.7 7.0L57.7 8.0L49.2 16.1L43.2 23.6L45.7 25.6L37.7 24.1L37.7 22.1L38.7 22.1L39.2 21.1L38.2 20.1L36.1 21.1L35.1 19.6L37.7 19.1L37.1 17.1L39.7 18.6L40.2 17.1L42.2 16.1L41.7 13.6L42.7 13.1L42.7 11.5L46.7 10.5L47.2 9.5L51.2 8.0ZM122.0 6.5L131.5 6.5L140.1 10.0L142.1 9.5L149.6 12.0L184.2 27.1L185.2 28.6L182.2 29.6L168.2 30.1L166.7 31.6L163.7 31.6L163.7 30.1L160.1 27.6L156.1 26.1L156.6 25.1L151.1 19.6L150.1 20.1L153.6 23.6L153.6 24.6L152.1 24.6L150.1 21.1L148.6 21.1L147.6 22.1L147.6 19.1L140.1 13.1L134.0 10.0L122.0 8.0ZM77.8 5.0L76.8 6.0L67.8 6.5L68.8 5.5ZM83.8 4.0L111.9 3.5L114.0 5.0L108.4 4.5L105.4 5.5L111.9 7.0L112.9 6.0L116.0 6.5L116.5 5.5L117.5 5.5L118.0 6.5L120.0 6.5L120.0 7.5L114.5 7.5L113.5 9.0L118.0 23.1L119.5 25.1L145.1 25.6L144.6 29.6L145.6 31.1L156.1 31.6L160.1 30.6L162.6 31.6L162.1 33.1L163.2 35.1L162.1 36.1L156.6 36.1L155.6 37.6L150.1 40.2L144.6 40.2L142.6 39.2L142.6 37.1L146.1 33.1L144.6 31.1L137.0 31.1L134.0 30.1L111.9 30.6L110.4 29.6L107.9 29.6L106.9 28.6L105.9 22.6L103.9 18.6L104.4 16.6L102.4 6.0L101.4 5.0L86.8 5.0ZM53.2 1.0L55.7 1.0L58.7 2.5L53.2 3.0Z"],["#e0e6e4","M105.4 71.8L106.4 72.8L110.4 72.3L111.4 73.3L127.0 73.8L105.4 73.3ZM92.4 72.3L97.4 70.8L101.9 72.8L103.4 72.8L104.4 71.8L104.4 73.3L92.9 73.3ZM214.9 42.7L220.4 45.2L222.9 44.7L223.4 46.2L227.4 49.7L222.9 47.2L221.9 45.7L216.4 44.2ZM217.9 37.6L211.8 36.6L217.4 36.6ZM171.7 39.2L171.7 43.2L149.1 41.7L157.1 37.1L162.1 37.1L164.2 35.1L163.2 32.6L167.2 32.1L168.7 32.6L170.2 37.6ZM102.4 31.1L145.1 33.1L141.1 38.2L142.1 41.2L120.0 39.7L118.0 38.2L112.9 37.1L103.4 38.7ZM195.3 28.1L200.3 28.6L200.8 29.6L197.3 29.6ZM40.2 26.6L43.2 26.1L53.2 28.6L66.8 30.1L100.9 30.6L102.4 38.7L80.3 37.1L73.3 37.6L62.2 36.6L59.2 35.1L49.7 35.1L47.7 36.1L42.2 35.6L40.2 29.6ZM29.6 12.0L25.1 16.6L20.1 15.6L20.1 14.6L22.6 13.1ZM54.7 6.0L53.7 7.0L51.2 7.0L40.7 11.0L40.2 12.0L31.1 16.6L27.6 16.6L33.6 11.0L36.6 9.5L44.2 9.0L46.7 7.5L49.7 7.5ZM133.5 6.0L136.5 6.0L158.1 13.1L159.6 14.6L174.7 20.6L185.2 26.1L193.8 29.1L190.3 29.1L166.7 18.1L163.7 17.6L141.1 8.0L135.0 7.0ZM122.0 3.5L127.0 4.0L132.5 6.0L123.0 4.5Z"],["#7d8687","M40.7 84.3L42.2 86.8L41.7 88.4L40.7 88.4ZM49.2 80.8L46.7 84.3L47.7 80.3ZM216.4 79.8L218.9 81.8L217.9 83.8ZM88.9 76.8L160.1 78.3L160.6 79.3L162.6 79.8L91.4 79.8L88.9 77.8ZM250.0 75.3L248.5 77.3L246.0 77.8L246.0 75.8ZM222.9 72.8L221.9 77.3L221.4 72.8ZM172.7 71.3L172.7 79.3L169.7 79.8L171.7 78.8ZM189.8 68.3L192.3 71.3L189.8 70.8ZM220.9 63.8L220.9 65.3L217.4 65.3L219.9 63.3ZM45.2 50.7L46.7 49.7L49.7 50.2L57.2 56.7L61.2 62.8L60.7 68.3L68.8 76.3L70.8 76.3L67.3 78.8L67.8 79.8L60.7 79.8L60.7 72.3L58.2 64.3L55.7 60.2L49.7 54.2L45.7 52.2ZM66.3 74.8L64.8 75.8L65.3 77.3L67.3 76.3ZM241.5 48.7L248.0 48.2L248.0 53.7L249.5 57.2L249.0 58.7L241.0 50.2ZM33.1 47.7L32.6 49.7L29.1 49.7L28.1 50.7L27.1 49.7L25.1 51.2L26.1 49.2L28.1 49.7L30.1 47.7ZM5.5 43.7L7.5 44.7L11.5 44.7L18.6 53.7L18.1 55.2L14.1 59.2L10.5 68.8L10.5 75.8L11.5 79.3L7.0 79.3L1.5 74.8L3.5 72.8L3.5 67.3L2.0 63.3L1.0 62.8L0.5 54.2ZM223.9 39.7L230.4 40.2L231.9 41.2L227.4 41.2ZM52.7 35.6L51.2 37.6L48.7 37.6L49.2 36.1ZM234.4 34.6L235.9 34.6L242.0 37.6L247.0 42.2L247.0 43.2L245.0 42.7L242.5 39.7ZM63.3 3.0L55.2 5.0L51.7 5.0L50.2 6.0L39.2 7.0L48.7 4.5L58.2 3.5L59.7 2.0ZM140.6 3.5L137.0 3.5L135.5 4.5L128.0 2.5L112.4 1.0L81.8 1.5L80.8 2.5L72.8 3.0L69.3 2.5L75.8 1.0L81.8 1.0L82.3 0.0L125.5 0.0L126.0 1.0L136.5 2.0Z"],["#5b6867","M201.8 72.3L197.3 72.3L194.8 71.3L200.8 70.8ZM55.7 69.3L57.2 70.3L57.7 75.8L56.7 75.3L57.2 74.3L55.7 71.3L56.7 70.3ZM2.0 64.3L3.0 67.8L1.5 68.8ZM228.4 31.6L233.9 34.1L228.4 32.6ZM201.3 26.6L202.3 25.6L204.8 25.6L211.3 27.1L215.4 29.1L209.3 28.6ZM149.1 21.6L151.6 23.6L151.6 25.1L148.1 25.1ZM114.5 8.0L124.0 8.5L136.0 11.5L141.6 14.6L147.1 19.6L147.1 21.6L145.1 25.1L119.5 24.6L115.5 14.1L115.5 12.0L114.5 11.0Z"],["#444747","M48.2 84.3L45.7 87.8L41.2 90.4L36.1 91.4L30.6 90.9L33.6 90.4L34.6 89.4L40.2 89.9L45.7 86.8ZM193.8 82.3L194.8 81.8L196.8 84.3L195.3 84.3ZM57.7 76.3L57.7 79.8L56.7 79.8L56.2 77.3L56.7 76.3ZM19.6 74.3L21.1 81.3L24.1 85.8L27.6 87.8L27.6 88.9L24.6 87.3L20.6 82.8L19.1 78.3ZM104.4 74.3L84.3 74.8L73.3 76.8L73.8 75.8L78.3 74.3ZM105.4 74.3L137.5 75.8L126.0 75.8L125.5 76.8L120.0 76.8L119.0 75.3ZM11.0 69.3L15.1 71.3L15.6 79.3L12.0 78.8ZM39.7 67.8L40.2 68.8L37.7 70.8L38.2 67.8ZM206.8 61.7L207.3 64.3L204.8 64.3L204.3 61.7ZM249.5 60.2L249.5 61.7L247.5 63.3L248.0 65.3L245.0 67.3L248.5 60.2ZM34.1 53.7L25.1 56.7L26.6 55.2L31.1 53.7ZM193.8 52.7L187.7 58.2L186.7 60.2L185.7 60.2L185.7 59.2L188.8 55.7ZM243.0 48.2L242.0 48.2L241.5 47.2L237.4 46.7L242.0 46.2ZM232.4 39.7L235.4 39.7L237.4 42.7L235.4 41.2L232.9 40.7ZM3.5 35.1L5.5 34.6L7.5 35.1L7.5 36.1L9.0 37.1L13.6 37.6L8.5 37.6L7.5 36.1L6.0 36.1L6.0 41.2L4.5 39.7ZM176.2 30.1L168.2 31.6L168.2 30.6ZM158.6 29.6L160.6 28.6L163.2 31.1ZM66.3 28.6L67.8 28.1L74.8 29.1ZM152.1 9.0L153.6 8.0L158.6 9.0L161.6 11.0L172.7 15.1L178.7 19.1L181.2 20.1L182.7 19.6L187.2 22.1L190.3 22.1L193.8 26.1L185.2 24.1L166.7 15.1L152.6 10.0ZM137.5 4.0L143.6 4.0L145.1 5.5L150.1 6.0L150.6 7.0L148.6 8.5L137.5 5.0Z"]]}};
+  const CW={born:251,b10:262,t03:210};
+  const carSVG=(kind,x,y,sc,glow)=>{
+    const V=CARV[kind]||CARV.born;
+    return `<g transform="translate(${x},${y}) scale(${sc}) translate(0,-100)" ${glow?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><ellipse cx="${V.w/2}" cy="101" rx="${V.w/2+8}" ry="7" fill="#000" opacity=".45"/><g transform="translate(0,${(100-V.h).toFixed(1)})">${V.l.map(q=>`<path d="${q[1]}" fill="${q[0]}" fill-rule="evenodd"/>`).join('')}</g></g>`};
+  const kindOf=n=>/b10/i.test(n||'')?'b10':/t03/i.test(n||'')?'t03':'born';
+  const Wb=CFG.wallbox,PL=CFG.load.plug,wbConn=has(Wb.connected)&&S.st[Wb.connected].state==='on',einOn=has(PL.sw)&&S.st[PL.sw].state==='on';
+  let wbName=wbConn?connCar():null;
+  if(wbConn&&!wbName){const cc=CFG.cars.find(c=>has(c.power)&&pw(c.power)>50);wbName=cc?cc.name:null}
+  const showWb=wbConn&&!(wbName&&/t03/i.test(wbName)&&einOn);
+  if(showWb){o+=carSVG(kindOf(wbName),890,968,.98,charging)}
+  const einA=has(PL.cur)?num(PL.cur):0,einW=Math.round(einA*230);
+  o+=`<rect x="486" y="748" width="26" height="36" rx="5" fill="#e6e8ee" stroke="#9aa1af" stroke-width="2"/><circle cx="499" cy="766" r="5" fill="${einOn?COL.car:'#6b7280'}" class="${einOn?'pulse':''}"/>`;
+  if(einOn)o+=carSVG('t03',250,950,.95,einA>.5);
+  o+='</g>';
+  // Energieflüsse (Bildschirmkoordinaten)
+  const P=pts=>pts.map((p,i)=>(i===0||p[2]==='M'?'M':'L')+X(p[0])+' '+Y(p[1])).join('');
+  o+=pipe(P([[102,447],[222,500]])+P([[512,726,'M'],[512,815],[1250,815]]),COL.grid,m.grid,!imp,2.6);
+  o+=pipe(P([[1130,470],[1146,470],[1146,698],[1200,698]]),COL.sun,m.pv,false,2.6);
+  o+=pipe(P([[640,823],[1000,823]]),COL.home,m.home,false,2.6);
+  o+=pipe(P([[1290,715],[1290,700]]),COL.bat,m.batt,ch,2.6);
+  o+=pipe(P([[1384,812],[1500,812],[1520,790]]),COL.hp,m.hp,false,2.6);
+  if(showWb)o+=pipe(P([[1157,776],[1162,850],[1140,915],[1100,935]]),COL.car,m.car,false,2.6);
+  if(einOn)o+=pipe(P([[499,784],[498,860],[440,905]]),COL.car,einW,false,2.6);
+  // Werte außen
+  o+=dash(34,66,214)+lab(58,36,m.grid,'Netz '+(Math.abs(m.grid)>15?(imp?'↓':'↑'):''));
+  o+=dash(208,66,200)+lab(208,36,m.pv,'Solar ›');
+  o+=dash(90,Y(830),352)+lab(90,376,m.home,'Last');
+  const bs=m.bc>15?'Lädt':m.bd>15?'Entlädt':'Bereit',bcol=m.bc>15?COL.grid:m.bd>15?COL.bat:'#8b9099';
+  o+=dash(290,Y(830),352)+lab(280,376,m.batt,'Batterie',m.soc==null?'':`<tspan font-size="13" font-weight="700" fill="${COL.bat}" dx="8">${Math.round(soc)}%</tspan>`);
+  o+=`<text x="280" y="418" text-anchor="middle" font-size="14" font-weight="600" fill="${bcol}">${bs}</text>`;
+  const tag=(x,y,t,c)=>{const w=t.length*6.2+14;return `<g><rect x="${x-w/2}" y="${y-10}" width="${w}" height="19" rx="9.5" fill="rgba(15,17,21,.85)" stroke="${c}" stroke-opacity=".7"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f3f4f6">${t}</text></g>`};
+  if(hpOn)o+=tag(330,Y(700),fmtW(m.hp),COL.hp);
+  if(showWb&&m.car>15)o+=tag(300,Y(965),fmtW(m.car),COL.car);
+  if(einOn&&einW>15)o+=tag(150,Y(945),fmtW(einW),COL.car);
+  return o;
+}
+
+function renderEnergy(){
+  const m=energyModel();const imp=m.grid>0;const ch=m.batt<0;
+  $('#flow').innerHTML=scene(m);
+  const wbc=has(CFG.wallbox.connected)&&S.st[CFG.wallbox.connected].state==='on';
+  const chip=(ic,c,l,v,sub)=>`<div class="fchip" style="--c:${c}"><div class="fi">${ico(ic,c,18)}</div><div style="min-width:0"><div class="fl">${l}</div><div class="fv">${v}</div><div class="fs">${sub||'&nbsp;'}</div></div></div>`;
+  $('#chips').innerHTML=chip('sun',COL.sun,'Solar',fmtW(m.pv),m.pv>15?'erzeugt':'')+chip('pylon',COL.grid,'Netz',fmtW(Math.abs(m.grid)),imp?'Bezug':m.ge>15?'Einspeisung':'ausgeglichen')+
+    chip('battery',COL.bat,'Batterie',m.soc==null?'–':Math.round(m.soc)+' %',m.bc>15?'lädt '+fmtW(m.bc):m.bd>15?'entlädt '+fmtW(m.bd):'bereit')+
+    chip('fan',COL.hp,'Heizung',fmtW(m.hp),m.hp>15?'läuft':'aus')+chip('home',COL.base,'Haushalt',fmtW(m.base),'Rest')+
+    chip('car',COL.car,'Auto',fmtW(m.car),wbc?(m.car>50?'lädt':'verbunden'):'frei');
+
+  // Status + Tageszusammenfassung
+  {const T0=S.stat,w=Object.values(S.st).find(x=>x.entity_id.startsWith('weather.'));
+   const wt=w?w.attributes.temperature:null,ic={sunny:'☀️','clear-night':'🌙',cloudy:'☁️',partlycloudy:'⛅',rainy:'🌧️',pouring:'🌧️',snowy:'❄️',fog:'🌫️',windy:'💨',lightning:'⛈️'}[w&&w.state]||'🌡️';
+   const f=v=>v.toFixed(2).replace('.',',');
+   $('#stpills').innerHTML=`<span class="${S.demo||S.ws?'g':'r'}">${ico('bolt','currentColor',16)} In Betrieb</span><span class="b">${ico('pylon','currentColor',16)} ${imp?'Netzbezug':m.ge>15?'Einspeisung':'Netzgekoppelt'}</span>`;
+   $('#sumcard').innerHTML=`<div class="card sumc"><div class="sh"><span>${wt!=null?ic+' '+Math.round(wt)+' °C':'Heute'}</span><span class="rp">Heute</span></div><div class="sk">
+     <div><b>${T0?f(T0.pvy):'–'}</b><small>kWh</small><span>Energieerzeugung</span></div>
+     <div><b>${T0?f(Math.max(0,T0.pvy-T0.exp+T0.imp)):'–'}</b><small>kWh</small><span>Energieverbrauch</span></div>
+     <div><b>${T0?f(T0.rev+T0.save):'–'}</b><small>€</small><span>Stromerträge</span></div></div></div>`}
+  // Banner (Rauchmelder)
+  const smoke=Object.values(S.st).filter(x=>x.entity_id.startsWith('binary_sensor.')&&x.attributes.device_class==='smoke'&&x.state==='on');
+  $('#banner').innerHTML=smoke.length?`<div class="banner">🚨 Rauchalarm: ${smoke.map(x=>esc(x.attributes.friendly_name)).join(', ')}</div>`:'';
+
+  // Pills
+  const all=Object.values(S.st);
+  const lon=all.filter(x=>x.entity_id.startsWith('light.')&&x.state==='on').length;
+  const heating=all.filter(x=>x.entity_id.startsWith('climate.')&&x.attributes.hvac_action==='heating').length;
+  const cov=all.filter(x=>x.entity_id.startsWith('cover.')&&x.state!=='closed'&&x.state!=='unavailable').length;
+  const auta=m.home>0?Math.min(100,Math.max(0,(1-m.gi/m.home)*100)):100;
+  $('#pills').innerHTML=`<span class="pill">💡 ${lon} Lichter an</span><span class="pill">🔥 ${heating} heizen</span>${cov?'<span class="pill">🚪 Tor offen</span>':''}`;
+
+  // Woher kommt der Strom
+  const rows=[['🏠 Haushalt',m.base],['♨️ Wärmepumpe',m.hp],['🚗 Auto laden',m.car],['🔋 Batterie laden',m.bc],['🔌 Einspeisung',m.ge]].filter(r=>r[1]>10);
+  $('#src').innerHTML=rows.length?rows.map(([n,v])=>`<div class="row"><div class="t"><b>${n}</b><span>${fmtW(v)} · ☀️ ${Math.round(m.sh.sun*100)} % · 🔋 ${Math.round(m.sh.bat*100)} % · 🔌 ${Math.round(m.sh.grid*100)} %</span></div>
+    <div class="bar"><i style="width:${m.sh.sun*100}%;background:var(--sun)"></i><i style="width:${m.sh.bat*100}%;background:var(--bat)"></i><i style="width:${m.sh.grid*100}%;background:var(--grid)"></i></div></div>`).join(''):'<div class="sub">Gerade keine Verbraucher aktiv.</div>';
+
+  // Heute
+  const st=(l,v,u)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v}<small> ${u}</small></div></div>`;
+  const T=S.stat;
+  $('#today').innerHTML=T?(()=>{const sc=T.imp+T.pvy-T.exp;const a=sc>0?Math.max(0,Math.min(100,(1-T.imp/sc)*100)):0;const e=T.pvy>0?Math.max(0,Math.min(100,(1-T.exp/T.pvy)*100)):0;
+    return st('🔌 Bezug',T.imp.toFixed(1),'kWh')+st('⬆️ Einspeisung',T.exp.toFixed(1),'kWh')+st('🌿 Autarkie ≈',Math.round(a),'%')+st('♻️ Eigenverbrauch',Math.round(e),'%')})():'<div class="sub" style="grid-column:1/-1">Lade Tageswerte …</div>';
+
+  // Details
+  let s=st('Solar',(m.pv/1000).toFixed(2),'kW')+st('Verbrauch',(m.home/1000).toFixed(2),'kW')+
+    st(imp?'Netzbezug':'Einspeisung',(Math.abs(m.grid)/1000).toFixed(2),'kW')+st(ch?'Batterie lädt':'Batterie entlädt',(Math.abs(m.batt)/1000).toFixed(2),'kW');
+  CFG.batteries.forEach(b=>{if(has(b.soc))s+=st(b.name,Math.round(num(b.soc)),'%')});
+  CFG.extra.forEach(x=>{if(has(x.id))s+=st(x.label,Math.round(num(x.id)),x.unit)});
+  $('#stats').innerHTML=s;
+  renderCost();
+  drawChart();
+}
+
+/* ====== Verlauf & Tageswerte ====== */
+const SUMKEYS=()=>[...CFG.pv,CFG.grid.id,CFG.homeSensor];
+async function loadHistory(){
+  const n=96,dt=900000,end=Date.now(),start=end-n*dt;
+  let raw={};
+  if(S.demo){SUMKEYS().forEach((k,i)=>{raw[k]=[];for(let j=0;j<=n;j++){const t=start+j*dt,hr=new Date(t).getHours()+new Date(t).getMinutes()/60;const sun=Math.max(0,Math.sin((hr-6.5)/12*Math.PI));
+      const v=k===CFG.homeSensor?500+Math.abs(Math.sin(j/5))*900+(hr>17&&hr<21?1200:0):k===CFG.grid.id?(600+Math.sin(j/4)*300)-sun*3400:sun*(i?1900:2300);raw[k].push({t,v})}});}
+  else{
+    const r=await send({type:'history/history_during_period',start_time:new Date(start).toISOString(),end_time:new Date(end).toISOString(),entity_ids:SUMKEYS(),minimal_response:true,no_attributes:true,significant_changes_only:false}).catch(()=>({}));
+    SUMKEYS().forEach(k=>{raw[k]=(r[k]||[]).map(e=>({t:(e.lu||e.lc||0)*1000,v:parseFloat(e.s)})).filter(e=>e.t&&!isNaN(e.v))});
+  }
+  const samp=k=>{const a=raw[k],o=[];let p=0,last=a.length?a[0].v:0;for(let j=0;j<n;j++){const t=start+j*dt;while(p<a.length&&a[p].t<=t){last=a[p].v;p++}o.push(last)}return o};
+  const pvs=CFG.pv.map(samp),pv=pvs[0].map((_,j)=>pvs.reduce((a,x)=>a+Math.max(0,x[j]),0));
+  S.hist={start,dt,n,pv,grid:samp(CFG.grid.id).map(v=>v*CFG.grid.sign),home:samp(CFG.homeSensor)};
+  drawChart();
+}
+const hm=x=>{const p=String(x).split(':');return +p[0]+(+p[1]||0)/60};
+const TAR=()=>S.st[CFG.tariff.id];
+function slotRate(date){const t=TAR();const h=date.getHours()+date.getMinutes()/60;const sl=t&&t.attributes.timeslots;
+  if(sl)for(const sx of sl)for(const r of (sx.activation_rules||[])){const f=hm(r.from_time),to=hm(r.to_time)||24;if(f<to?(h>=f&&h<to):(h>=f||h<to))return{rate:parseFloat(sx.rate)/100,name:sx.name};}
+  return{rate:t&&!isNaN(+t.state)?+t.state:0.3,name:''}}
+async function loadStats(){
+  const rq=S.rq=(S.rq||0)+1;
+  const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1),r0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-62);const H={};
+  const ids=[...CFG.stats.pv,CFG.stats.imp,CFG.stats.exp];
+  if(S.demo){ids.forEach((id,i)=>{H[id]=[];for(let t=r0.getTime();t<=now.getTime();t+=3600000){const h=new Date(t).getHours();const sun=Math.max(0,Math.sin((h-6.5)/12*Math.PI));
+    const v=id===CFG.stats.imp?(.12+(h>17&&h<22?.8:0)+(h<5?.4:0))*(.8+((t/3600000)%7)/20):id===CFG.stats.exp?sun*1.1:sun*(i?.8:1.2);H[id].push({start:t,change:v})}})}
+  else{const r=await send({type:'recorder/statistics_during_period',start_time:r0.toISOString(),statistic_ids:ids,period:'hour',types:['change']}).catch(()=>null);
+    if(rq!==S.rq)return;if(!r){if(!S.stat&&$('#aus'))$('#aus').innerHTML='<div class="sub" style="padding:8px">Auswertung konnte nicht geladen werden – neuer Versuch folgt.</div>';return}ids.forEach(id=>H[id]=(r[id]||[]).map(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;return{start:t,change:x.change||0}}))}
+  S.stat=calcStats(H,now);if(S.ready){renderEnergy();renderAus()}
+  loadLong(rq);
+}
+async function loadLong(rq){ // Tageswerte bis 2 Jahre zurück (für 90 Tage / Jahr)
+  const now=new Date(),y0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-730);const ids=[...CFG.stats.pv,CFG.stats.imp,CFG.stats.exp],L={};
+  const add=(id,t,v)=>{const d=new Date(t).setHours(0,0,0,0);const q=L[d]||(L[d]={t:d,pv:0,imp:0,exp:0});if(CFG.stats.pv.includes(id))q.pv+=v;else if(id===CFG.stats.imp)q.imp+=v;else q.exp+=v};
+  if(S.demo){ids.forEach((id,i)=>{for(let t=y0.getTime();t<now.getTime();t+=864e5){const m=new Date(t).getMonth(),sun=.25+.75*Math.max(0,Math.cos((m-5.5)/12*2*Math.PI)),v=id===CFG.stats.imp?(6+(1-sun)*14)*(.85+((t/864e5)%5)/16):id===CFG.stats.exp?sun*14*.55:sun*(i?9:14)*(.7+((t/864e5)%4)/8);add(id,t,v)}})}
+  else{const r=await send({type:'recorder/statistics_during_period',start_time:y0.toISOString(),statistic_ids:ids,period:'day',types:['change']}).catch(()=>null);
+    if(!r)return;ids.forEach(id=>(r[id]||[]).forEach(x=>{let t=typeof x.start==='number'?x.start:Date.parse(x.start);if(t<1e12)t*=1000;add(id,t,x.change||0)}))}
+  if(rq!==S.rq)return;S.long=Object.values(L).sort((a,b)=>a.t-b.t);if(S.ready)renderAus();
+}
+function calcStats(H,now){
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const maps=ids=>{const m={};ids.forEach(id=>(H[id]||[]).forEach(x=>m[x.start]=(m[x.start]||0)+x.change));return m};
+  const pv=maps(CFG.stats.pv),imp=maps([CFG.stats.imp]),exp=maps([CFG.stats.exp]);
+  const keys=[...new Set([...Object.keys(pv),...Object.keys(imp),...Object.keys(exp)])].map(Number).sort((a,b)=>a-b);
+  const z=()=>({pvy:0,imp:0,exp:0,cost:0,rev:0,save:0}),D=z(),M=z(),days={},EX=CFG.tariff.export,m0=new Date(now.getFullYear(),now.getMonth(),1).getTime(),dly={};
+  keys.forEach(t=>{const r=slotRate(new Date(t)).rate,p=pv[t]||0,i=imp[t]||0,e=exp[t]||0;
+    const add=o=>{o.pvy+=p;o.imp+=i;o.exp+=e;o.cost+=i*r;o.rev+=e*EX;o.save+=Math.max(0,p-e)*r};
+    if(t>=m0){add(M);const dk=new Date(t).getDate();days[dk]=(days[dk]||0)+(e*EX-i*r)}if(t>=d0)add(D);
+    const ds=new Date(t).setHours(0,0,0,0),q=dly[ds]||(dly[ds]={t:ds,pv:0,imp:0,exp:0,cost:0,rev:0});q.pv+=p;q.imp+=i;q.exp+=e;q.cost+=i*r;q.rev+=e*EX});
+  const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const tf=TAR(),ag=tf&&tf.attributes.agreements&&(tf.attributes.agreements.find(a=>a.is_active)||tf.attributes.agreements[0]);
+  const fixedM=ag&&ag.standing_charge_gross_rates&&ag.standing_charge_gross_rates[0]?parseFloat(ag.standing_charge_gross_rates[0].gross_eur_per_month):0;
+  D.fixed=fixedM/dim;M.fixed=fixedM/dim*((now.getDate()-1)+(now.getHours()+now.getMinutes()/60)/24);
+  return{...D,month:M,days,dim,fixedM,daily:Object.values(dly).sort((x,y)=>x.t-y.t)};
+}
+
+function drawChart(){
+  const H=S.hist;const el=$('#chart');if(!H||!el)return;
+  const W=360,Ht=180,L=34,B=22,T=8,R=6,cw=W-L-R,ch=Ht-B-T;
+  const all=[...H.pv,...H.grid,...H.home];let mx=Math.max(500,...all),mn=Math.min(0,...all);
+  mx=Math.ceil(mx/1000)*1000;mn=Math.floor(mn/1000)*1000;
+  const X=i=>L+i/(H.n-1)*cw,Y=v=>T+(1-(v-mn)/(mx-mn))*ch;
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  let g='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></linearGradient></defs>';
+  for(let v=mn;v<=mx;v+=1000)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v===0?.3:.07})"/><text x="${L-5}" y="${Y(v)+3}" font-size="9" fill="#8b93b8" text-anchor="end">${v/1000}k</text>`;
+  for(let i=0;i<H.n;i+=16){const t=new Date(H.start+i*H.dt);g+=`<text x="${X(i)}" y="${Ht-6}" font-size="9" fill="#8b93b8" text-anchor="middle">${t.getHours()}:00</text>`}
+  g+=`<path d="${line(H.pv)} L${X(H.n-1)} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="url(#sg)"/><path d="${line(H.pv)}" fill="none" stroke="#fbbf24" stroke-width="2"/>`;
+  g+=`<path d="${line(H.home)}" fill="none" stroke="#a78bfa" stroke-width="2"/><path d="${line(H.grid)}" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  g+='<line id="cx" y1="'+T+'" y2="'+(T+ch)+'" stroke="#fff" stroke-opacity=".5" style="display:none"/>';
+  el.innerHTML=g;
+  el.onpointermove=e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;const i=Math.max(0,Math.min(H.n-1,Math.round((x-L)/cw*(H.n-1))));
+    const c=el.querySelector('#cx');c.style.display='';c.setAttribute('x1',X(i));c.setAttribute('x2',X(i));
+    const t=new Date(H.start+i*H.dt);$('#tip').innerHTML=`<b style="color:#eef1ff">${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}</b> · ☀️ ${fmtW(H.pv[i])} · 🏠 ${fmtW(H.home[i])} · 🔌 ${fmtW(H.grid[i])}`};
+  el.onpointerleave=()=>{const c=el.querySelector('#cx');if(c)c.style.display='none'};
+  if(!$('#tip').textContent)$('#tip').textContent='Tippe in das Diagramm für Details.';
+}
+
+/* ====== Auto & Wallbox ====== */
+function ring(p,color){const r=48,c=2*Math.PI*r;return `<svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" style="filter:drop-shadow(0 0 6px ${color});transition:.6s"/></svg>`}
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const ct=r=>(r*100).toFixed(1).replace('.',',')+' ct';
+const hh=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function renderCost(){
+  const t=TAR(),T=S.stat;if(!t){$('#tariff').innerHTML='<div class="card sub">Kein Stromtarif-Sensor gefunden.</div>';$('#costs').innerHTML='';$('#costExtra').innerHTML='';return}
+  const m=energyModel(),cur=slotRate(new Date()),EX=CFG.tariff.export;
+  let nx=null;for(let k=0;k<=96;k++){const d=new Date(Math.ceil(Date.now()/900000)*900000+k*900000);const x=slotRate(d);if(Math.abs(x.rate-cur.rate)>1e-6){nx={d,x};break}}
+  const live=m.gi/1000*cur.rate-m.ge/1000*EX;
+  const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate),mn=Math.min(...rates),mx=Math.max(...rates);
+  const col=r=>r<=mn+1e-6?'#34d399':r>=mx-1e-6?'#fb923c':'#fbbf24';
+  const nowp=(new Date().getHours()+new Date().getMinutes()/60)/24*100;
+  $('#tariff').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div><div class="sub">Aktueller Strompreis</div><div class="hpbig" style="color:${col(cur.rate)}">${(cur.rate*100).toFixed(1).replace('.',',')}<small style="font-size:15px;color:var(--mut);font-weight:600"> ct/kWh</small></div><span class="pill">${esc(cur.name==='GO'?'Go-Tarif (günstig)':cur.name==='STANDARD'?'Standard-Tarif':cur.name||'Tarif')}</span></div>
+    <div style="text-align:right"><div class="sub">Kosten jetzt</div><div class="fv" style="font-size:24px;color:${live<=0?'#34d399':'#f87171'}">${live<=0?'+':'−'}${Math.abs(live).toFixed(2).replace('.',',')} €/h</div><div class="sub">${live<=0?'Du verdienst gerade':m.gi>15?'vom Netz bezogen':'ausgeglichen'}</div></div></div>
+    <div class="tbar">${rates.map(r=>`<i style="height:${28+(r-mn)/(mx-mn||1)*72}%;background:${col(r)}"></i>`).join('')}<div class="tnow" style="left:${nowp}%"></div></div>
+    <div class="tlab"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+    <div class="sub" style="margin-top:10px">${nx?`Ab ${hh(nx.d)} Uhr: <b style="color:var(--tx)">${ct(nx.x.rate)}</b> (${nx.x.rate<cur.rate?'günstiger':'teurer'}) · `:''}Einspeisung ${ct(EX)}</div></div>`;
+  if(!T){$('#costs').innerHTML='<div class="sub" style="padding:8px">Lade Kosten …</div>';$('#costExtra').innerHTML='';return}
+  const blk=(title,o,note)=>{const net=o.rev-o.cost-o.fixed;return `<div class="card"><div class="sub" style="font-weight:700;color:var(--tx)">${title}</div><div class="kv2">
+    <span>Strombezug · ${o.imp.toFixed(1)} kWh</span><span class="neg">−${eur(o.cost)}</span>
+    <span>Einspeisung · ${o.exp.toFixed(1)} kWh</span><span class="posc">+${eur(o.rev)}</span>
+    <span>Grundgebühr${note||''}</span><span class="neg">−${eur(o.fixed)}</span>
+    <span class="sum">Saldo</span><span class="sum ${net>=0?'posc':'neg'}">${net>=0?'+':'−'}${eur(Math.abs(net))}</span></div>
+    <div class="sub" style="margin-top:10px">☀️ Solar spart dir ${eur(o.save)}</div></div>`};
+  $('#costs').innerHTML=blk('Heute',T);
+  // Tagesbilanz Monat
+  const now=new Date(),dn=now.getDate(),vals=[...Array(dn)].map((_,i)=>(T.days[i+1]||0)-T.fixedM/T.dim);
+  const ab=Math.max(1,...vals.map(Math.abs)),W=360,Hh=110,bw=(W-20)/T.dim;
+  const bars=vals.map((v,i)=>{const h=Math.abs(v)/ab*42,x=10+i*bw;return `<rect x="${x+1}" y="${v>=0?55-h:55}" width="${bw-2}" height="${Math.max(1.5,h)}" rx="2.5" fill="${v>=0?'#34d399':'#f87171'}" opacity="${i===dn-1?1:.7}"/>`}).join('');
+  const bal=has(CFG.tariff.balance)?num(CFG.tariff.balance):null,gas=has(CFG.tariff.gas)?num(CFG.tariff.gas):null;
+  setH($('#costExtra'),`<details class="dt"><summary>Monat, Konto &amp; Tagesbilanz</summary>${blk('Dieser Monat',T.month,' (anteilig)')}<div class="card" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">Tagesbilanz inkl. Grundgebühr</div><svg viewBox="0 0 ${W} ${Hh}" style="width:100%;margin-top:6px"><line x1="10" x2="${W-10}" y1="55" y2="55" stroke="rgba(255,255,255,.2)"/>${bars}<text x="10" y="106" font-size="9" fill="#8b93b8">1.</text><text x="${W-10}" y="106" font-size="9" fill="#8b93b8" text-anchor="end">${T.dim}.</text></svg></div>
+    <div class="stats">${bal!=null?`<div class="card stat"><div class="l">Octopus-Konto</div><div class="v" style="font-size:22px">${eur(bal)}</div></div>`:''}<div class="card stat"><div class="l">Grundgebühr / Monat</div><div class="v" style="font-size:22px">${eur(T.fixedM)}</div></div>${gas!=null?`<div class="card stat"><div class="l">Gaspreis</div><div class="v" style="font-size:22px">${gas.toFixed(3).replace('.',',')}<small> €/m³</small></div></div>`:''}</div></details>`);
+}
+function renderCar(){
+  learnCar();const W=CFG.wallbox,p=has(W.power)?pw(W.power):0,cn=connCar();
+  const conn=has(W.connected)&&S.st[W.connected].state==='on';
+  const mode=S.st[W.mode];const labels={off:'Aus',pv:'Solar',minpv:'Min + Solar',now:'Schnell',smart:'Smart'};
+  const m=energyModel();
+  $('#wb').innerHTML=`<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="font-weight:700;font-size:18px">🔌 Wallbox</div><div class="sub">${conn?(p>50?'lädt gerade':'Fahrzeug verbunden')+(cn?' · '+esc(cn):''):'kein Fahrzeug verbunden'}</div></div><div class="hpbig" style="color:var(--car)">${fmtW(p)}</div></div>
+    ${p>50&&m.T>0?`<div class="bar" style="margin-top:12px"><i style="width:${m.sh.sun*100}%;background:var(--sun)"></i><i style="width:${m.sh.bat*100}%;background:var(--bat)"></i><i style="width:${m.sh.grid*100}%;background:var(--grid)"></i></div><div class="sub" style="margin-top:4px">☀️ ${Math.round(m.sh.sun*100)} % Sonne · 🔋 ${Math.round(m.sh.bat*100)} % Batterie · 🔌 ${Math.round(m.sh.grid*100)} % Netz</div>`:''}
+    <div class="kv" style="margin-top:12px"><span>Geladen (Sitzung)</span><span>${has(W.energy)?(+num(W.energy)).toFixed(1)+' kWh':'–'}</span><span>Max. Ladestrom</span><span>${has(W.maxcur)?S.st[W.maxcur].state+' A':'–'}</span></div>
+    ${S.st[W.vehicle]?`<div class="sub" style="margin-top:12px">Fahrzeug an der Wallbox</div><div class="btnrow">${CFG.cars.map((c,i)=>`<button data-car="${i}" class="${cn===c.name?'sel':''}">${esc(c.name.replace('Leapmotor','LM'))}</button>`).join('')}<button data-car="-1" class="${S.st[W.vehicle].state==='null'?'sel':''}">Keins</button></div>`:''}
+    ${mode&&mode.attributes.options?`<div class="sub" style="margin-top:12px">Lademodus</div><div class="btnrow" data-sel="${W.mode}">${mode.attributes.options.map(o=>`<button data-opt="${esc(o)}" class="${o===mode.state?'sel':''}">${labels[o]||o}</button>`).join('')}</div>`:''}</div>`;
+  $('#cars').innerHTML=CFG.cars.map(c=>{
+    if(!has(c.soc))return `<div class="card carcard"><div><div class="nm" style="font-weight:700">${esc(c.name)}</div><div class="sub">keine Daten</div></div></div>`;
+    const soc=num(c.soc),cp=has(c.power)?pw(c.power):0,cap=has(c.cap)?num(c.cap):0;
+    const col=soc<20?'#ef4444':soc<40?'#fbbf24':c.color;
+    const kwh=cap?` · ${(cap*soc/100).toFixed(0)} kWh`:'';
+    return `<div class="card carcard"><div class="ring">${ring(soc,col)}<div class="c"><div>${Math.round(soc)}<small>%${kwh}</small></div></div></div>
+      <div style="flex:1"><div class="nm" style="font-weight:700;font-size:17px">🚗 ${esc(c.name)} ${cn===c.name?'<span class="pill">🔌 angeschlossen</span>':''} ${cp>0?'<span class="pill heat">⚡ lädt</span>':''}</div>
+      <div class="kv" style="margin-top:8px"><span>Reichweite</span><span>${has(c.range)?Math.round(num(c.range))+' km':'–'}</span><span>Ladelimit</span><span>${has(c.limit)?Math.round(num(c.limit))+' %':'–'}</span><span>Kilometerstand</span><span>${has(c.km)?Math.round(num(c.km)).toLocaleString('de-DE')+' km':'–'}</span><span>Temperatur</span><span>${has(c.temp)?num(c.temp).toFixed(0)+' °C':'–'}</span>${cp>0?`<span>Ladeleistung</span><span>${fmtW(cp)}</span>`:''}${has(c.costTotal)&&has(c.kwhTotal)&&num(c.kwhTotal)>0?`<span>Ladekosten gesamt</span><span>${eur(num(c.costTotal))} · Ø ${(num(c.costTotal)/num(c.kwhTotal)*100).toFixed(1).replace('.',',')} ct/kWh</span>`:''}</div></div></div>`}).join('');
+  renderCarStats();
+}
+
+function renderCarStats(){
+  const el=$('#carstats');if(!el)return;const W=CFG.wallbox;
+  const L=CFG.cars.filter(c=>has(c.kwhTotal)&&num(c.kwhTotal)>0).map(c=>({c,k:num(c.kwhTotal),e:has(c.costTotal)?num(c.costTotal):0}));
+  if(!L.length){el.innerHTML='';return}
+  const tot=L.reduce((a,x)=>a+x.k,0),mx=Math.max(...L.map(x=>x.k)),cn=connCar(),sess=has(W.energy)?num(W.energy):0,f=v=>v.toFixed(0).replace('.',',');
+  el.innerHTML=`<h2>Wer hat wie viel geladen?</h2><div class="card">${L.map(x=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><b>${esc(x.c.name)}</b><span><b>${f(x.k)} kWh</b> · ${eur(x.e)} · ${Math.round(x.k/tot*100)} %</span></div><div class="bar" style="margin-top:6px"><i style="width:${x.k/mx*100}%;background:${x.c.color}"></i></div></div>`).join('')}
+    <div class="sub" style="margin-top:8px">Gesamt ${f(tot)} kWh seit Aufzeichnung (Daten aus evcc)${cn&&sess>0?` · aktuelle Ladung ${sess.toFixed(1).replace('.',',')} kWh → ${esc(cn)}`:''}</div></div>`}
+/* ====== Fahrzeug an der Wallbox ====== */
+const CARMAP=()=>{try{return JSON.parse(localStorage.getItem('ha_carmap')||'{}')}catch(e){return{}}};
+const setCarMap=m=>localStorage.setItem('ha_carmap',JSON.stringify(m));
+const carOpt=n=>Object.keys(CARMAP()).find(o=>CARMAP()[o]===n);
+const connCar=()=>{const v=S.st[CFG.wallbox.vehicle];return v?(CARMAP()[v.state]||null):null};
+function learnCar(){ // erkennt automatisch, welches Auto gerade lädt
+  const W=CFG.wallbox,v=S.st[W.vehicle];if(!v||!v.state||v.state==='null'||v.state==='unknown'||v.state==='unavailable')return;
+  if(CARMAP()[v.state]||!(has(W.power)&&pw(W.power)>50))return;
+  const act=CFG.cars.filter(c=>has(c.power)&&pw(c.power)>50);
+  if(act.length===1){const m=CARMAP();if(!Object.values(m).includes(act[0].name)){m[v.state]=act[0].name;setCarMap(m)}}}
+function carPick(i){
+  const W=CFG.wallbox,v=S.st[W.vehicle];if(!v)return;
+  if(i<0){call('select','select_option',{option:'null'},{entity_id:W.vehicle});return}
+  const c=CFG.cars[i],o=carOpt(c.name);
+  if(o)call('select','select_option',{option:o},{entity_id:W.vehicle});else openSheet('carmap',i)}
+function renderCarMapSheet(i){
+  const c=CFG.cars[i],v=S.st[CFG.wallbox.vehicle];if(!c||!v){$('#sheet').close();return}
+  const m=CARMAP(),opts=(v.attributes.options||[]).filter(o=>o!=='null'&&!m[o]);
+  $('#shT').textContent=c.name+' zuordnen';
+  $('#shB').innerHTML=`<div class="sub" style="margin-bottom:10px;line-height:1.5">Die Wallbox (evcc) nennt ihre Fahrzeuge nur „db:19“, „db:20“ … Wähle einmalig, welche Nummer zu <b>${esc(c.name)}</b> gehört. Tipp: Lädt das Auto gerade, erkennt die App die Zuordnung auch von selbst.</div>`
+    +(opts.length?opts.map(o=>`<button class="btn g" style="width:100%;margin-bottom:8px" data-cmap="${esc(o)}" data-ci="${i}">${esc(o)}${v.state===o?' · aktuell gewählt':''}</button>`).join(''):'<div class="empty">Alle Nummern sind schon zugeordnet</div>')
+    +(Object.keys(m).length?`<button class="btn g" style="width:100%;margin-top:6px;opacity:.7" data-cmapreset="1">Alle Zuordnungen zurücksetzen</button>`:'')}
+/* ====== Wärmepumpe ====== */
+function renderHP(){
+  const m=energyModel(),H=CFG.heatpump,sun=Math.round(m.sh.sun*100);
+  const out=Object.values(S.st).find(x=>x.entity_id.startsWith('weather.'));
+  const ot=out?out.attributes.temperature:(has(CFG.cars[0].temp)?num(CFG.cars[0].temp):null);
+  const max=Math.max(1000,...H.units.map(u=>has(u.id)?pw(u.id):0));
+  $('#hpcard').innerHTML=`<div class="card" style="margin-bottom:12px"><div class="hp"><div><div class="sub">♨️ ${H.name} · Stromaufnahme</div><div class="hpbig" style="color:var(--heat)">${fmtW(m.hp)}</div><div class="sub">${m.hp>15?`☀️ ${sun} % Sonnenstrom`:'aus / Standby'}${ot!=null?` · Außen ${(+ot).toFixed(0)} °C`:''}</div></div>
+    <div style="display:grid;gap:8px">${H.units.filter(u=>has(u.id)).map(u=>`<div><div class="t" style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(u.name)}</span><span class="sub">${fmtW(pw(u.id))}</span></div><div class="bar"><i style="width:${Math.min(100,pw(u.id)/max*100)}%;background:linear-gradient(90deg,#fb923c,#f43f5e)"></i></div></div>`).join('')}</div></div></div>`;
+}
+function renderWx(){
+  const w=Object.values(S.st).find(x=>x.entity_id.startsWith('weather.'));const el=$('#wx');
+  const t=w?w.attributes.temperature:(has(CFG.cars[0].temp)?num(CFG.cars[0].temp):null);
+  if(t==null){el.hidden=true;return}el.hidden=false;
+  const ic={sunny:'☀️','clear-night':'🌙',cloudy:'☁️',partlycloudy:'⛅',rainy:'🌧️',pouring:'🌧️',snowy:'❄️',fog:'🌫️',windy:'💨',lightning:'⛈️'}[w&&w.state]||'🌡️';
+  el.textContent=`${ic} ${Math.round(t)}°`;
+}
+function renderScenes(){
+  const sc=Object.values(S.st).filter(x=>(x.entity_id.startsWith('scene.')||x.entity_id.startsWith('script.'))&&x.state!=='unavailable').slice(0,16);
+  $('#scenes').innerHTML=sc.length?`<h2 style="margin-top:4px">Szenen</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:14px">${sc.map(x=>`<div class="card tile scene" data-scene="${x.entity_id}"><div class="ic">${x.entity_id.startsWith('scene')?'🎬':'▶️'}</div><div class="nm" style="margin:0;font-size:13px">${esc(x.attributes.friendly_name||x.entity_id)}</div></div>`).join('')}</div>`:'';
+}
+
+/* ====== Heizung ====== */
+function renderHeat(){
+  const cl=Object.values(S.st).filter(s=>s.entity_id.startsWith('climate.')&&s.state!=='unavailable');
+  const heating=cl.filter(c=>c.attributes.hvac_action==='heating').length;
+  const temps=cl.map(c=>c.attributes.current_temperature).filter(t=>typeof t==='number');
+  const avg=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:0;
+  $('#heatStats').innerHTML=`<div class="card stat"><div class="l">Ø Temperatur</div><div class="v">${avg.toFixed(1)}<small> °C</small></div></div>
+   <div class="card stat"><div class="l">Heizen aktiv</div><div class="v">${heating}<small> / ${cl.length}</small></div></div>
+   <div class="card stat"><div class="l">Alle</div><div style="margin-top:8px;display:flex;gap:8px"><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="-1">−1°</button><button class="rb" style="width:auto;padding:0 10px;height:34px;border-radius:12px;font-size:12px" data-all="1">+1°</button></div></div>`;
+  $('#heatGrid').innerHTML=cl.sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||'')).map(c=>thermCard(c)).join('')||'<div class="empty">Keine Thermostate gefunden</div>';
+}
+function thermCard(c){
+    const a=c.attributes,id=c.entity_id,t=a.temperature,cur=a.current_temperature,act=a.hvac_action;
+    const modes=(a.hvac_modes||[]);
+    const pill=act==='heating'?'<span class="pill heat">heizt</span>':act==='cooling'?'<span class="pill cool">kühlt</span>':`<span class="pill">${esc(c.state)}</span>`;
+    return `<div class="card therm ${act==='heating'?'heating':''}" data-id="${id}">
+      <div class="top"><span class="nm">${esc(a.friendly_name||id)}</span>${pill}</div>
+      <div class="sub">${esc(areaOf(id))}</div>
+      <div class="cur">${cur!=null?cur.toFixed(1):'–'}<small> °C</small></div>
+      <div class="ctl"><button class="rb" data-t="-0.5">−</button><div class="sp">${t!=null?'→ '+(+t).toFixed(1)+' °C':'—'}</div><button class="rb" data-t="0.5">+</button></div>
+      ${modes.length>1?`<div class="modes">${modes.map(x=>`<button data-m="${esc(x)}" class="${x===c.state?'sel':''}">${{heat:'Heizen',auto:'Auto',off:'Aus',cool:'Kühlen',dry:'Trocken',fan_only:'Lüfter',heat_cool:'Auto'}[x]||x}</button>`).join('')}</div>`:''}
+    </div>`}
+
+
+/* ====== Räume ====== */
+const ROOM_SKIP=/mobil|ungekl|unassign/i;
+function roomData(){
+  const R={};
+  Object.values(S.st).forEach(x=>{const id=x.entity_id,ar=S.ents[id];if(!ar||!S.areas[ar]||S.hiddenEnt[id]||ROOM_SKIP.test(S.areas[ar]))return;
+    const d=id.split('.')[0],r=R[ar]||(R[ar]={id:ar,name:S.areas[ar],lights:[],clim:[],cover:[],sw:[],temp:null,open:[]});
+    if(x.state==='unavailable'&&d!=='light')return;
+    if(d==='light'||(d==='switch'&&CFG.lightSwitch.test(x.attributes.friendly_name||id)&&!CFG.hide.test(id)))r.lights.push(x);
+    else if(d==='climate'&&x.state!=='unavailable')r.clim.push(x);
+    else if(d==='cover')r.cover.push(x);
+    else if(d==='switch'&&!CFG.hide.test(id)&&x.state!=='unknown')r.sw.push(x);
+    else if(d==='sensor'&&x.attributes.device_class==='temperature'&&has(id)&&!isNaN(+x.state)&&r.temp==null)r.temp=+x.state;
+    else if(d==='binary_sensor'&&['window','door','opening','garage_door'].includes(x.attributes.device_class)&&x.state==='on'&&!ALERT_IGN.test(id+(x.attributes.friendly_name||'')))r.open.push(x)});
+  Object.values(R).forEach(r=>{const t=r.clim.map(c=>c.attributes.current_temperature).filter(v=>typeof v==='number');if(t.length)r.temp=t.reduce((a,b)=>a+b,0)/t.length;
+    r.lon=r.lights.filter(l=>l.state==='on').length;r.heat=r.clim.some(c=>c.attributes.hvac_action==='heating');
+    r.n=r.lights.length+r.clim.length+r.cover.length+r.sw.length});
+  return Object.values(R).filter(r=>r.n>0)}
+function renderRooms(){
+  const R=roomData(),el=$('#rooms');if(!el)return;
+  const groups={};R.forEach(r=>{const f=S.areaFl[r.id],k=f&&S.floors[f]?f:'_';(groups[k]||(groups[k]=[])).push(r)});
+  const keys=Object.keys(groups).sort((a,b)=>(a==='_')-(b==='_')||((S.floors[a]||{}).level||0)-((S.floors[b]||{}).level||0));
+  el.innerHTML=keys.map(k=>`<div class="flr">${esc(k==='_'?(keys.length>1?'Weitere Bereiche':'Räume'):S.floors[k].name)}</div><div class="rgrid">${groups[k].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<div class="card room ${r.lon?'lit':''}" data-room="${r.id}">
+    ${r.lights.length?`<button class="rl ${r.lon?'on':''}" data-rl="${r.id}" aria-label="Licht">${ico('bulb','currentColor',18)}</button>`:''}
+    <div class="rn">${esc(r.name)}</div>
+    <div class="rm">${r.temp!=null?`<span>🌡️ ${r.temp.toFixed(1).replace('.',',')}°</span>`:''}${r.heat?'<span style="color:#fdba74">♨️ heizt</span>':''}${r.lights.length?`<span>💡 ${r.lon}/${r.lights.length}</span>`:''}${r.open.length?`<span style="color:#fbbf24">🪟 offen</span>`:''}${r.cover.length?`<span>🚪 ${r.cover.filter(c=>c.state!=='closed').length?'offen':'zu'}</span>`:''}</div></div>`).join('')}</div>`).join('')||'<div class="empty">Keine Räume mit Geräten gefunden</div>';
+  const lo=Object.values(S.st).filter(x=>isLightEnt(x)&&x.state==='on').length,gar=Object.values(S.st).filter(x=>x.entity_id.startsWith('cover.')&&x.attributes.device_class==='garage'&&x.state!=='closed'&&x.state!=='unavailable');
+  $('#qa').innerHTML=(lo||gar.length)?`<div class="qa">${lo?`<button class="btn g" data-alloff="1">💡 Alle Lichter aus (${lo})</button>`:''}${gar.map(g=>`<button class="btn g" data-gclose="${g.entity_id}">🚪 ${esc(g.attributes.friendly_name||'Tor')} schließen</button>`).join('')}</div>`:'';
+}
+function openSheet(kind,id){S.sheet={kind,id};renderSheet();if(!$('#sheet').open)$('#sheet').showModal()}
+function renderSheet(){
+  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(sh&&sh.kind==='carmap'){renderCarMapSheet(sh.id);return}if(sh&&sh.kind==='media'){renderMediaSheet();return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
+  if(sh.kind==='alerts'){$('#shT').textContent='Hinweise';const A=computeAlerts();
+    $('#shB').innerHTML=A.length?A.map(a=>`<div class="alert ${a.lvl}"><div class="ai">${a.ic}</div><div><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div></div>`).join(''):'<div class="empty">Alles in Ordnung ✓</div>';return}
+  const r=roomData().find(x=>x.id===sh.id);if(!r){$('#sheet').close();return}
+  $('#shT').textContent=r.name;
+  const lt=[...r.lights].sort((a,b)=>(b.state==='on')-(a.state==='on')),tl=l=>l.map(x=>tile(x,!isLightEnt(x))).join('');
+  $('#shB').innerHTML=(r.lights.length?`<button class="btn g" style="width:100%;margin-bottom:12px" data-rl="${r.id}">${r.lon?`Alle Lichter aus (${r.lon})`:'Alle Lichter an'}</button>`:'')
+    +r.clim.map(thermCard).join('<div style="height:10px"></div>')
+    +(r.lights.length?`<h2>Licht</h2><div class="grid">${tl(lt)}</div>`:'')
+    +(r.cover.length||r.sw.length?`<h2>Geräte</h2><div class="grid">${tl([...r.cover,...r.sw])}</div>`:'');
+}
+
+
+/* ====== Tore (Garagentor / Hoftor) ====== */
+const GATE=k=>CFG.gates.find(g=>g.key===k);
+const gateState=g=>{const x=S.st[g.id];if(!x||x.state==='unavailable')return{t:'nicht erreichbar',open:false,dis:true};
+  if(g.kind==='pulse'){const sx=g.sensor&&S.st[g.sensor];if(sx&&has(g.sensor))return{t:sx.state==='on'?'offen':'geschlossen',open:sx.state==='on'};return{t:'Impuls senden',open:false}}
+  const m={open:'offen',closed:'geschlossen',opening:'öffnet …',closing:'schließt …'};return{t:m[x.state]||x.state,open:x.state!=='closed',moving:x.state==='opening'||x.state==='closing'}};
+function renderGates(){
+  const el=$('#gates');if(!el)return;
+  el.innerHTML=CFG.gates.filter(g=>S.st[g.id]).map(g=>{const st=gateState(g);return `<button class="card gate ${st.open?'open':''}" data-gate="${g.key}"><div class="gi">${g.ic}</div><div><b>${esc(g.name)}</b><span>${esc(st.t)}</span></div></button>`}).join('');
+}
+function renderGateSheet(k){
+  const g=GATE(k);if(!g){$('#sheet').close();return}
+  $('#shT').textContent=g.name;const st=gateState(g),x=S.st[g.id];
+  const msg=S.gateMsg&&S.gateMsg.k===k&&Date.now()-S.gateMsg.t<4000?S.gateMsg.m:'';
+  let btn='';
+  if(!x||st.dis)btn='';
+  else if(g.kind==='pulse')btn=`<button class="gbig" data-gact="${k}">🚪 Hoftor öffnen</button>`;
+  else if(st.moving)btn=`<button class="gbig g" data-gact="${k}" data-stop="1">⏹ Stopp</button>`;
+  else btn=`<button class="gbig ${st.open?'g':''}" data-gact="${k}">${st.open?'Schließen':'Öffnen'}</button>`;
+  $('#shB').innerHTML=`<div class="gst">${g.ic}</div><div class="gtx">${esc(st.t)}</div>${msg?`<div class="gtx" style="color:#34d399;margin-top:8px">${msg}</div>`:''}${btn}<div class="sub" style="text-align:center;margin-top:12px">Bitte nur bedienen, wenn du freie Sicht auf das Tor hast.</div>`;
+}
+function gateAct(k,stop){
+  const g=GATE(k);if(!g)return;
+  if(g.kind==='pulse')call('switch','turn_on',{},{entity_id:g.id});
+  else{const x=S.st[g.id];call('cover',stop?'stop_cover':x.state==='closed'?'open_cover':'close_cover',{},{entity_id:g.id})}
+  S.gateMsg={k,t:Date.now(),m:'✓ Befehl gesendet'};renderGateSheet(k);
+  clearTimeout(S._gt);S._gt=setTimeout(()=>{if(S.sheet&&S.sheet.kind==='gate'&&$('#sheet').open)$('#sheet').close()},1600);
+}
+/* ====== Kameras ====== */
+const camList=()=>Object.values(S.st).filter(x=>x.entity_id.startsWith('camera.')&&x.state!=='unavailable'&&!S.hiddenEnt[x.entity_id]&&!/substream|cloud|letzte.?aufnahme/i.test(x.entity_id+(x.attributes.friendly_name||''))).sort((a,b)=>(/mainstream/i.test(a.entity_id)-/mainstream/i.test(b.entity_id))||(a.attributes.friendly_name||a.entity_id).localeCompare(b.attributes.friendly_name||b.entity_id)).filter((x,i,l)=>l.findIndex(y=>camNm(y).toLowerCase()===camNm(x).toLowerCase())===i).sort((a,b)=>camNm(a).localeCompare(camNm(b)));
+const camNm=x=>(x.attributes.friendly_name||x.entity_id).replace(/\s*(mainstream|live-ansicht)\s*$/i,'').replace(/\s+/g,' ').trim();
+const camUrl=(x,stream)=>{if(S.demo)return"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#1b1f27"/><text x="80" y="50" fill="#667" font-size="12" text-anchor="middle">Kamerabild</text></svg>');
+  const t=x.attributes.access_token,pic=x.attributes.entity_picture;if(!S.base||!t&&!pic)return'';
+  return stream&&t?`${S.base}/api/camera_proxy_stream/${x.entity_id}?token=${t}`:S.base+(pic||`/api/camera_proxy/${x.entity_id}?token=${t}`)};
+function renderCams(){
+  const el=$('#cams');if(!el)return;const L=camList();
+  if(!L.length){el.innerHTML='';return}
+  el.innerHTML=`<button class="btn g" style="width:100%;margin-bottom:12px" data-media="1">🎞️ Aufnahmen ansehen</button><div class="camg">${L.map(x=>`<button class="camt" data-cam="${esc(x.entity_id)}"><img class="camimg" alt="" src="${esc(camUrl(x))}" data-s="${esc(camUrl(x))}"><span>${esc(camNm(x))}${x.state==='recording'?' <i class="rec">●</i>':''}</span></button>`).join('')}</div>`}
+function renderCamSheet(id){
+  const x=S.st[id];if(!x){$('#sheet').close();return}$('#shT').textContent=camNm(x);
+  $('#shB').innerHTML=`<img alt="" class="camfull" src="${esc(camUrl(x,true))}"><div class="sub" style="text-align:center;margin-top:8px">Live-Bild${x.state==='recording'?' · Aufnahme läuft':''}</div>`}
+setInterval(()=>{if(document.hidden||!$('#v-cam').classList.contains('on'))return;document.querySelectorAll('img.camimg').forEach(i=>{const u=i.dataset.s;if(u&&!u.startsWith('data:'))i.src=u+(u.includes('?')?'&':'?')+'_='+Date.now()})},10000);
+$('#sheet').addEventListener('close',()=>{if(S.sheet&&(S.sheet.kind==='cam'||S.sheet.kind==='media'))$('#shB').innerHTML=''});
+/* ====== Aufnahmen (Frigate / Medienquellen) ====== */
+const MROOT='media-source://frigate';
+const mSign=async p=>{if(!p)return'';if(/^https?:|^data:/.test(p))return p;S._sg=S._sg||{};if(S._sg[p])return S._sg[p];try{const r=await send({type:'auth/sign_path',path:p,expires:3600});S._sg[p]=S.base+r.path}catch(e){S._sg[p]=S.base+p}return S._sg[p]};
+async function mediaBrowse(id,push){
+  const M=S.media=S.media||{stack:[]};if(push&&M.cur)M.stack.push(M.cur.media_content_id);M.err=null;M.play=null;M.busy=true;renderSheet();
+  try{
+    if(S.demo){M.cur={title:id===MROOT?'Frigate':'Hof',media_content_id:id,children:id===MROOT?[{title:'Hof',media_content_id:'d1',can_expand:true},{title:'Terrasse',media_content_id:'d2',can_expand:true}]:[{title:'Person · 18:42',media_content_id:'d3',can_play:true},{title:'Auto · 15:20',media_content_id:'d4',can_play:true}]}}
+    else{let r;try{r=await send({type:'media_source/browse_media',media_content_id:id})}catch(e){if(id===MROOT)r=await send({type:'media_source/browse_media',media_content_id:'media-source://'});else throw e}M.cur=r}
+  }catch(e){M.err=(e&&e.message)||'Aufnahmen konnten nicht geladen werden'}
+  M.busy=false;renderSheet()}
+async function mediaPlay(id,title){
+  const M=S.media;M.busy=true;M.err=null;renderSheet();
+  try{if(S.demo)throw{message:'Im Demo-Modus gibt es keine Aufnahmen'};const r=await send({type:'media_source/resolve_media',media_content_id:id,expires:3600});M.play={url:S.base+r.url,mime:r.mime_type||'',title}}catch(e){M.err=(e&&e.message)||'Abspielen nicht möglich'}
+  M.busy=false;renderSheet()}
+async function openMedia(){
+  const M=S.media={stack:[]};S.sheet={kind:'media'};if(!$('#sheet').open)$('#sheet').showModal();M.busy=true;renderSheet();
+  if(S.demo){M.cur={title:'Aufnahmen',media_content_id:MROOT,children:[{title:'Hof › Person · 18:42',media_content_id:'d3',can_play:true},{title:'Terrasse › Auto · 15:20',media_content_id:'d4',can_play:true}]};M.busy=false;renderSheet();return}
+  // alle Ordner automatisch durchsuchen und eine flache Liste bauen
+  const items=[],q=[{id:MROOT,path:[],d:0}];let n=0,first=true;
+  try{while(q.length&&n<30&&items.length<60){const it=q.shift();n++;let r;
+    try{r=await send({type:'media_source/browse_media',media_content_id:it.id})}catch(e){if(first&&it.id===MROOT){r=await send({type:'media_source/browse_media',media_content_id:'media-source://'})}else continue}
+    first=false;
+    (r.children||[]).forEach(x=>{if(/aufzeichnung|recording|snapshot/i.test(x.title)&&it.d<3)return;
+      if(x.can_expand&&it.d<4)q.push({id:x.media_content_id,path:[...it.path,x.title],d:it.d+1});
+      else if(x.can_play&&!x.can_expand)items.push({...x,title:[...it.path.slice(1),x.title].join(' › ')})});
+    M.cur={title:'Aufnahmen',media_content_id:MROOT,children:items};renderSheet()}
+  }catch(e){M.err=(e&&e.message)||'Aufnahmen konnten nicht geladen werden'}
+  if(!items.length&&!M.err){M.stack=[];M.busy=false;mediaBrowse(MROOT,false);return}
+  M.busy=false;renderSheet()}
+function renderMediaSheet(){
+  const M=S.media||{stack:[]},c=M.cur;$('#shT').textContent=M.play?M.play.title||'Aufnahme':(c&&c.title)||'Aufnahmen';
+  const back=(M.play||M.stack.length)?`<button class="btn g" style="width:100%;margin-bottom:10px" data-mback="1">← Zurück</button>`:'';
+  let body='';
+  if(M.busy&&!c)body='<div class="empty">Lade …</div>';
+  else if(M.play){const im=/^image\//.test(M.play.mime);body=im?`<img class="camfull" alt="" src="${esc(M.play.url)}">`:`<video class="camfull" src="${esc(M.play.url)}" controls autoplay playsinline></video>`}
+  else if(c){const ch=c.children||[];body=ch.length?`<div class="mlist">${ch.map(x=>`<button class="mrow" ${x.can_expand?`data-mb="${esc(x.media_content_id)}"`:`data-mp="${esc(x.media_content_id)}" data-mt="${esc(x.title)}"`}><span class="mth">${x.thumbnail?`<img alt="" data-th="${esc(x.thumbnail)}">`:(x.can_expand?'📁':'▶️')}</span><span class="mtx">${esc(x.title)}</span></button>`).join('')}</div>`:'<div class="empty">Keine Einträge</div>'}
+  $('#shB').innerHTML=back+(M.err?`<div class="sub" style="color:#f87171;margin-bottom:8px">${esc(M.err)}</div>`:'')+body+(M.busy&&c?'<div class="sub" style="text-align:center;margin-top:8px">Lade …</div>':'');
+  document.querySelectorAll('#shB img[data-th]').forEach(i=>{if(i.dataset.done)return;i.dataset.done=1;mSign(i.dataset.th).then(u=>{i.src=u})})}
+/* ====== Lastmanagement ====== */
+function renderLoad(){
+  const el=$('#lm');if(!el)return;const L=CFG.load,ph=L.phases.filter(p=>has(p.id));
+  if(!ph.length){el.innerHTML='';return}
+  const fuse=has(L.fuse)?num(L.fuse):35,res=has(L.reserve)?num(L.reserve):5,lim=fuse-res,ovl=fuse-1,over=has(L.over)&&S.st[L.over].state==='on',MAX=Math.ceil((fuse+3)/5)*5;
+  const f1=v=>v.toFixed(1).replace('.',',');
+  const rows=ph.map(p=>{const a=num(p.id)/230,c=a>=ovl?'var(--bad,#ff3b4e)':a>=lim?'#f5a524':'var(--ok,#34d399)';
+    const mk=(v,l)=>`<i style="position:absolute;left:${v/MAX*100}%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.45)" title="${l}"></i>`;
+    const ms=L.storage.filter(x=>has(x.phase)&&S.st[x.phase].state.trim().slice(-1).toUpperCase()===p.n).map(x=>x.name).join(', ');
+    return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>Phase ${p.n}</b><span><b style="color:${c}">${f1(a)} A</b> · ${fmtW(num(p.id))}${ms?` <small class="sub">· ${ms}</small>`:''}</span></div>
+    <div style="position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:6px"><div style="height:100%;width:${Math.min(100,a/MAX*100)}%;border-radius:5px;background:${c}"></div>${mk(lim,'Grenze '+lim+' A')}${mk(ovl,'Überlast '+ovl+' A')}</div></div>`}).join('');
+  const st=L.storage.filter(x=>has(x.lim)).map(x=>{const md=has(x.mode)?S.st[x.mode].state:'';
+    return `<span>${x.name}${has(x.phase)?' (Phase '+S.st[x.phase].state.replace(/phase\s*/i,'')+')':''}</span><span>${md==='netzladen'?'lädt aus Netz · max. '+fmtW(num(x.lim)):'Netzladung aus ('+(md||'–')+')'}${has(x.p)?' · '+fmtW(pw(x.p)):''}</span>`}).join('');
+  const P=L.plug,pl=has(P.sw)?`<span>Ladegerät Einfahrt</span><span>${S.st[P.sw].state==='on'?'an'+(has(P.cur)?' · '+f1(num(P.cur))+' A':''):'aus'}${has(P.auto)?' · Automatik '+(S.st[P.auto].state==='on'?'ein':'aus'):''}</span>`:'';
+  const hr=new Date().getHours();
+  setH(el,`<div class="card">
+    ${over?`<div class="sub" style="color:#ff3b4e;font-weight:600;margin-bottom:6px">⚠️ Phasenüberlast aktiv – Netzladung der Speicher und das Einfahrt-Ladegerät sind gestoppt</div>`:`<div class="sub" style="margin-bottom:4px">✅ Keine Überlast · Absicherung ${f1(fuse)} A je Phase</div>`}
+    ${rows}<div class="sub">Strich: Grenze ${f1(lim)} A (Absicherung − ${f1(res)} A Reserve) · Überlast ab ${f1(ovl)} A</div>
+    ${st||pl?`<div class="kv2" style="margin-top:10px">${st}${pl}</div>`:''}
+    <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">So wird geregelt</summary><div class="sub" style="margin-top:6px;line-height:1.5">
+    <b>Speicher (Marstek):</b> Nachts (0–5 Uhr) werden sie aus dem Netz geladen, wenn die Solarprognose schwach ist. Alle 30 s wird je Phase geprüft, wie viel Platz bis zur Grenze ${f1(lim)} A bleibt; die Ladeleistung wird in 400-W-Schritten (0–2400 W) angepasst. Senken geschieht sofort, Erhöhen erst bei ausreichend Reserve. Der GoodWe-Speicher wird dabei mit eingerechnet.<br>
+    <b>Überlast:</b> Liegt eine Phase 60 s über ${f1(ovl)} A, wird die Überlast-Sperre gesetzt: Netzladung stoppt, das Einfahrt-Ladegerät schaltet sofort ab. Aufgehoben wird sie, wenn alle Phasen 2 Min. unter 28 A liegen.<br>
+    <b>Einfahrt-Ladegerät:</b> läuft nachts (23:57–5:00) und bei Solarüberschuss (Einspeisung &gt; 1,9 kW für 5 Min.) und schaltet ab, wenn länger Netzbezug entsteht.<br>
+    <b>Wallbox:</b> wird von evcc nach Modus und Strompreis gesteuert (siehe Tab Auto).<br>
+    <i>Die App zeigt das nur an – geregelt wird ausschließlich von deinen Home-Assistant-Automationen.</i></div></details></div>`)}
+
+/* ====== Solarprognose ====== */
+function renderForecast(){
+  const el=$('#fcast');if(!el)return;const F=CFG.forecast;
+  if(!has(F.today)&&!has(F.tomorrow)){el.innerHTML='';return}
+  const T=S.stat,src=(S.long&&S.long.length>30?S.long:(T&&T.daily)||[]);const td=new Date().setHours(0,0,0,0);
+  const last=src.filter(d=>d.t<td).slice(-30),avg=last.length>=7?last.reduce((a,d)=>a+d.pv,0)/last.length:0;
+  const ic=v=>!avg?'🌤️':v/avg>1.3?'☀️':v/avg>.7?'🌤️':v/avg>.35?'⛅':'☁️';
+  const col=(l,id)=>{if(!has(id))return `<div><div class="fi2">–</div><div class="sub">${l}</div></div>`;const v=num(id);
+    return `<div><div class="fi2">${ic(v)}</div><div><b>${v.toFixed(1).replace('.',',')}</b><small>kWh</small></div><div class="sub">${l}${avg?` · ${Math.round(v/avg*100)} % vom Ø`:''}</div></div>`};
+  const done=T?T.pvy:0,tot=has(F.today)?num(F.today):0,pct=tot>0?Math.min(100,done/tot*100):0;
+  const nowF=has(F.now)?pw(F.now):null,m=energyModel();
+  const rate=Math.max(...[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate));
+  el.innerHTML=`<div class="card"><div class="fc">${col('Heute',F.today)}${col('Morgen',F.tomorrow)}</div>
+    ${tot>0&&T?`<div class="fcb"><i style="width:${pct}%"></i></div><div class="sub" style="margin-top:6px">${done.toFixed(1).replace('.',',')} von ${tot.toFixed(1).replace('.',',')} kWh heute erzeugt (${Math.round(done/tot*100)} %)</div>`:''}
+    <div class="kv2" style="margin-top:10px">${nowF!=null?`<span>Jetzt erwartet</span><span>${fmtW(nowF)}${m.pv>0?' · aktuell '+fmtW(m.pv):''}</span>`:''}${has(F.today)?`<span>Wert heute (zu ${ct(rate)})</span><span>≈ ${eur(num(F.today)*rate)}</span>`:''}${avg?`<span>Ø letzte 30 Tage</span><span>${avg.toFixed(1).replace('.',',')} kWh/Tag</span>`:''}</div></div>`;
+}
+
+/* ====== Hinweise ====== */
+const ALERT_IGN=/fahrzeug|panorama|leapmotor|cupra|kofferraum|motorhaube|heckklappe|tank|schiebedach|born|b10/i;
+const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return m<60?m+' Min.':m<1440?Math.floor(m/60)+' Std. '+(m%60)+' Min.':Math.floor(m/1440)+' Tg.'};
+const mins=iso=>(Date.now()-Date.parse(iso))/60000;
+function computeAlerts(){
+  const A=[],all=Object.values(S.st),nm=x=>x.attributes.friendly_name||x.entity_id;
+  all.forEach(x=>{const d=x.entity_id.split('.')[0],dc=x.attributes.device_class;if(S.hiddenEnt[x.entity_id])return;
+    if(d==='binary_sensor'&&x.state==='on'){
+      if(['smoke','gas','carbon_monoxide','moisture'].includes(dc)&&!ALERT_IGN.test(x.entity_id))A.push({lvl:'crit',ic:dc==='moisture'?'💧':'🔥',t:nm(x)+' – ALARM',s:'seit '+ago(x.last_changed)});
+      else if(['window','door','opening','garage_door'].includes(dc)&&!ALERT_IGN.test(x.entity_id+nm(x))&&mins(x.last_changed)>20)A.push({lvl:'warn',ic:'🪟',t:nm(x)+' offen',s:'seit '+ago(x.last_changed)});
+      else if(dc==='battery'&&!ALERT_IGN.test(x.entity_id))A.push({lvl:'warn',ic:'🪫',t:'Batterie schwach: '+nm(x).replace(/\s*(batterie|battery)\s*$/i,''),s:'Bitte bald wechseln'})}
+    else if(d==='cover'&&dc==='garage'&&['open','opening'].includes(x.state)&&mins(x.last_changed)>15)A.push({lvl:'warn',ic:'🚪',t:nm(x)+' offen',s:'seit '+ago(x.last_changed)});
+    else if(d==='alarm_control_panel'&&x.state==='triggered')A.push({lvl:'crit',ic:'🚨',t:nm(x)+' ausgelöst',s:'seit '+ago(x.last_changed)});
+    else if(d==='sensor'&&dc==='battery'&&has(x.entity_id)&&+x.state<=10&&!ALERT_IGN.test(x.entity_id+nm(x)))A.push({lvl:'warn',ic:'🪫',t:'Batterie schwach: '+nm(x).replace(/\s*(batterie|battery)\s*$/i,''),s:Math.round(+x.state)+' % übrig'});
+    else if(d==='update'&&x.state==='on'&&!/zigbee|firmware/i.test(x.entity_id))A.push({lvl:'info',ic:'⬆️',t:'Update verfügbar: '+nm(x),s:x.attributes.latest_version?'Version '+x.attributes.latest_version:''})});
+  if(has(CFG.load.over)&&S.st[CFG.load.over].state==='on')A.push({lvl:'warn',ic:'⚡',t:'Phasenüberlast aktiv',s:'Lastmanagement hat Netzladung und Einfahrt-Ladegerät gestoppt'});
+  const m=energyModel(),W=CFG.wallbox,conn=has(W.connected)&&S.st[W.connected].state==='on',p=has(W.power)?pw(W.power):0,cur=slotRate(new Date());
+  if(conn&&p<50){const md=S.st[W.mode]?S.st[W.mode].state:'';A.push({lvl:'info',ic:'🔌',t:'Auto angesteckt – lädt gerade nicht',s:md==='smart'?'Modus Smart: lädt, sobald der Strompreis unter dem Limit liegt':md==='off'?'Lademodus ist „Aus“':'Wartet auf Freigabe durch die Ladesteuerung'})}
+  if(conn&&p<50&&m.ge>1500)A.push({lvl:'info',ic:'☀️',t:'Solarüberschuss '+fmtW(m.ge),s:'Du speist gerade ein – Strom, den du sonst günstig verkaufst'});
+  const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate);
+  if(Math.abs(cur.rate-Math.min(...rates))<1e-6&&Math.max(...rates)-Math.min(...rates)>.02)A.push({lvl:'info',ic:'🌙',t:'Günstigstrom aktiv',s:ct(cur.rate)+' pro kWh – gute Zeit für Wäsche, Spülmaschine und Auto'});
+  const o={crit:0,warn:1,info:2};A.sort((a,b)=>o[a.lvl]-o[b.lvl]);return A}
+IC.cam='<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>';
+IC.bell='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+function renderBell(){
+  const A=computeAlerts(),n=A.filter(a=>a.lvl!=='info').length,b=$('#bell');
+  b.innerHTML=ico('bell','currentColor',20)+(n?`<b class="${A.some(a=>a.lvl==='crit')?'':'w'}">${n}</b>`:'');
+  if(S.sheet&&S.sheet.kind==='alerts'&&$('#sheet').open)renderSheet()}
+
+/* ====== Auto-Planer ====== */
+function renderPlanner(){
+  const el=$('#planner');if(!el)return;const W=CFG.wallbox;
+  const lim=S.st[W.limitSoc],sc=S.st[W.smartCost],mc=S.st[W.maxcur],ph=S.st[W.phases];
+  if(!lim&&!sc&&!mc){el.innerHTML='';return}
+  const rates=[...Array(24)].map((_,h)=>slotRate(new Date(2000,0,1,h,30)).rate),mn=Math.min(...rates),mx=Math.max(...rates),cheap=rates.filter(r=>r<=mn+1e-6).length;
+  const st=rates.findIndex((r,h)=>r<=mn+1e-6&&rates[(h+23)%24]>mn+1e-6),ENDH=(st+cheap)%24;
+  const cur=slotRate(new Date()),EX=CFG.tariff.export,pad=n=>String(n).padStart(2,'0');
+  const L=lim&&has(W.limitSoc)?+lim.state:80,amp=mc&&has(W.maxcur)?+mc.state:16,phn=ph&&has(W.phases)&&+ph.state>0?+ph.state:3,kw=Math.min(phn*230*amp/1000,CFG.wallbox.maxKw);
+  const sv=sc&&has(W.smartCost)?+sc.state:null;
+  const cars=CFG.cars.filter(c=>has(c.soc)&&has(c.cap)).map(c=>{
+    const soc=num(c.soc),cap=num(c.cap),need=Math.max(0,(L-soc)/100*cap*1.1),hrs=need/kw;
+    return `<div class="plcar"><b>${esc(c.name)}</b> · ${Math.round(soc)} % → ${L} %
+      ${need<.3?'<div class="sub" style="margin-top:6px">Ziel bereits erreicht ✓</div>':`<div class="kv2"><span>Energiebedarf (inkl. ~10 % Verlust)</span><span>${need.toFixed(1).replace('.',',')} kWh</span>
+      <span>Ladedauer bei ${kw.toFixed(1).replace('.',',')} kW</span><span>${Math.floor(hrs)} h ${pad(Math.round((hrs%1)*60))} min</span>
+      <span>☀️ Mit Sonne (entgangene Einspeisung)</span><span>${eur(need*EX)}</span>
+      <span>🌙 Günstigstrom ${ct(mn)}</span><span>${eur(need*mn)}</span>
+      <span>⚡ Normalstrom ${ct(mx)}</span><span>${eur(need*mx)}</span></div>
+      <div class="sub" style="margin-top:8px">${mx-mn<1e-6?'':hrs<=cheap?`✓ Passt komplett ins Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h)`:`Das Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h) reicht nicht ganz – Rest ${Math.ceil(hrs-cheap)} h zu Normalpreis oder mit Sonne`}</div>`}</div>`}).join('');
+  const rng=a=>`min="${a.min}" max="${a.max}" step="${a.step||1}"`;
+  setH(el,`<details class="dt"><summary>🗓️ Auto-Planer</summary><div class="card plan">
+    ${lim?`<div class="plrow"><span>Ziel-Ladestand</span><b id="plv">${L} %</b></div><input type="range" data-num="${W.limitSoc}" ${rng(lim.attributes)} value="${L}">`:''}
+    ${sv!=null?`<div class="plrow"><span>Smart-Limit (max. Preis)</span><div class="stp"><button class="rb" data-nstep="${W.smartCost}" data-d="-0.01">−</button><b>${ct(sv)}</b><button class="rb" data-nstep="${W.smartCost}" data-d="0.01">+</button></div></div>
+      <div class="sub" style="margin-top:6px">${cur.rate<=sv+1e-6?'✓ Jetzt günstig genug – Smart-Modus darf laden':'Jetzt ('+ct(cur.rate)+') über dem Limit – Smart-Modus wartet'}</div>`:''}
+    ${mc?`<div class="plrow"><span>Max. Ladestrom</span><div class="stp"><button class="rb" data-sstep="${W.maxcur}" data-d="-1">−</button><b>${amp} A</b><button class="rb" data-sstep="${W.maxcur}" data-d="1">+</button></div></div>`:''}
+    ${cars}</div></details>`);
+}
+
+function renderWish(){
+  const el=$('#wish');if(!el)return;
+  const L=Object.values(S.st).filter(x=>x.entity_id.startsWith('input_number.')&&/wunschtemp|nachttemp/i.test(x.entity_id)&&has(x.entity_id)).sort((a,b)=>(a.attributes.friendly_name||'').localeCompare(b.attributes.friendly_name||''));
+  el.innerHTML=L.length?`<h2>Wunschtemperaturen</h2><div class="card">${L.map(x=>`<div class="plrow" style="margin-top:8px"><span style="color:var(--tx)">${esc((x.attributes.friendly_name||x.entity_id).replace(/wunschtemperatur/i,'').trim()||x.attributes.friendly_name)}</span><div class="stp"><button class="rb" data-nstep="${x.entity_id}" data-d="-0.5">−</button><b>${(+x.state).toFixed(1).replace('.',',')} °C</b><button class="rb" data-nstep="${x.entity_id}" data-d="0.5">+</button></div></div>`).join('')}</div>`:''}
+/* ====== Auswertung ====== */
+function renderAus(){
+  const el=$('#aus');if(!el)return;const T=S.stat;if(!T||!T.daily){el.innerHTML='<div class="sub" style="padding:8px">Lade Auswertung …</div>';return}
+  const N=S.range,long=N>30,src=long?(S.long||null):T.daily;
+  if(!src){el.innerHTML=`<div class="rng">${RNG.map(([n,l])=>`<button data-rng="${n}" class="${n===N?'on':''}">${l}</button>`).join('')}</div><div class="sub" style="padding:8px">Lade Langzeitdaten …</div>`;return}
+  const dayT=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k).getTime()};
+  const sum=(from,to)=>{const o={pv:0,imp:0,exp:0,cost:0,rev:0};src.forEach(d=>{if(d.t>=from&&d.t<to){o.pv+=d.pv;o.imp+=d.imp;o.exp+=d.exp;o.cost+=d.cost||0;o.rev+=d.rev||0}});return o};
+  const cu=sum(dayT(N),dayT(0)),pr=sum(dayT(2*N),dayT(N));
+  // Kosten: bei Langzeit aus durchschnittlichem Preis der letzten 62 Tage geschätzt
+  if(long){const R=T.daily.reduce((a,d)=>{a.c+=d.cost;a.i+=d.imp;return a},{c:0,i:0}),rate=R.i>0?R.c/R.i:slotRate(new Date(2000,0,1,12)).rate,EX=CFG.tariff.export;
+    for(const o of [cu,pr]){o.cost=o.imp*rate;o.rev=o.exp*EX}}
+  const eigen=cu.pv>0?Math.max(0,(cu.pv-cu.exp)/cu.pv*100):0,haus=cu.pv-cu.exp+cu.imp,autark=haus>0?Math.max(0,(haus-cu.imp)/haus*100):0;
+  const saldo=cu.rev-cu.cost,psaldo=pr.rev-pr.cost;
+  const dl=(a,b,inv)=>{if(!b)return'';const p=(a-b)/Math.abs(b)*100,up=p>=0;return `<span class="dl ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(0)} %</span>`};
+  // Balken: ≤90 Tage täglich, Jahr monatlich
+  let bars=[],unit='kWh pro Tag';
+  if(N<=90){bars=[...Array(N)].map((_,i)=>{const t=dayT(N-i),d=src.find(x=>x.t===t)||{pv:0,imp:0};return{t,pv:d.pv,imp:d.imp,lab:N<=7?new Date(t).toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''):((i%(N<=30?5:15)===(N<=30?4:0)||i===0)?new Date(t).getDate()+'.'+(N>30?(new Date(t).getMonth()+1)+'.':''):'')}})}
+  else{unit='kWh pro Monat';const M={};src.forEach(d=>{if(d.t>=dayT(N)&&d.t<dayT(0)){const dt=new Date(d.t),k=dt.getFullYear()*12+dt.getMonth(),q=M[k]||(M[k]={t:d.t,pv:0,imp:0,lab:dt.toLocaleDateString('de-DE',{month:'short'}).replace('.','')});q.pv+=d.pv;q.imp+=d.imp}});bars=Object.keys(M).sort((a,b)=>a-b).map(k=>M[k])}
+  const nb=bars.length||1,mx=Math.max(1,...bars.map(d=>Math.max(d.pv,d.imp))),W=360,H=130,bw=(W-16)/nb,bh=v=>v/mx*92;
+  const bsvg=bars.map((d,i)=>{const x=8+i*bw,w=Math.max(1,bw/2-(nb>40?.4:1.5));return `<rect x="${(x+.5).toFixed(1)}" y="${(100-bh(d.pv)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,bh(d.pv)).toFixed(1)}" rx="${nb>40?.8:2}" fill="#fbbf24"/><rect x="${(x+.5+w+(nb>40?.4:1)).toFixed(1)}" y="${(100-bh(d.imp)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,bh(d.imp)).toFixed(1)}" rx="${nb>40?.8:2}" fill="#60a5fa"/>`
+    +(d.lab?`<text x="${(x+bw/2).toFixed(1)}" y="116" font-size="9" fill="#8b93b8" text-anchor="middle">${d.lab}</text>`:'')}).join('');
+  const f1=v=>v.toFixed(v>=100?0:1).replace('.',','),ap='';
+  const label=N===365?'letzten 12 Monate':'letzten '+N+' Tage';
+  el.innerHTML=`<div class="rng">${RNG.map(([n,l])=>`<button data-rng="${n}" class="${n===N?'on':''}">${l}</button>`).join('')}</div><div class="sub" style="margin:0 4px 8px">Die ${label} (ohne heute) im Vergleich zum Zeitraum davor</div>
+    <div class="stats"><div class="card stat"><div class="l">☀️ Erzeugt</div><div class="v">${f1(cu.pv)}<small> kWh</small></div>${dl(cu.pv,pr.pv)}</div>
+    <div class="card stat"><div class="l">🔌 Netzbezug</div><div class="v">${f1(cu.imp)}<small> kWh</small></div>${dl(cu.imp,pr.imp,1)}</div>
+    <div class="card stat"><div class="l">↗️ Eingespeist</div><div class="v">${f1(cu.exp)}<small> kWh</small></div>${dl(cu.exp,pr.exp)}</div>
+    <div class="card stat"><div class="l">Saldo (ohne Grundgebühr)</div><div class="v ${saldo>=0?'posc':'neg'}" style="font-size:24px">${ap}${saldo>=0?'+':'−'}${eur(Math.abs(saldo))}</div>${dl(saldo,psaldo)}${long?'<div class="sub">geschätzt mit Ø-Preis</div>':''}</div>
+    <div class="card stat"><div class="l">Eigenverbrauch</div><div class="v">${Math.round(eigen)}<small> %</small></div><div class="sub">vom Solarstrom selbst genutzt</div></div>
+    <div class="card stat"><div class="l">Autarkie</div><div class="v">${Math.round(autark)}<small> %</small></div><div class="sub">Haushalt ohne Netz</div></div></div>
+    <div class="card" style="margin-top:12px"><div class="lg"><span><b style="background:var(--sun)"></b>Solar</span><span><b style="background:var(--grid)"></b>Netzbezug</span><span style="margin-left:auto">${unit}</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="8" x2="${W-8}" y1="100" y2="100" stroke="rgba(255,255,255,.2)"/>${bsvg}</svg></div>`;
+}
+const RNG=[[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage'],[365,'Jahr']];
+
+/* ====== Licht & Geräte ====== */
+const icon=(id,n)=>{n=n.toLowerCase();if(id.startsWith('cover.'))return'🚪';
+  const m=[[/waschmasch/,'🧺'],[/trockner/,'♨️'],[/geschirr/,'🍽️'],[/pool/,'🏊'],[/server/,'🖥️'],[/computer|pc/,'💻'],[/drucker/,'🖨️'],[/playstation|konsole/,'🎮'],[/lüfter|lufter/,'🌀'],[/klima|midea/,'❄️'],[/lade|auto/,'🚗'],[/tor/,'🚪'],[/wasser/,'💧'],[/steckdose/,'🔌'],[/spiegel/,'🪞'],[/kühlschrank|kuhlschrank/,'🧊'],[/treppe/,'🪜'],[/hof|außen|aussen|flood/,'🔦']];
+  for(const [r,i] of m)if(r.test(n))return i;return id.startsWith('light.')||CFG.lightSwitch.test(n)?'💡':'⚙️'};
+function isLightEnt(s){const id=s.entity_id;return id.startsWith('light.')||(id.startsWith('switch.')&&CFG.lightSwitch.test(s.attributes.friendly_name||id))}
+function tile(s,dev){
+  const id=s.entity_id,a=s.attributes,n=a.friendly_name||id,un=s.state==='unavailable';
+  const isCover=id.startsWith('cover.');const on=isCover?s.state!=='closed':s.state==='on';
+  const br=id.startsWith('light.')&&a.brightness!=null&&on?Math.round(a.brightness/2.55):null;
+  const st=un?'nicht erreichbar':isCover?({open:'offen',closed:'geschlossen',opening:'öffnet',closing:'schließt'}[s.state]||esc(s.state)):on?(br!=null?br+' %':'an'):'aus';
+  const dim=id.startsWith('light.')&&on&&(a.supported_color_modes||[]).some(x=>x!=='onoff')?`<input type="range" min="1" max="100" value="${br||100}" data-br="${id}">`:'';
+  return `<div class="card tile ${dev?'dev':''} ${on?'on':''} ${un?'unav':''}" data-id="${id}"><div><div class="ic">${icon(id,n)}</div><div class="nm">${esc(n)}</div></div><div><div class="st">${st}</div>${dim}</div></div>`;
+}
+function chips(el,list,key){
+  const names=['Alle',...new Set(list.map(s=>areaOf(s.entity_id)))].sort((a,b)=>a==='Alle'?-1:b==='Alle'?1:a.localeCompare(b));
+  if(!names.includes(S.chip[key]))S.chip[key]='Alle';
+  $(el).innerHTML=names.map(n=>`<button class="${n===S.chip[key]?'on':''}" data-k="${key}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function renderLists(){
+  const all=Object.values(S.st);
+  const lights=all.filter(s=>isLightEnt(s)&&!CFG.hide.test(s.entity_id)).sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
+  const devs=all.filter(s=>(s.entity_id.startsWith('switch.')||s.entity_id.startsWith('cover.'))&&!isLightEnt(s)&&!CFG.hide.test(s.entity_id)&&!CFG.noDev.test(s.entity_id)&&!S.cfgEnt[s.entity_id]&&!S.hiddenEnt[s.entity_id]&&!CFG.gates.some(g=>g.id===s.entity_id)&&s.state!=='unavailable'&&s.state!=='unknown')
+    .sort((a,b)=>(b.state==='on')-(a.state==='on')||a.attributes.friendly_name?.localeCompare(b.attributes.friendly_name));
+  chips('#lightChips',lights,'light');chips('#devChips',devs,'dev');
+  const f=(l,k)=>l.filter(s=>S.chip[k]==='Alle'||areaOf(s.entity_id)===S.chip[k]);
+  const lo=lights.filter(s=>s.state==='on').length;
+  $('#lightGrid').innerHTML=(lo?`<button class="btn g" style="grid-column:1/-1" data-alloff="1">Alle Lichter aus (${lo} an)</button>`:'')+(f(lights,'light').map(s=>tile(s,false)).join('')||'<div class="empty">Keine Lichter</div>');
+  $('#devGrid').innerHTML=f(devs,'dev').map(s=>tile(s,true)).join('')||'<div class="empty">Keine Geräte</div>';
+}
+function render(){
+  if(!S.ready)return;
+  const hr=new Date().getHours();$('#greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend');
+  const sl=S.drag; // nicht während Slider-Bedienung neu zeichnen
+  renderEnergy();renderCar();renderHP();renderHeat();renderWx();renderBell();renderGates();renderForecast();renderLoad();renderCams();if(S.pendTor&&S.ready){const k=S.pendTor;S.pendTor=null;openSheet('gate',k)}if(!sl){renderLists();renderRooms();renderPlanner();renderWish();if(S.sheet&&$('#sheet').open)renderSheet()}
+}
+
+/* ====== Interaktion ====== */
+const dragOn=e=>{if(e.target.type==='range'){S.drag=true;clearTimeout(S._dt)}},dragOff=e=>{if(e.target.type==='range'){clearTimeout(S._dt);S._dt=setTimeout(()=>{S.drag=false;render()},800)}};
+['pointerdown','touchstart','mousedown'].forEach(k=>document.addEventListener(k,dragOn,{passive:true}));
+['pointerup','touchend','pointercancel','change'].forEach(k=>document.addEventListener(k,dragOff,{passive:true}));
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sx]')||(e.target.id==='sheet'&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(e.target.getBoundingClientRect()))){$('#sheet').close();return}
+  const rl=e.target.closest('[data-rl]');
+  if(rl){const r=roomData().find(x=>x.id===rl.dataset.rl);if(r){const on=r.lon>0;r.lights.forEach(l=>{if(on?l.state==='on':l.state!=='unavailable')call(l.entity_id.split('.')[0],on?'turn_off':'turn_on',{},{entity_id:l.entity_id})})}return}
+  const mb=e.target.closest('[data-mb]');if(mb){mediaBrowse(mb.dataset.mb,true);return}
+  const mp=e.target.closest('[data-mp]');if(mp){mediaPlay(mp.dataset.mp,mp.dataset.mt);return}
+  if(e.target.closest('[data-mback]')){const M=S.media;if(M.play){M.play=null;renderSheet()}else if(M.stack.length)mediaBrowse(M.stack.pop(),false);return}
+  if(e.target.closest('[data-media]')){openMedia();return}
+  const cp=e.target.closest('[data-car]');if(cp){carPick(+cp.dataset.car);return}
+  const cmp=e.target.closest('[data-cmap]');if(cmp){const m=CARMAP(),c=CFG.cars[+cmp.dataset.ci];m[cmp.dataset.cmap]=c.name;setCarMap(m);call('select','select_option',{option:cmp.dataset.cmap},{entity_id:CFG.wallbox.vehicle});$('#sheet').close();render();return}
+  if(e.target.closest('[data-cmapreset]')){setCarMap({});$('#sheet').close();render();return}
+  const cm=e.target.closest('[data-cam]');if(cm){openSheet('cam',cm.dataset.cam);return}
+  const gt=e.target.closest('[data-gate]');if(gt){openSheet('gate',gt.dataset.gate);return}
+  const ga=e.target.closest('[data-gact]');if(ga){gateAct(ga.dataset.gact,!!ga.dataset.stop);return}
+  const rm=e.target.closest('[data-room]');if(rm){openSheet('room',rm.dataset.room);return}
+  const t=e.target.closest('button,.tile');if(!t)return;
+  if(t.dataset.rng){S.range=+t.dataset.rng;renderAus();return}
+  if(t.dataset.gclose){call('cover','close_cover',{},{entity_id:t.dataset.gclose});return}
+  if(t.dataset.nstep){const s=S.st[t.dataset.nstep],a=s.attributes,v=Math.min(a.max??1,Math.max(a.min??0,+(+s.state+ +t.dataset.d).toFixed(3)));s.state=String(v);renderPlanner();renderWish();clearTimeout(S['_n'+t.dataset.nstep]);const nid=t.dataset.nstep;S['_n'+nid]=setTimeout(()=>call(nid.split('.')[0],'set_value',{value:v},{entity_id:nid}),500);return}
+  if(t.dataset.sstep){const s=S.st[t.dataset.sstep],o=(s.attributes.options||[]).filter(x=>+x<=CFG.wallbox.maxAmp),k=o.indexOf(s.state);if(k<0)return;const i=Math.min(o.length-1,Math.max(0,k+ +t.dataset.d));s.state=o[i];renderPlanner();clearTimeout(S._st);S._st=setTimeout(()=>call('select','select_option',{option:o[i]},{entity_id:t.dataset.sstep}),500);return}
+  if(t.dataset.v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));return}
+  if(t.dataset.k){S.chip[t.dataset.k]=t.dataset.n;renderLists();return}
+  if(t.dataset.alloff){const ids=Object.values(S.st).filter(s=>isLightEnt(s)&&s.state==='on').map(s=>s.entity_id);ids.forEach(i=>call(i.split('.')[0],'turn_off',{},{entity_id:i}));return}
+  if(t.dataset.all){Object.values(S.st).filter(s=>s.entity_id.startsWith('climate.')&&s.attributes.temperature!=null&&s.state!=='off'&&s.state!=='unavailable').forEach(c=>call('climate','set_temperature',{temperature:+(c.attributes.temperature+ +t.dataset.all).toFixed(1)},{entity_id:c.entity_id}));return}
+  if(t.dataset.scene){const i=t.dataset.scene;call(i.split('.')[0],'turn_on',{},{entity_id:i});t.style.transform='scale(.94)';setTimeout(()=>t.style.transform='',200);return}
+  if(t.dataset.opt){const sel=t.closest('[data-sel]').dataset.sel;call('select','select_option',{option:t.dataset.opt},{entity_id:sel});return}
+  const th=t.closest('.therm');
+  if(th&&t.dataset.t){const c=S.st[th.dataset.id];const step=c.attributes.target_temp_step>=.5?c.attributes.target_temp_step:.5;
+    const nt=Math.min(c.attributes.max_temp||30,Math.max(c.attributes.min_temp||5,(c.attributes.temperature||20)+Math.sign(+t.dataset.t)*step));
+    c.attributes.temperature=nt;renderHeat();if(S.sheet&&$('#sheet').open&&S.sheet.kind==='room')renderSheet();clearTimeout(th._t);th._t=setTimeout(()=>call('climate','set_temperature',{temperature:nt},{entity_id:c.entity_id}),500);return}
+  if(th&&t.dataset.m){call('climate','set_hvac_mode',{hvac_mode:t.dataset.m},{entity_id:th.dataset.id});return}
+  if(t.classList.contains('tile')&&!t.dataset.scene&&!e.target.closest('input')){const id=t.dataset.id,s=S.st[id];
+    if(id.startsWith('cover.'))call('cover',s.state==='closed'?'open_cover':'close_cover',{},{entity_id:id});
+    else call(id.split('.')[0],'toggle',{},{entity_id:id});
+    if(navigator.vibrate)navigator.vibrate(12)}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.num&&$('#plv'))$('#plv').textContent=e.target.value+' %'});
+document.addEventListener('change',e=>{if(e.target.dataset.num){call('number','set_value',{value:+e.target.value},{entity_id:e.target.dataset.num});return}if(e.target.dataset.br)call('light','turn_on',{brightness_pct:+e.target.value},{entity_id:e.target.dataset.br})});
+$('#gear').onclick=openDlg;
+$('#bell').onclick=()=>openSheet('alerts');
+$('#close').onclick=()=>$('#dlg').close();
+$('#save').onclick=()=>{localStorage.setItem('ha_url',$('#url').value.trim());localStorage.setItem('ha_url2',$('#url2').value.trim());localStorage.setItem('ha_tok',$('#tok').value.trim());localStorage.removeItem('ha_last');localStorage.removeItem('demo');location.reload()};
+$('#demo').onclick=()=>{localStorage.setItem('demo','1');location.reload()};
+
+/* ====== Demo-Modus (ohne Home Assistant) ====== */
+function demoCall(domain,service,data,target){
+  const id=target.entity_id,s=S.st[id];if(!s)return;
+  if(service==='toggle'||service==='turn_on'||service==='turn_off'){s.state=service==='toggle'?(s.state==='on'?'off':'on'):service==='turn_on'?'on':'off';
+    if(data&&data.brightness_pct)s.attributes.brightness=data.brightness_pct*2.55}
+  if(service==='select_option'){s.state=data.option}
+  if(service==='set_value'){s.state=String(data.value)}
+  if(service==='open_cover')s.state='open';if(service==='close_cover')s.state='closed';if(service==='stop_cover')s.state='open';
+  if(id==='switch.hoftor'){s.state='on';setTimeout(()=>{s.state='off';render()},1000)}
+  if(service==='set_temperature'){s.attributes.temperature=data.temperature;s.attributes.hvac_action=s.attributes.current_temperature<data.temperature?'heating':'idle'}
+  if(service==='set_hvac_mode'){s.state=data.hvac_mode;}
+  render();
+}
+function startDemo(){
+  S.demo=true;setConn(true,'Demo-Modus');
+  const add=(id,state,attributes)=>S.st[id]={entity_id:id,state:String(state),attributes};
+  const area=(id,a)=>{S.ents[id]=a};
+  Object.assign(S.areas,{wz:'Wohnzimmer',ku:'Küche',sz:'Schlafzimmer',fl:'Flur',ga:'Garage',au:'Außen',bu:'Büro',ha:'Hauswirtschaft'});
+  S.floors={f0:{name:'Erdgeschoss',level:0},f1:{name:'Obergeschoss',level:1}};Object.assign(S.areaFl,{wz:'f0',ku:'f0',fl:'f0',ha:'f0',ga:'f0',sz:'f1',bu:'f1'});
+  const ago0=m=>new Date(Date.now()-m*60000).toISOString();
+  CFG.pv.forEach((i,k)=>add(i,[2140,1680][k],{}));add(CFG.grid.id,-420,{});
+  CFG.batteries.forEach((b,k)=>{add(b.id,[350,-600,0][k],{});add(b.soc,[67,82,44][k],{})});add('sensor.evcc_pv_power',3820,{});add(CFG.homeSensor,2900,{unit_of_measurement:'W'});
+  add(CFG.heatpump.id,820,{});CFG.heatpump.units.forEach((u,i)=>add(u.id,[640,180,0][i],{}));
+  add(CFG.wallbox.power,1.4,{unit_of_measurement:'kW'});add(CFG.wallbox.connected,'on',{});add(CFG.wallbox.charging,'on',{});add(CFG.wallbox.energy,12.4,{});add(CFG.wallbox.maxcur,'16',{});
+  add(CFG.wallbox.mode,'smart',{options:['off','smart','now']});add(CFG.wallbox.vehicle,'db:24',{options:['null','db:19','db:20','db:24']});
+  CFG.cars.forEach((c,i)=>{add(c.soc,[54,26,63][i],{});add(c.range,[170,79,140][i],{});add(c.cap,[58,67,37][i],{});add(c.km,[8961,4671,5096][i],{});add(c.limit,[80,100,100][i],{});add(c.power,[1.4,0,0][i]*1000,{});add(c.temp,[3,10,4][i],{})});
+  add(CFG.tariff.id,'0.2856',{timeslots:[{name:'GO',rate:'18.5759',activation_rules:[{from_time:'00:00:00',to_time:'05:00:00'}]},{name:'STANDARD',rate:'28.56',activation_rules:[{from_time:'05:00:00',to_time:'00:00:00'}]}],agreements:[{is_active:true,standing_charge_gross_rates:[{gross_eur_per_month:'14.13006'}]}]});add(CFG.tariff.balance,-277.62,{});add(CFG.tariff.gas,0.984,{});
+  CFG.cars.forEach((c,i)=>{add(c.costTotal,[38.5,130.3,33.7][i],{});add(c.kwhTotal,[538,744,247][i],{})});
+  [['a',2300],['b',4700],['c',6900]].forEach(([k,v])=>add('sensor.hausstrom_phase_'+k+'_apparent_power',v,{unit_of_measurement:'VA'}));add(CFG.load.fuse,35,{});add(CFG.load.reserve,5,{});add(CFG.load.over,'off',{});
+  add('input_select.marstek_1_anschlussphase','Phase B',{});add('input_select.marstek_2_anschlussphase','Phase C',{});add('input_number.marstek_1_netzladeleistung',2400,{});add('input_number.marstek_2_netzladeleistung',1200,{});add('input_select.marstek_1_sollmodus','normal',{});add('input_select.marstek_2_sollmodus','netzladen',{});add('sensor.marstek_1_leistung',0,{});add('sensor.marstek_2_leistung',1200,{});
+  add(CFG.load.plug.sw,'off',{});add(CFG.load.plug.auto,'on',{});add(CFG.load.plug.cur,0,{});
+  ['Hof','Terrasse','Hoftor','Garage Live-Ansicht'].forEach((n,i)=>add('camera.demo'+i,i==2?'recording':'idle',{friendly_name:n}));
+  add('weather.demo','partlycloudy',{temperature:4.2});
+  add(CFG.forecast.today,'18.4',{unit_of_measurement:'kWh'});add(CFG.forecast.tomorrow,'9.2',{unit_of_measurement:'kWh'});add(CFG.forecast.now,'3100',{unit_of_measurement:'W'});add('cover.garagentor_neu','closed',{friendly_name:'Garagentor',device_class:'garage'});add('switch.hoftor','off',{friendly_name:'Hoftor'});add('binary_sensor.hoftor_bewegung_offnung','on',{friendly_name:'Hoftor Bewegung Tür',device_class:'opening'});add('binary_sensor.demo_buero','on',{friendly_name:'Büro Fensterkontakt',device_class:'window'});add('binary_sensor.demo_haustuer','on',{friendly_name:'Haustür',device_class:'door'});
+  [['Flur',19],['Wohnzimmer unten',21.5]].forEach(([n,v],i)=>add('input_number.demo_wunschtemperatur'+i,v,{friendly_name:n+' Wunschtemperatur',min:15,max:25,step:.5}));
+  add(CFG.wallbox.limitSoc,'80',{min:20,max:100,step:5});add(CFG.wallbox.smartCost,'0.186',{min:0,max:1,step:.01});add(CFG.wallbox.phases,'3',{options:['0','1','3']});S.st[CFG.wallbox.maxcur].attributes.options=['8','10','13','16','20','25','32'];
+  add('binary_sensor.demo_fenster','on',{friendly_name:'Fenster Hauswirtschaft',device_class:'window'});S.st['binary_sensor.demo_fenster'].last_changed=ago0(95);area('binary_sensor.demo_fenster','ha');
+  add('binary_sensor.demo_bat','on',{friendly_name:'Heizkörper Büro Batterie',device_class:'battery'});S.st['binary_sensor.demo_bat'].last_changed=ago0(500);
+  
+  add('scene.demo1','2026',{friendly_name:'Gute Nacht'});add('scene.demo2','2026',{friendly_name:'Kino'});add('script.demo3','off',{friendly_name:'Alle Rollläden zu'});
+  [['Wohnzimmer','wz',22.4,22,'heating'],['Küche','ku',20.8,21,'idle'],['Schlafzimmer','sz',18.2,18,'idle'],['Büro','bu',21.1,22.5,'heating'],['Flur','fl',19.5,19,'idle'],['Bad','ha',23.0,23.5,'heating']].forEach(([n,a,c,t,act],i)=>{
+    const id='climate.demo'+i;add(id,'heat',{friendly_name:'Heizung '+n,current_temperature:c,temperature:t,hvac_action:act,hvac_modes:['heat','auto','off'],min_temp:5,max_temp:30,target_temp_step:.5});area(id,a)});
+  [['Wohnzimmerspot','wz','on',80],['Stehlampe','wz','off',0],['Küche Spot 1','ku','on',100],['Küche Spot 2','ku','off',0],['Treppe','fl','on',40],['Hoflicht','au','off',0],['Pia Bett','sz','off',0],['Garage Licht','ga','on',100]].forEach(([n,a,s,b],i)=>{
+    const id='light.demo'+i;add(id,s,{friendly_name:n,brightness:b*2.55,supported_color_modes:['brightness']});area(id,a)});
+  [['Waschmaschine','ha','on'],['Wäschetrockner','ha','off'],['Geschirrspüler','ku','on'],['Poolpumpe','au','on'],['Serverschrank','bu','on'],['3D-Drucker','bu','off'],['Playstation','wz','off'],['Auto Ladegerät','ga','off']].forEach(([n,a,s],i)=>{
+    const id='switch.demo'+i;add(id,s,{friendly_name:n});area(id,a)});
+  
+  S.ready=true;render();loadStats();loadHistory();
+  setInterval(()=>{CFG.pv.forEach((i,k)=>S.st[i].state=String(Math.max(0,+S.st[i].state+(Math.random()-.5)*120)));
+    S.st[CFG.grid.id].state=String(+S.st[CFG.grid.id].state+(Math.random()-.5)*60);render()},2500);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.querySelector('span').innerHTML=ico({energy:'bolt',rooms:'home',car:'car',heat:'flame',light:'bulb',cam:'cam',dev:'plug'}[b.dataset.v],'currentColor',22));
+$('#gear').innerHTML=ico('gear','currentColor',20);
+$('#date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+function fit(){ // Skalierung nach Bildschirmbreite
+  const w=innerWidth,short=innerHeight<500&&innerWidth>innerHeight;
+  const z=short?1:w<390?Math.max(.8,w/390):w<600?1:w<1024?1.15:1.2;
+  document.documentElement.style.zoom=z;document.body.classList.toggle('wide',w/z>=820);
+}
+fit();addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,120)});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(()=>{const k=new URLSearchParams(location.search).get('tor'),g=k&&GATE(k);if(!g)return;S.pendTor=k;
+  document.title=g.name;const m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.content=g.name;
+  try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,180,180);
+    if(k==='garage'){gr.addColorStop(0,'#0ea5e9');gr.addColorStop(1,'#2563eb')}else{gr.addColorStop(0,'#f59e0b');gr.addColorStop(1,'#ef4444')}
+    x.fillStyle=gr;x.fillRect(0,0,180,180);x.strokeStyle='#fff';x.fillStyle='rgba(255,255,255,.92)';x.lineWidth=7;x.lineCap='round';
+    if(k==='garage'){x.beginPath();x.moveTo(30,80);x.lineTo(90,38);x.lineTo(150,80);x.stroke();x.lineWidth=5;x.strokeRect(42,80,96,66);for(let y=96;y<146;y+=14){x.beginPath();x.moveTo(42,y);x.lineTo(138,y);x.stroke()}}
+    else{x.lineWidth=6;x.beginPath();x.moveTo(26,138);x.lineTo(154,138);x.stroke();for(const o of [0,1]){x.strokeRect(o?94:34,60,52,64);for(let i=1;i<4;i++){x.beginPath();x.moveTo((o?94:34)+i*13,60);x.lineTo((o?94:34)+i*13,124);x.stroke()}}}
+    let l=document.querySelector('link[rel=apple-touch-icon]');if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l)}l.href=c.toDataURL('image/png')}catch(_){}
+})();
+if(lsGet('demo')||new URLSearchParams(location.search).has('demo'))startDemo();else connect();
+</script>
+</body>
+</html>
