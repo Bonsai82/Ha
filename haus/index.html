@@ -401,13 +401,13 @@ function scene(m){
   const dash=(x,y1,y2)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="rgba(255,255,255,.28)" stroke-dasharray="3 5" stroke-linecap="round"/>`;
   const SC=.225,OY=113,X=v=>+(v*SC).toFixed(1),Y=v=>+(v*SC+OY).toFixed(1);
   const txt=x=>((x.attributes.friendly_name||'')+' '+(S.areas[S.ents[x.entity_id]]||'')+' '+x.entity_id).toLowerCase();
-  const WS=[{x:565,y:555,w:62,h:80,re:/büro|manuela/},{x:677,y:555,w:62,h:80,re:/kinderzimmer|pia|philipp/},{x:900,y:555,w:62,h:80,re:/schlafzimmer/},{x:1012,y:555,w:62,h:80,re:/wohnzimmer oben|oma|flur oben|küchenfenster oben|kuchenfenster_oben|bthome_sensor_6712/},{x:802,y:565,w:36,h:56,re:/bad/},
-    {x:580,y:715,w:62,h:80,re:/küche|kuche/},{x:700,y:715,w:62,h:80,re:/wohnzimmer/},{x:960,y:715,w:62,h:80,re:/flur unt|hauswirtschaft|flur|bad unten/},{x:845,y:705,w:62,h:125,re:/haustür|haustur/,door:1},{x:1397,y:711,w:55,h:105,re:/hoftür|hoftur|garagentür|garagentur/,door:1,dark:1}];
+  const WS=[{x:565,y:555,w:62,h:80,re:/philipp/},{x:677,y:555,w:62,h:80,re:/büro|manuela/},{x:802,y:565,w:36,h:56,re:/badezimmerfenster|bad.*oben|oben.*bad/},{x:900,y:555,w:62,h:80,re:/küche.*oben|küchenfenster oben|kuchenfenster_oben|bthome_sensor_6712|küche oben/},{x:1012,y:555,w:62,h:80,re:/esszimmer|wohnzimmer oben|fenster_wohnzimmer_oma/},
+    {x:580,y:715,w:62,h:80,re:/schlafzimmer(?!.*rechts)/},{x:700,y:715,w:62,h:80,re:/schlafzimmer/},{x:960,y:715,w:62,h:80,re:/bad.*unten|badezimmer unten|bad_fenster|badezimmer/},{x:845,y:705,w:62,h:125,re:/haustür|haustur/,door:1},{x:1397,y:711,w:55,h:105,re:/hoftür|hoftur|garagentür|garagentur|hauswirtschaft/,door:1,dark:1}];
   const slotOf=x=>{const t=txt(x);return WS.findIndex(w=>w.re.test(t))};
   const ops=WS.map(()=>false),lons=WS.map(()=>false);let anyLight=false;
   Object.values(S.st).forEach(x=>{const d=x.entity_id.split('.')[0];
     if(d==='binary_sensor'&&['window','door','opening','garage_door'].includes(x.attributes.device_class)&&!ALERT_IGN.test(txt(x))&&!/hoftor|batter|manipul|tamper/.test(txt(x))){const i=slotOf(x);if(i>=0&&x.state==='on')ops[i]=true}
-    else if(isLightEnt(x)&&!CFG.hide.test(x.entity_id)){const t=txt(x);if(/hof|garage|außen|aussen/.test(t)&&!/wohnzimmer|küche|bad/.test(t))return;const i=WS.findIndex(w=>!w.door&&w.re.test(t));if(i>=0){anyLight=true;if(x.state==='on')lons[i]=true}}});
+    else if(isLightEnt(x)&&!CFG.hide.test(x.entity_id)){const t=txt(x);if(/hof|garage|außen|aussen/.test(t)&&!/wohnzimmer|küche|bad/.test(t))return;WS.forEach((w,i)=>{if(!w.door&&w.re.test(t)){anyLight=true;if(x.state==='on')lons[i]=true}})}});
   const lit=night||dusk||hn>.7,wb=lit?'#ffe3a0':'#a9c8ee',wd=lit?'#ffd58a':'#8fb4e6';
   const winSVG=(i)=>{const w=WS[i],op=ops[i],l=anyLight?lons[i]:(!w.door&&[1,5,6].includes(i)&&lit);
     const fill=op?(l?'#ffd58a':'#1b2434'):(l?'#ffd58a':(w.dark?'#23262c':w.door?'#5a4030':'#a9c8ee'));
