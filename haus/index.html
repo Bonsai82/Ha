@@ -484,27 +484,31 @@ function scene(m){
   o+=`<rect x="1508" y="724" width="82" height="90" rx="8" fill="#f2f3f5" stroke="${hpOn?COL.hp:'#9aa1af'}" stroke-width="3" style="${hpOn?`filter:drop-shadow(0 0 14px ${COL.hp})`:''}"/><rect x="1514" y="732" width="70" height="7" fill="#d33"/><circle cx="1549" cy="775" r="27" fill="#3a3e47"/>
    <g class="${hpOn?'spin':''}" style="transform-origin:1549px 775px;animation-duration:${sp}s"><path d="M1549 775V752M1549 775 1569 786M1549 775 1529 786" stroke="${hpOn?COL.hp:'#8a91a0'}" stroke-width="5" stroke-linecap="round"/></g><rect x="1514" y="814" width="70" height="14" fill="#9aa1af"/>`;
   // Autos (B10 blau, Born silber, T03 schwarz)
-  const CW={born:250,b10:262,t03:210};
+  // Maße (Hersteller): Born 4336x1543, B10 4515x1655, T03 3620x1577 mm -> 58 px/m
+  const CW={born:251,b10:262,t03:210};
   const carSVG=(kind,x,y,sc,glow)=>{
-    const wh=(cs,r)=>cs.map(c=>`<circle cx="${c}" cy="${100-r}" r="${r+3}" fill="#0b0d11"/><circle cx="${c}" cy="${100-r}" r="${r}" fill="#15171c"/><circle cx="${c}" cy="${100-r}" r="${r*.62}" fill="#c9ced8"/><circle cx="${c}" cy="${100-r}" r="${r*.2}" fill="#4a4f5a"/>`).join('');
+    const wh=(cs,r)=>cs.map(c=>`<circle cx="${c}" cy="${100-r}" r="${r+4}" fill="#07080b"/><circle cx="${c}" cy="${100-r}" r="${r}" fill="#16181d"/><circle cx="${c}" cy="${100-r}" r="${r*.64}" fill="#cfd4dd"/><path d="M${c} ${100-r*1.6}V${100-r*.4}M${c-r*.6} ${100-r}H${c+r*.6}" stroke="#7d8493" stroke-width="2"/><circle cx="${c}" cy="${100-r}" r="${r*.16}" fill="#3c414c"/>`).join('');
     const D={
-     born:{body:'M3 78Q2 62 10 58L22 52Q34 24 66 20H140Q172 22 196 44L236 54Q248 58 248 76L246 84H6Z',fill:'#c5cad2',st:'#f1f4f8',win:'M40 50Q50 28 70 26H136Q160 28 178 46Z',pil:'M104 26V50',gl:'#3b4a5e',
-       ex:'<path d="M6 76H246" stroke="#b9723f" stroke-width="3"/><path d="M236 62L246 66" stroke="#fff6d6" stroke-width="5" stroke-linecap="round"/><path d="M6 64V74" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/><path d="M140 21Q172 23 196 44" stroke="#b9723f" stroke-width="2" fill="none"/>',wh:wh([58,196],21)},
-     b10:{body:'M3 84Q2 66 10 58L26 46Q40 8 78 5H176Q208 8 224 36L250 50Q262 58 260 80L258 86H6Z',fill:'#2f6fe0',st:'#8db8ff',win:'M50 42Q60 17 82 13H174Q196 15 210 38Z',pil:'M128 13V42',gl:'#1c2f4d',
-       ex:'<path d="M80 4H174" stroke="#0f2f73" stroke-width="3" stroke-linecap="round"/><path d="M246 60L258 64" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><path d="M5 62V74" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>',wh:wh([62,205],23)},
-     t03:{body:'M3 82Q2 56 12 50L20 44Q26 10 46 9H150Q168 11 176 38L198 48Q210 56 208 78L206 86H6Z',fill:'#1b1e25',st:'#6d7686',win:'M32 44Q36 22 50 19H146Q160 21 166 42Z',pil:'M98 19V44',gl:'#7e93ad',
-       ex:'<path d="M198 56L207 60" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><path d="M5 58V70" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/>',wh:wh([46,164],18)}}[kind]||{};
+     born:{body:'M3 82V66Q4 58 12 54L34 28Q42 14 62 12H122Q150 13 172 30L206 50L228 56Q249 60 249 74V82Q249 90 241 90H10Q3 90 3 82Z',fill:'#c3c8d0',st:'#f2f5f9',
+       win:'M44 46L50 30Q55 21 66 20H122Q146 21 162 34L184 46Z',gl:'#34445a',
+       ex:'<path d="M44 46L50 30Q55 21 66 20H80L76 46Z" fill="#0f1218"/><path d="M104 21V80M186 47H46" stroke="#8c929d" stroke-width="1.5"/><path d="M8 85H243" stroke="#b9723f" stroke-width="3" stroke-linecap="round"/><path d="M3 60V72" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/><path d="M238 60L248 66" stroke="#fffbe8" stroke-width="5" stroke-linecap="round"/><path d="M62 12H122" stroke="#9aa0ab" stroke-width="2"/><path d="M112 66H124" stroke="#6b717c" stroke-width="3" stroke-linecap="round"/><rect x="170" y="44" width="12" height="6" rx="2" fill="#1a1d24"/>',wh:wh([42,202],20)},
+     b10:{body:'M3 80V62Q4 54 12 50L24 44Q34 10 70 5H170Q196 6 214 28L232 44L252 50Q262 54 262 68V80Q262 88 254 88H10Q3 88 3 80Z',fill:'#2f6fe0',st:'#8db8ff',
+       win:'M40 40Q48 16 74 12H166Q186 13 200 30L214 40Z',gl:'#1b2c47',
+       ex:'<path d="M3 74H262V80Q262 88 254 88H10Q3 88 3 80Z" fill="#17233a"/><path d="M126 13V74M218 42H38" stroke="#16356e" stroke-width="1.5"/><path d="M56 7L74 4V9Z" fill="#102a5c"/><path d="M3 54V66" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"/><path d="M250 54L262 60" stroke="#fffbe8" stroke-width="6" stroke-linecap="round"/><path d="M110 60H122" stroke="#16356e" stroke-width="3" stroke-linecap="round"/><rect x="204" y="40" width="12" height="6" rx="2" fill="#10161f"/>',wh:wh([51,211],22)},
+     t03:{body:'M3 82V56Q4 48 10 44L18 40Q22 10 42 8H138Q156 9 164 30L190 44Q209 48 209 62V82Q209 90 200 90H10Q3 90 3 82Z',fill:'#1b1e25',st:'#7b8496',
+       win:'M26 38Q28 18 44 15H134Q148 16 156 30L176 42H26Z',gl:'#5d7089',
+       ex:'<path d="M92 15V80M176 43H26" stroke="#0a0b0f" stroke-width="2"/><path d="M3 52V62" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/><path d="M200 50L209 56" stroke="#fffbe8" stroke-width="5" stroke-linecap="round"/><path d="M82 62H92" stroke="#7b8496" stroke-width="3" stroke-linecap="round"/><rect x="160" y="40" width="10" height="6" rx="2" fill="#0a0b0f"/>',wh:wh([36,175],17)}}[kind]||{};
     const w=CW[kind]||250;
-    return `<g transform="translate(${x},${y}) scale(${sc}) translate(0,-100)" ${glow?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><ellipse cx="${w/2}" cy="101" rx="${w/2+8}" ry="8" fill="#000" opacity=".45"/><path d="${D.body}" fill="${D.fill}" stroke="${D.st}" stroke-width="2"/><path d="${D.body}" fill="url(#cbl)" opacity=".5"/><path d="${D.win}" fill="${D.gl}" opacity=".95"/><path d="${D.pil}" stroke="${D.fill}" stroke-width="5"/>${D.ex}${D.wh}</g>`};
+    return `<g transform="translate(${x},${y}) scale(${sc}) translate(0,-100)" ${glow?`style="filter:drop-shadow(0 0 16px ${COL.car})"`:''}><ellipse cx="${w/2}" cy="101" rx="${w/2+8}" ry="8" fill="#000" opacity=".45"/><path d="${D.body}" fill="${D.fill}" stroke="${D.st}" stroke-width="2"/><path d="${D.body}" fill="url(#cbl)" opacity=".45"/><path d="${D.win}" fill="${D.gl}" opacity=".95"/>${D.ex}${D.wh}</g>`};
   const kindOf=n=>/b10/i.test(n||'')?'b10':/t03/i.test(n||'')?'t03':'born';
   const Wb=CFG.wallbox,PL=CFG.load.plug,wbConn=has(Wb.connected)&&S.st[Wb.connected].state==='on',einOn=has(PL.sw)&&S.st[PL.sw].state==='on';
   let wbName=wbConn?connCar():null;
   if(wbConn&&!wbName){const cc=CFG.cars.find(c=>has(c.power)&&pw(c.power)>50);wbName=cc?cc.name:null}
   const showWb=wbConn&&!(wbName&&/t03/i.test(wbName)&&einOn);
-  if(showWb){o+=carSVG(kindOf(wbName),890,968,.98,charging)+(wbName?`<text x="${890+CW[kindOf(wbName)]*.49}" y="1000" text-anchor="middle" font-size="26" fill="#9aa0aa">${esc(wbName)}</text>`:'')}
+  if(showWb){o+=carSVG(kindOf(wbName),890,968,.98,charging)}
   const einA=has(PL.cur)?num(PL.cur):0,einW=Math.round(einA*230);
   o+=`<rect x="486" y="748" width="26" height="36" rx="5" fill="#e6e8ee" stroke="#9aa1af" stroke-width="2"/><circle cx="499" cy="766" r="5" fill="${einOn?COL.car:'#6b7280'}" class="${einOn?'pulse':''}"/>`;
-  if(einOn)o+=carSVG('t03',250,950,.95,einA>.5)+`<text x="${250+CW.t03*.475}" y="982" text-anchor="middle" font-size="26" fill="#9aa0aa">Leapmotor T03</text>`;
+  if(einOn)o+=carSVG('t03',250,950,.95,einA>.5);
   o+='</g>';
   // Energieflüsse (Bildschirmkoordinaten)
   const P=pts=>pts.map((p,i)=>(i===0||p[2]==='M'?'M':'L')+X(p[0])+' '+Y(p[1])).join('');
