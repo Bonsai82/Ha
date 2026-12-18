@@ -207,7 +207,7 @@ body.wide header{max-width:1240px}
     <div id="stats" hidden></div>
   </section>
   <section class="view" id="v-rooms"><div id="qa"></div><div id="rooms"></div></section>
-  <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div></section>
+  <section class="view" id="v-car"><div id="wb"></div><div id="planner"></div><h2>Fahrzeuge</h2><div class="two" id="cars"></div><div id="carstats"></div></section>
   <section class="view" id="v-heat"><div id="hpcard"></div><div class="stats" id="heatStats"></div><div class="sub" style="margin:10px 4px 0">ℹ️ Deine Raumregelungen in Home Assistant setzen die Soll-Temperaturen regelmäßig neu. Dauerhaft änderst du sie über die Wunschtemperaturen unten.</div><div id="wish"></div><h2>Räume</h2><div class="grid" id="heatGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></section>
   <section class="view" id="v-light"><div class="chips" id="lightChips"></div><div class="grid" id="lightGrid" style="margin-top:12px"></div></section>
   <section class="view" id="v-cam"><div id="cams"></div></section>
@@ -251,7 +251,7 @@ const CFG={
     units:[{id:'sensor.strom_klima_flur_power',name:'Flur'},{id:'sensor.oma_strom_klima_power',name:'Oben'},{id:'sensor.midea_ac_152832116858605_power',name:'Midea'}]},
   wallbox:{power:'sensor.evcc_garage_charge_power',connected:'binary_sensor.evcc_garage_connected',charging:'binary_sensor.evcc_garage_charging',
     energy:'sensor.evcc_garage_charged_energy',mode:'select.evcc_garage_mode',maxcur:'select.evcc_garage_max_current',
-    maxKw:11,maxAmp:32,limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
+    maxKw:11,maxAmp:32,vehicle:'select.evcc_garage_vehicle_name',limitSoc:'number.evcc_garage_limit_soc',smartCost:'number.evcc_garage_smart_cost_limit',phases:'select.evcc_garage_phases_configured'},
   cars:[
     {name:'CUPRA Born',soc:'sensor.garage_cupra_born_batterie',range:'sensor.garage_cupra_born_elektrische_reichweite',cap:'sensor.evcc_cupra_born_vehicle_capacity',km:'sensor.garage_cupra_born_kilometerstand',limit:'sensor.garage_cupra_born_ladeziel',power:'sensor.garage_cupra_born_ladeleistung',temp:'sensor.garage_cupra_born_aussentemperatur',color:'#38bdf8',costTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_cupra_born_charging_sessions_vehicle_chargedenergy'},
     {name:'Leapmotor B10',soc:'sensor.leapmotor_b10_037044_main_batterie',range:'sensor.leapmotor_b10_037044_main_reichweite',cap:'sensor.evcc_leapmotor_b10_vehicle_capacity',km:'sensor.leapmotor_b10_037044_main_kilometerstand',limit:'sensor.leapmotor_b10_037044_main_ladelimit',power:'sensor.leapmotor_b10_037044_main_ladeleistung',temp:'sensor.leapmotor_b10_037044_main_innentemperatur',color:'#34d399',costTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_cost',kwhTotal:'sensor.evcc_cstotal_leapmotor_b10_charging_sessions_vehicle_chargedenergy'},
@@ -644,13 +644,14 @@ function renderCost(){
     <div class="stats">${bal!=null?`<div class="card stat"><div class="l">Octopus-Konto</div><div class="v" style="font-size:22px">${eur(bal)}</div></div>`:''}<div class="card stat"><div class="l">Grundgebühr / Monat</div><div class="v" style="font-size:22px">${eur(T.fixedM)}</div></div>${gas!=null?`<div class="card stat"><div class="l">Gaspreis</div><div class="v" style="font-size:22px">${gas.toFixed(3).replace('.',',')}<small> €/m³</small></div></div>`:''}</div></details>`);
 }
 function renderCar(){
-  const W=CFG.wallbox,p=has(W.power)?pw(W.power):0;
+  learnCar();const W=CFG.wallbox,p=has(W.power)?pw(W.power):0,cn=connCar();
   const conn=has(W.connected)&&S.st[W.connected].state==='on';
   const mode=S.st[W.mode];const labels={off:'Aus',pv:'Solar',minpv:'Min + Solar',now:'Schnell',smart:'Smart'};
   const m=energyModel();
-  $('#wb').innerHTML=`<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="font-weight:700;font-size:18px">🔌 Wallbox</div><div class="sub">${conn?(p>50?'lädt gerade':'Fahrzeug verbunden'):'kein Fahrzeug verbunden'}</div></div><div class="hpbig" style="color:var(--car)">${fmtW(p)}</div></div>
+  $('#wb').innerHTML=`<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="font-weight:700;font-size:18px">🔌 Wallbox</div><div class="sub">${conn?(p>50?'lädt gerade':'Fahrzeug verbunden')+(cn?' · '+esc(cn):''):'kein Fahrzeug verbunden'}</div></div><div class="hpbig" style="color:var(--car)">${fmtW(p)}</div></div>
     ${p>50&&m.T>0?`<div class="bar" style="margin-top:12px"><i style="width:${m.sh.sun*100}%;background:var(--sun)"></i><i style="width:${m.sh.bat*100}%;background:var(--bat)"></i><i style="width:${m.sh.grid*100}%;background:var(--grid)"></i></div><div class="sub" style="margin-top:4px">☀️ ${Math.round(m.sh.sun*100)} % Sonne · 🔋 ${Math.round(m.sh.bat*100)} % Batterie · 🔌 ${Math.round(m.sh.grid*100)} % Netz</div>`:''}
     <div class="kv" style="margin-top:12px"><span>Geladen (Sitzung)</span><span>${has(W.energy)?(+num(W.energy)).toFixed(1)+' kWh':'–'}</span><span>Max. Ladestrom</span><span>${has(W.maxcur)?S.st[W.maxcur].state+' A':'–'}</span></div>
+    ${S.st[W.vehicle]?`<div class="sub" style="margin-top:12px">Fahrzeug an der Wallbox</div><div class="btnrow">${CFG.cars.map((c,i)=>`<button data-car="${i}" class="${cn===c.name?'sel':''}">${esc(c.name.replace('Leapmotor','LM'))}${carOpt(c.name)?'':' ?'}</button>`).join('')}<button data-car="-1" class="${S.st[W.vehicle].state==='null'?'sel':''}">Keins</button></div>`:''}
     ${mode&&mode.attributes.options?`<div class="sub" style="margin-top:12px">Lademodus</div><div class="btnrow" data-sel="${W.mode}">${mode.attributes.options.map(o=>`<button data-opt="${esc(o)}" class="${o===mode.state?'sel':''}">${labels[o]||o}</button>`).join('')}</div>`:''}</div>`;
   $('#cars').innerHTML=CFG.cars.map(c=>{
     if(!has(c.soc))return `<div class="card carcard"><div><div class="nm" style="font-weight:700">${esc(c.name)}</div><div class="sub">keine Daten</div></div></div>`;
@@ -658,10 +659,40 @@ function renderCar(){
     const col=soc<20?'#ef4444':soc<40?'#fbbf24':c.color;
     const kwh=cap?` · ${(cap*soc/100).toFixed(0)} kWh`:'';
     return `<div class="card carcard"><div class="ring">${ring(soc,col)}<div class="c"><div>${Math.round(soc)}<small>%${kwh}</small></div></div></div>
-      <div style="flex:1"><div class="nm" style="font-weight:700;font-size:17px">🚗 ${esc(c.name)} ${cp>0?'<span class="pill heat">⚡ lädt</span>':''}</div>
+      <div style="flex:1"><div class="nm" style="font-weight:700;font-size:17px">🚗 ${esc(c.name)} ${cn===c.name?'<span class="pill">🔌 angeschlossen</span>':''} ${cp>0?'<span class="pill heat">⚡ lädt</span>':''}</div>
       <div class="kv" style="margin-top:8px"><span>Reichweite</span><span>${has(c.range)?Math.round(num(c.range))+' km':'–'}</span><span>Ladelimit</span><span>${has(c.limit)?Math.round(num(c.limit))+' %':'–'}</span><span>Kilometerstand</span><span>${has(c.km)?Math.round(num(c.km)).toLocaleString('de-DE')+' km':'–'}</span><span>Temperatur</span><span>${has(c.temp)?num(c.temp).toFixed(0)+' °C':'–'}</span>${cp>0?`<span>Ladeleistung</span><span>${fmtW(cp)}</span>`:''}${has(c.costTotal)&&has(c.kwhTotal)&&num(c.kwhTotal)>0?`<span>Ladekosten gesamt</span><span>${eur(num(c.costTotal))} · Ø ${(num(c.costTotal)/num(c.kwhTotal)*100).toFixed(1).replace('.',',')} ct/kWh</span>`:''}</div></div></div>`}).join('');
+  renderCarStats();
 }
 
+function renderCarStats(){
+  const el=$('#carstats');if(!el)return;const W=CFG.wallbox;
+  const L=CFG.cars.filter(c=>has(c.kwhTotal)&&num(c.kwhTotal)>0).map(c=>({c,k:num(c.kwhTotal),e:has(c.costTotal)?num(c.costTotal):0}));
+  if(!L.length){el.innerHTML='';return}
+  const tot=L.reduce((a,x)=>a+x.k,0),mx=Math.max(...L.map(x=>x.k)),cn=connCar(),sess=has(W.energy)?num(W.energy):0,f=v=>v.toFixed(0).replace('.',',');
+  el.innerHTML=`<h2>Wer hat wie viel geladen?</h2><div class="card">${L.map(x=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><b>${esc(x.c.name)}</b><span><b>${f(x.k)} kWh</b> · ${eur(x.e)} · ${Math.round(x.k/tot*100)} %</span></div><div class="bar" style="margin-top:6px"><i style="width:${x.k/mx*100}%;background:${x.c.color}"></i></div></div>`).join('')}
+    <div class="sub" style="margin-top:8px">Gesamt ${f(tot)} kWh seit Aufzeichnung (Daten aus evcc)${cn&&sess>0?` · aktuelle Ladung ${sess.toFixed(1).replace('.',',')} kWh → ${esc(cn)}`:''}</div></div>`}
+/* ====== Fahrzeug an der Wallbox ====== */
+const CARMAP=()=>{try{return JSON.parse(localStorage.getItem('ha_carmap')||'{}')}catch(e){return{}}};
+const setCarMap=m=>localStorage.setItem('ha_carmap',JSON.stringify(m));
+const carOpt=n=>Object.keys(CARMAP()).find(o=>CARMAP()[o]===n);
+const connCar=()=>{const v=S.st[CFG.wallbox.vehicle];return v?(CARMAP()[v.state]||null):null};
+function learnCar(){ // erkennt automatisch, welches Auto gerade lädt
+  const W=CFG.wallbox,v=S.st[W.vehicle];if(!v||!v.state||v.state==='null'||v.state==='unknown'||v.state==='unavailable')return;
+  if(CARMAP()[v.state]||!(has(W.power)&&pw(W.power)>50))return;
+  const act=CFG.cars.filter(c=>has(c.power)&&pw(c.power)>50);
+  if(act.length===1){const m=CARMAP();if(!Object.values(m).includes(act[0].name)){m[v.state]=act[0].name;setCarMap(m)}}}
+function carPick(i){
+  const W=CFG.wallbox,v=S.st[W.vehicle];if(!v)return;
+  if(i<0){call('select','select_option',{option:'null'},{entity_id:W.vehicle});return}
+  const c=CFG.cars[i],o=carOpt(c.name);
+  if(o)call('select','select_option',{option:o},{entity_id:W.vehicle});else openSheet('carmap',i)}
+function renderCarMapSheet(i){
+  const c=CFG.cars[i],v=S.st[CFG.wallbox.vehicle];if(!c||!v){$('#sheet').close();return}
+  const m=CARMAP(),opts=(v.attributes.options||[]).filter(o=>o!=='null'&&!m[o]);
+  $('#shT').textContent=c.name+' zuordnen';
+  $('#shB').innerHTML=`<div class="sub" style="margin-bottom:10px;line-height:1.5">Die Wallbox (evcc) nennt ihre Fahrzeuge nur „db:19“, „db:20“ … Wähle einmalig, welche Nummer zu <b>${esc(c.name)}</b> gehört. Tipp: Lädt das Auto gerade, erkennt die App die Zuordnung auch von selbst.</div>`
+    +(opts.length?opts.map(o=>`<button class="btn g" style="width:100%;margin-bottom:8px" data-cmap="${esc(o)}" data-ci="${i}">${esc(o)}${v.state===o?' · aktuell gewählt':''}</button>`).join(''):'<div class="empty">Alle Nummern sind schon zugeordnet</div>')
+    +(Object.keys(m).length?`<button class="btn g" style="width:100%;margin-top:6px;opacity:.7" data-cmapreset="1">Alle Zuordnungen zurücksetzen</button>`:'')}
 /* ====== Wärmepumpe ====== */
 function renderHP(){
   const m=energyModel(),H=CFG.heatpump,sun=Math.round(m.sh.sun*100);
@@ -737,7 +768,7 @@ function renderRooms(){
 }
 function openSheet(kind,id){S.sheet={kind,id};renderSheet();if(!$('#sheet').open)$('#sheet').showModal()}
 function renderSheet(){
-  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(sh&&sh.kind==='media'){renderMediaSheet();return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
+  const sh=S.sheet;if(sh&&sh.kind==='gate'){renderGateSheet(sh.id);return}if(sh&&sh.kind==='cam'){renderCamSheet(sh.id);return}if(sh&&sh.kind==='carmap'){renderCarMapSheet(sh.id);return}if(sh&&sh.kind==='media'){renderMediaSheet();return}if(!sh||!$('#sheet').open&&!sh.fresh&&false)return;
   if(sh.kind==='alerts'){$('#shT').textContent='Hinweise';const A=computeAlerts();
     $('#shB').innerHTML=A.length?A.map(a=>`<div class="alert ${a.lvl}"><div class="ai">${a.ic}</div><div><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></div></div>`).join(''):'<div class="empty">Alles in Ordnung ✓</div>';return}
   const r=roomData().find(x=>x.id===sh.id);if(!r){$('#sheet').close();return}
@@ -922,12 +953,12 @@ function renderPlanner(){
       <span>⚡ Normalstrom ${ct(mx)}</span><span>${eur(need*mx)}</span></div>
       <div class="sub" style="margin-top:8px">${mx-mn<1e-6?'':hrs<=cheap?`✓ Passt komplett ins Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h)`:`Das Günstig-Fenster ${pad(st)}–${pad(ENDH)} Uhr (${cheap} h) reicht nicht ganz – Rest ${Math.ceil(hrs-cheap)} h zu Normalpreis oder mit Sonne`}</div>`}</div>`}).join('');
   const rng=a=>`min="${a.min}" max="${a.max}" step="${a.step||1}"`;
-  el.innerHTML=`<div class="card plan" style="margin-top:12px"><div class="sub" style="font-weight:700;color:var(--tx)">🗓️ Auto-Planer</div>
+  setH(el,`<details class="dt"><summary>🗓️ Auto-Planer</summary><div class="card plan">
     ${lim?`<div class="plrow"><span>Ziel-Ladestand</span><b id="plv">${L} %</b></div><input type="range" data-num="${W.limitSoc}" ${rng(lim.attributes)} value="${L}">`:''}
     ${sv!=null?`<div class="plrow"><span>Smart-Limit (max. Preis)</span><div class="stp"><button class="rb" data-nstep="${W.smartCost}" data-d="-0.01">−</button><b>${ct(sv)}</b><button class="rb" data-nstep="${W.smartCost}" data-d="0.01">+</button></div></div>
       <div class="sub" style="margin-top:6px">${cur.rate<=sv+1e-6?'✓ Jetzt günstig genug – Smart-Modus darf laden':'Jetzt ('+ct(cur.rate)+') über dem Limit – Smart-Modus wartet'}</div>`:''}
     ${mc?`<div class="plrow"><span>Max. Ladestrom</span><div class="stp"><button class="rb" data-sstep="${W.maxcur}" data-d="-1">−</button><b>${amp} A</b><button class="rb" data-sstep="${W.maxcur}" data-d="1">+</button></div></div>`:''}
-    ${cars}</div>`;
+    ${cars}</div></details>`);
 }
 
 function renderWish(){
@@ -1016,6 +1047,9 @@ document.addEventListener('click',e=>{
   const mp=e.target.closest('[data-mp]');if(mp){mediaPlay(mp.dataset.mp,mp.dataset.mt);return}
   if(e.target.closest('[data-mback]')){const M=S.media;if(M.play){M.play=null;renderSheet()}else if(M.stack.length)mediaBrowse(M.stack.pop(),false);return}
   if(e.target.closest('[data-media]')){openMedia();return}
+  const cp=e.target.closest('[data-car]');if(cp){carPick(+cp.dataset.car);return}
+  const cmp=e.target.closest('[data-cmap]');if(cmp){const m=CARMAP(),c=CFG.cars[+cmp.dataset.ci];m[cmp.dataset.cmap]=c.name;setCarMap(m);call('select','select_option',{option:cmp.dataset.cmap},{entity_id:CFG.wallbox.vehicle});$('#sheet').close();render();return}
+  if(e.target.closest('[data-cmapreset]')){setCarMap({});$('#sheet').close();render();return}
   const cm=e.target.closest('[data-cam]');if(cm){openSheet('cam',cm.dataset.cam);return}
   const gt=e.target.closest('[data-gate]');if(gt){openSheet('gate',gt.dataset.gate);return}
   const ga=e.target.closest('[data-gact]');if(ga){gateAct(ga.dataset.gact,!!ga.dataset.stop);return}
@@ -1073,7 +1107,7 @@ function startDemo(){
   CFG.batteries.forEach((b,k)=>{add(b.id,[350,-600,0][k],{});add(b.soc,[67,82,44][k],{})});add('sensor.evcc_pv_power',3820,{});add(CFG.homeSensor,2900,{unit_of_measurement:'W'});
   add(CFG.heatpump.id,820,{});CFG.heatpump.units.forEach((u,i)=>add(u.id,[640,180,0][i],{}));
   add(CFG.wallbox.power,1.4,{unit_of_measurement:'kW'});add(CFG.wallbox.connected,'on',{});add(CFG.wallbox.charging,'on',{});add(CFG.wallbox.energy,12.4,{});add(CFG.wallbox.maxcur,'16',{});
-  add(CFG.wallbox.mode,'smart',{options:['off','smart','now']});
+  add(CFG.wallbox.mode,'smart',{options:['off','smart','now']});add(CFG.wallbox.vehicle,'db:24',{options:['null','db:19','db:20','db:24']});
   CFG.cars.forEach((c,i)=>{add(c.soc,[54,26,63][i],{});add(c.range,[170,79,140][i],{});add(c.cap,[58,67,37][i],{});add(c.km,[8961,4671,5096][i],{});add(c.limit,[80,100,100][i],{});add(c.power,[1.4,0,0][i]*1000,{});add(c.temp,[3,10,4][i],{})});
   add(CFG.tariff.id,'0.2856',{timeslots:[{name:'GO',rate:'18.5759',activation_rules:[{from_time:'00:00:00',to_time:'05:00:00'}]},{name:'STANDARD',rate:'28.56',activation_rules:[{from_time:'05:00:00',to_time:'00:00:00'}]}],agreements:[{is_active:true,standing_charge_gross_rates:[{gross_eur_per_month:'14.13006'}]}]});add(CFG.tariff.balance,-277.62,{});add(CFG.tariff.gas,0.984,{});
   CFG.cars.forEach((c,i)=>{add(c.costTotal,[38.5,130.3,33.7][i],{});add(c.kwhTotal,[538,744,247][i],{})});
