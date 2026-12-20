@@ -1,0 +1,29 @@
+name: Android-APK bauen
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/relaxed-brahmagupta-5ckg6g, main]
+    paths: ['haus/**', 'ios/android/**', 'ios/capacitor.config.json', 'ios/package.json', '.github/workflows/android.yml']
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Web-App in das Android-Projekt kopieren
+        working-directory: ios
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Debug-APK bauen
+        working-directory: ios/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeinZuhause-debug-apk
+          path: ios/android/app/build/outputs/apk/debug/app-debug.apk
