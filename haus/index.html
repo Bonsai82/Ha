@@ -402,7 +402,7 @@ function scene(m){
   const SC=.225,OY=113,X=v=>+(v*SC).toFixed(1),Y=v=>+(v*SC+OY).toFixed(1);
   const txt=x=>((x.attributes.friendly_name||'')+' '+(S.areas[S.ents[x.entity_id]]||'')+' '+x.entity_id).toLowerCase();
   const WS=[{x:565,y:555,w:62,h:80,re:/philipp/},{x:677,y:555,w:62,h:80,re:/büro|manuela/},{x:802,y:565,w:36,h:56,re:/badezimmerfenster|bad.*oben|oben.*bad/},{x:900,y:555,w:62,h:80,re:/küche.*oben|küchenfenster oben|kuchenfenster_oben|bthome_sensor_6712|küche oben/},{x:1012,y:555,w:62,h:80,re:/esszimmer|wohnzimmer oben|fenster_wohnzimmer_oma/},
-    {x:580,y:715,w:62,h:80,re:/schlafzimmer(?!.*rechts)/},{x:700,y:715,w:62,h:80,re:/schlafzimmer/},{x:960,y:715,w:62,h:80,re:/bad.*unten|badezimmer unten|bad_fenster|badezimmer/},{x:845,y:705,w:62,h:125,re:/haustür|haustur/,door:1},{x:1397,y:711,w:55,h:105,re:/hoftür|hoftur|garagentür|garagentur|hauswirtschaft/,door:1,dark:1}];
+    {x:580,y:715,w:62,h:80,re:/^(?!.*rechts).*schlafzimmer/},{x:700,y:715,w:62,h:80,re:/schlafzimmer/},{x:960,y:715,w:62,h:80,re:/bad.*unten|badezimmer unten|bad_fenster|badezimmer/},{x:845,y:705,w:62,h:125,re:/haustür|haustur/,door:1},{x:1397,y:711,w:55,h:105,re:/hoftür|hoftur|garagentür|garagentur|hauswirtschaft/,door:1,dark:1}];
   const slotOf=x=>{const t=txt(x);return WS.findIndex(w=>w.re.test(t))};
   const ops=WS.map(()=>false),lons=WS.map(()=>false);let anyLight=false,garLit=false;
   Object.values(S.st).forEach(x=>{const d=x.entity_id.split('.')[0];
