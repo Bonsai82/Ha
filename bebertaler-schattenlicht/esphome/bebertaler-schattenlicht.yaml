@@ -1,0 +1,171 @@
+# Bebertaler Garage - Schattenlicht mit Akku
+# Board: Seeed XIAO ESP32-C3 (Akkuanschluss und Laderegler auf dem Board)
+#
+#   D10 / GPIO10 -> 100 Ohm -> Gate MOSFET (LED, gedimmt)
+#   D2  / GPIO4  -> Taster  -> GND
+#   D1  / GPIO3  -> Mitte Spannungsteiler 220k/220k an Akku+ (100 nF nach GND)
+
+esphome:
+  name: bebertaler-schattenlicht
+  friendly_name: Bebertaler Schattenlicht
+
+esp32:
+  board: seeed_xiao_esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret schattenlicht_api_key
+
+ota:
+  - platform: esphome
+    password: !secret schattenlicht_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: light
+  ap:
+    ssid: "Schattenlicht Setup"
+    password: !secret schattenlicht_ap_password
+
+captive_portal:
+
+output:
+  - platform: ledc
+    id: led_pwm
+    pin: GPIO10
+    frequency: 1000 Hz
+
+light:
+  - platform: monochromatic
+    id: lampe
+    name: "Licht"
+    output: led_pwm
+    default_transition_length: 800ms
+    restore_mode: ALWAYS_ON   # nach Einschalten oder Aufwecken per Taster an
+    on_turn_on:
+      - script.stop: schlafen
+      - script.execute: auto_aus
+    on_turn_off:
+      - script.stop: auto_aus
+      - script.execute: schlafen
+
+binary_sensor:
+  - platform: gpio
+    id: taster
+    name: "Taster"
+    pin:
+      number: GPIO4
+      allow_other_uses: true   # Taster und Aufwecken teilen sich den Pin
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on_off: 30ms
+    on_press:
+      - light.toggle: lampe
+
+switch:
+  - platform: template
+    id: tiefschlaf
+    name: "Tiefschlaf erlauben"
+    icon: mdi:sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    on_turn_on:
+      - if:
+          condition:
+            light.is_off: lampe
+          then:
+            - script.execute: schlafen
+    on_turn_off:
+      - script.stop: schlafen
+
+number:
+  - platform: template
+    id: auto_aus_stunden
+    name: "Automatisch aus nach"
+    unit_of_measurement: h
+    min_value: 1
+    max_value: 12
+    step: 1
+    initial_value: 4
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+sensor:
+  - platform: adc
+    id: akku_volt
+    name: "Akku Spannung"
+    pin: GPIO3
+    attenuation: 12db
+    samples: 16
+    update_interval: 30s
+    accuracy_decimals: 2
+    filters:
+      - multiply: 2.0         # Spannungsteiler 1:1, ggf. mit Multimeter abgleichen
+      - median:
+          window_size: 5
+          send_every: 1
+          send_first_at: 1
+    on_value_range:
+      # Tiefentladeschutz: Licht aus, danach in den Tiefschlaf
+      - below: 3.3
+        then:
+          - light.turn_off: lampe
+          - delay: 10s
+          - deep_sleep.enter: tiefschlaf_steuerung
+  - platform: copy
+    source_id: akku_volt
+    name: "Akku"
+    unit_of_measurement: "%"
+    device_class: battery
+    accuracy_decimals: 0
+    filters:
+      - calibrate_linear:
+          method: exact
+          datapoints:
+            - 3.30 -> 0
+            - 3.60 -> 20
+            - 3.75 -> 50
+            - 3.95 -> 80
+            - 4.15 -> 100
+      - clamp:
+          min_value: 0
+          max_value: 100
+
+deep_sleep:
+  id: tiefschlaf_steuerung
+  wakeup_pin:
+    number: GPIO4
+    allow_other_uses: true   # Taster und Aufwecken teilen sich den Pin
+    mode: INPUT_PULLUP
+    inverted: true
+
+script:
+  - id: auto_aus
+    mode: restart
+    then:
+      - delay: !lambda |-
+          float h = id(auto_aus_stunden).state;
+          if (std::isnan(h)) h = 4;   // beim Start evtl. noch kein Wert
+          return (uint32_t) (h * 3600000.0f);
+      - light.turn_off: lampe
+  # 30 Minuten nach dem Ausschalten schlafen (bis dahin per WLAN erreichbar)
+  - id: schlafen
+    mode: restart
+    then:
+      - delay: 30min
+      - if:
+          condition:
+            and:
+              - light.is_off: lampe
+              - switch.is_on: tiefschlaf
+          then:
+            - deep_sleep.enter: tiefschlaf_steuerung
