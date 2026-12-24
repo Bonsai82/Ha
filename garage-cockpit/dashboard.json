@@ -1,0 +1,18 @@
+{"views":[{"title":"Cockpit","path":"cockpit","icon":"mdi:garage-variant","type":"panel","cards":[{"type":"custom:garage-cockpit",
+"entities":{
+"weather":"weather.forecast_home","temp":"sensor.hub_2_tempsensor_temperatur","humidity":"sensor.hub_2_humisensor_luftfeuchtigkeit","wan":"binary_sensor.archer_be400_wan_status","shopping":"todo.einkaufsliste",
+"alarm":"input_select.alarmanlage_garage_status","alarm_last":"input_text.alarmanlage_garage_zuletzt_geschaltet","alarm_arm":"script.alarmanlage_garage_scharf","alarm_disarm":"script.alarmanlage_garage_unscharf",
+"stove":"climate.garage","stove_status":"sensor.garage_status","stove_alarm":"sensor.garage_alarm","stove_level":"number.garage_power","stove_smoke":"sensor.garage_smoke_temperature",
+"grid_power":"sensor.stromverbrauch_garage","pv_power":"sensor.pv_leistung_anzeige","ac_power":"sensor.shellyplus2pm_d4d4dae85b1c_switch_1_power",
+"use_day":"sensor.garage_verbrauch_heute","use_month":"sensor.garage_verbrauch_monat","use_year":"sensor.garage_verbrauch_jahr","pv_day":"sensor.pv_ertrag_heute","pv_month":"sensor.pv_ertrag_monat","pv_year":"sensor.pv_ertrag_jahr",
+"camera":"camera.garage_kamera_mainstream","motion":"binary_sensor.garage_kamera_cell_motion_detection","person":"binary_sensor.garage_kamera_person_detection",
+"ac_on":"button.btn_1_cmd_02_202510092100_21554809","ac_off":"button.btn_2_cmd_02_202510092100_21554809","calendar":"calendar.garage"},
+"lights":[{"entity":"light.wled_gledopto","name":"LED-Streifen"},{"entity":"light.wledtvambilight","name":"TV-Ambilight"}],
+"maintenance":[
+{"entity":"sensor.werkstatt_ktm_1290_superduke_r_luftfilter_ersetzen","bike":"KTM 1290 Super Duke R","task":"Luftfilter"},
+{"entity":"sensor.werkstatt_suzuki_bandit_gsf_600_s_hauptuntersuchung_hu_vereinbaren","bike":"Suzuki Bandit GSF 600 S","task":"HU"},
+{"entity":"sensor.werkstatt_honda_vtr_1000_f_hauptuntersuchung_hu_vereinbaren","bike":"Honda VTR 1000 F","task":"HU"},
+{"entity":"sensor.werkstatt_honda_vtr_1000_f_bremsflussigkeit_wechseln","bike":"Honda VTR 1000 F","task":"Bremsflüssigkeit"}],
+"links":[
+{"name":"Energie","icon":"mdi:lightning-bolt","path":"/dashboard-garage/energie"},{"name":"Klima","icon":"mdi:air-conditioner","path":"/dashboard-garage/klima"},{"name":"Ofen","icon":"mdi:fireplace","path":"/dashboard-garage/ofen"},{"name":"Licht","icon":"mdi:led-strip-variant","path":"/dashboard-garage/licht"},{"name":"Kalender","icon":"mdi:calendar","path":"/dashboard-garage/kalender"},{"name":"Netzwerk","icon":"mdi:router-wireless","path":"/dashboard-garage/netzwerk"},{"name":"System","icon":"mdi:cog","path":"/dashboard-garage/system"}]
+}]}]}
